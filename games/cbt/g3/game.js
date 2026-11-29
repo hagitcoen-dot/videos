@@ -62,14 +62,62 @@ FUN.clickSound=false;
 var stars=0,streak=0,stageStars=[0,0,0],unlocked=1;
 (function(){var p=FUN.load("bs-progress",null);if(p){stageStars=p.s||[0,0,0];unlocked=p.u||1;stars=p.t||0;}})();
 function saveP(){FUN.save("bs-progress",{s:stageStars,u:unlocked,t:stars});}
-function render(h){stopSpeak();app.innerHTML='<section class="screen">'+h+'</section>';window.scrollTo(0,0);}
+function render(h){stopSpeak();if(typeof stopTimer==="function")stopTimer();app.innerHTML='<section class="screen">'+h+'</section>';window.scrollTo(0,0);}
 function dots(n,i){var s='<div class="dots">';for(var k=0;k<n;k++)s+='<span class="'+(k===i?"on":"")+'"></span>';return s+'</div>';}
 
+/* ---------- class / team mode (draft, ?teams) ---------- */
+var TEAMS_ON=/[?&]teams/.test(location.search);
+var TEAM={on:false,mode:"teams",names:["🔵 הכחולים","🟠 הכתומים"],score:[0,0],shown:[0,0],q:0,turn:0,per:5,secs:20,dbl:-1,stolen:false,timer:null,left:0,best:0};
+try{TEAM.best=+localStorage.getItem("bs_class_best")||0;}catch(e){}
+SFX.tick=function(hi){note(hi?1320:990,0,.05,"square",.06);};
+SFX.buzzer=function(){note(140,0,.5,"sawtooth",.12,110);note(147,0,.5,"square",.06,115);};
+SFX.drum=function(d){for(var i=0;i<d*14;i++)noise(i/14,.06,300+i*8,.12+i*.004);};
+SFX.zap=function(){note(220,0,.35,"sawtooth",.08,1760);noise(0,.25,3000,.12);};
+function isTeams(){return TEAM.on&&TEAM.mode==="teams";}
+function teamBar(){var b=$("teamBar");document.body.classList.toggle("arena",TEAM.on);$("mapBtn").hidden=TEAM.on;
+ if(!TEAM.on){if(b)b.remove();$("starPill").hidden=false;return;}
+ $("starPill").hidden=true;
+ if(!b){b=document.createElement("div");b.id="teamBar";b.className="teambar";document.querySelector(".hud").prepend(b);}
+ b.innerHTML=isTeams()?[0,1].map(function(i){return '<span class="tpill t'+i+(TEAM.turn===i?" now":"")+'">'+TEAM.names[i].split(" ")[0]+' <b class="sc" data-i="'+i+'">'+TEAM.shown[i]+'</b></span>';}).join(""):'<span class="tpill tc now">⚡ <b class="sc" data-i="0">'+TEAM.shown[0]+'</b></span>';
+ var r=$("rope");if(r)paintRope();}
+function countUp(){ [0,1].forEach(function(i){var from=TEAM.shown[i],to=TEAM.score[i];if(from===to)return;var t0=performance.now();(function st(t){var k=Math.min(1,(t-t0)/700);TEAM.shown[i]=Math.round(from+(to-from)*k);var e=document.querySelector('.sc[data-i="'+i+'"]');if(e)e.textContent=TEAM.shown[i];if(k<1)requestAnimationFrame(st);else{var el=document.querySelector('.sc[data-i="'+i+'"]');if(el){el.parentNode.classList.remove("bump");void el.offsetWidth;el.parentNode.classList.add("bump");}}})(t0);}); setTimeout(paintRope,50);}
+function ropeHTML(){if(isTeams())return '<div class="rope" id="rope"><span class="rl t0">🔵</span><div class="rtrack"><i class="rmid"></i><b class="knot" id="knot">🪢</b></div><span class="rl t1">🟠</span></div>';
+ return '<div class="rope energy" id="rope"><span class="rl">🔋</span><div class="rtrack"><i class="efill" id="efill"></i></div><span class="rl">🔧</span></div>';}
+function maxPts(){return G.STAGES.length*TEAM.per*150+G.STAGES.length*150;}
+function paintRope(){if(isTeams()){var k=$("knot");if(!k)return;var d=TEAM.score[0]-TEAM.score[1];var x=Math.max(-44,Math.min(44,d/40));k.style.left=(50+x)+"%";}
+ else{var f=$("efill");if(f)f.style.width=Math.min(100,Math.round(100*TEAM.score[0]/maxPts()*1.25))+"%";}}
+function stopTimer(){clearInterval(TEAM.timer);TEAM.timer=null;}
+function startTimer(onEnd){stopTimer();TEAM.left=TEAM.secs*10;var bar=$("tbar");
+ TEAM.timer=setInterval(function(){TEAM.left--;var k=TEAM.left/(TEAM.secs*10);if(bar){bar.style.width=(k*100)+"%";bar.className=k<.25?"hot":k<.5?"warm":"";}
+  if(TEAM.left%10===0&&TEAM.left<=50&&TEAM.left>0)SFX.tick(TEAM.left<=30);
+  if(TEAM.left<=0){stopTimer();onEnd();}},100);}
+function speedBonus(){return Math.round(50*Math.max(0,TEAM.left)/(TEAM.secs*10)/10)*10;}
+function flashBanner(t,cls){var d=document.createElement("div");d.className="flashban "+(cls||"");d.innerHTML=t;document.body.appendChild(d);setTimeout(function(){d.remove();},1500);}
+function modeSelect(){
+ render(GUFI+'<h1>איך משחקים?</h1><div class="modes"><button class="mode" id="mSolo" type="button"><span>🧑</span>משחק רגיל<small>לבד או בפרטני</small></button><button class="mode" id="mClass" type="button"><span>🙌</span>כל הכיתה<small>יחד נגד השעון</small></button><button class="mode" id="mTeams" type="button"><span>⚔️</span>שתי קבוצות<small>מי תנצח?</small></button></div>');
+ $("mSolo").onclick=function(){TEAM.on=false;teamBar();SFX.whoosh();if(stageStars.some(Boolean))map();else explain(0);};
+ function go(m){TEAM.on=true;TEAM.mode=m;TEAM.score=[0,0];TEAM.shown=[0,0];TEAM.q=0;TEAM.turn=0;teamBar();SFX.zap();explain(0);}
+ $("mClass").onclick=function(){go("class");};$("mTeams").onclick=function(){go("teams");};
+}
+function teamFinal(){
+ stopTimer();
+ if(!isTeams()){var pc=Math.min(100,Math.round(100*TEAM.score[0]/maxPts()*1.25)),rec=TEAM.score[0]>TEAM.best;if(rec){TEAM.best=TEAM.score[0];try{localStorage.setItem("bs_class_best",TEAM.best);}catch(e){}}
+  render('<div class="cert"><span class="medal">'+(pc>=80?"🏆":pc>=50?"🥈":"🔧")+'</span><h2>'+(pc>=80?"החיישן תוקן לגמרי!":pc>=50?"החיישן כמעט תוקן!":"תיקנתם חלק מהחיישן")+'</h2><div class="finalscore"><span class="tpill tc now">⚡ <b>'+TEAM.score[0]+'</b></span></div>'+ropeHTML()+'<p class="lead">'+(rec?"🎉 שיא חדש לכיתה!":"השיא: "+TEAM.best)+'</p></div><div class="tip">💡 '+esc(G.TIP)+'</div><div class="grow"></div><button class="btn" id="again" type="button">עוד פעם 🔄</button>');
+  setTimeout(paintRope,100);confetti(true);SFX.fanfare();
+ }else{
+  render('<div class="drum"><span class="medal">🥁</span><h1>ו...המנצחים הם</h1></div>');SFX.drum(2.2);
+  setTimeout(function(){var a=TEAM.score[0],b=TEAM.score[1],w=a===b?-1:(a>b?0:1);
+   render('<div class="cert winner'+(w>=0?" w"+w:"")+'"><span class="medal">🏆</span><h2>'+(w<0?"תיקו! כולם מנצחים":TEAM.names[w]+"!")+'</h2><div class="finalscore"><span class="tpill t0'+(w===0?" now":"")+'">'+TEAM.names[0]+' <b>'+a+'</b></span><span class="tpill t1'+(w===1?" now":"")+'">'+TEAM.names[1]+' <b>'+b+'</b></span></div><p class="lead">🔧 ביחד תיקנתם את החיישן של גופי!</p></div><div class="tip">💡 '+esc(G.TIP)+'</div><div class="grow"></div><button class="btn" id="again" type="button">עוד פעם 🔄</button>');
+   confetti(true);setTimeout(function(){confetti(true);},900);SFX.fanfare();buzz([40,60,40,60,120]);
+   $("again").onclick=function(){TEAM.on=false;teamBar();intro();};},2300);
+  return;}
+ $("again").onclick=function(){TEAM.on=false;teamBar();intro();};
+}
 /* ---------- intro ---------- */
 function intro(){
  streak=0;$("stars").textContent=stars;
  render(GUFI+'<h1>אותות הגוף</h1><p class="lead">מה הגוף שלי אומר לי?</p><div class="story">📡 אוי! <b>החיישן של גופי התקלקל</b>. הגוף שלו שולח סימנים, והוא לא מבין אם הסימנים באים <b>כי הגוף צריך משהו</b>, או <b>בגלל רגש שהוא מרגיש</b>. תעזרו לו?</div><div class="row"><span class="chip need">🍎 הגוף צריך משהו</span><span class="chip feel">❤️ אני מרגיש משהו</span></div><div class="grow"></div>'+speakBtn("שלום, אני גופי! החיישן שלי התקלקל. תעזרו לי?")+'<button class="btn pulse" id="go" type="button">מתחילים ▶</button><p class="foot">חגית כהן · CBT</p>');
- $("go").onclick=function(){SFX.whoosh();if(stageStars.some(Boolean))map();else explain(0);};
+ $("go").onclick=function(){SFX.whoosh();if(TEAMS_ON)modeSelect();else if(stageStars.some(Boolean))map();else explain(0);};
 }
 /* ---------- explain ---------- */
 var EX=[
@@ -91,9 +139,9 @@ function explain(i){
  if(x.twins){var seen=0;x.twins.forEach(function(t){var box=$(t.id),bb=box.querySelector(".before-btn");bb.onclick=function(){
    bb.hidden=true;var w=box.querySelector(".twin-why");w.innerHTML='<span class="twin-sit"><b>'+t.se+'</b>'+esc(t.sit)+'</span><span class="chip '+t.cls+'">'+esc(t.why)+'</span>';w.hidden=false;
    box.classList.add("done",t.cls);SFX.flip();sparks(box,14);seen++;
-   if(seen===2){setTimeout(function(){$("bothCase").hidden=false;SFX.right();sparks($("bothCase"),24);$("nx").classList.add("pulse");},700);}
+   if(seen===2){setTimeout(function(){if(!$("bothCase"))return;$("bothCase").hidden=false;SFX.right();sparks($("bothCase"),24);$("nx").classList.add("pulse");},700);}
   };});}
- $("nx").onclick=function(){SFX.whoosh();if(i<EX.length-1)explain(i+1);else map();};
+ $("nx").onclick=function(){SFX.whoosh();if(i<EX.length-1)explain(i+1);else if(TEAM.on)stageIntro(0);else map();};
 }
 /* ---------- map ---------- */
 function map(just){
@@ -102,14 +150,14 @@ function map(just){
   progress:{stars:stageStars,unlocked:unlocked},finalIcon:"🏅",finalName:"התעודה",justUnlocked:just,
   onPick:function(i){stageIntro(i);},onFinal:cert});
 }
-$("mapBtn").onclick=function(){$("sheet").hidden=true;map();};
+$("mapBtn").onclick=function(){if(TEAM.on)return;$("sheet").hidden=true;map();};
 /* ---------- stages ---------- */
 var cur=null;
 function stageIntro(s){
  var st=G.STAGES[s];
  render('<p class="lead">שלב '+(s+1)+' מתוך 3</p><div class="stagecard">'+st.icon+'</div><h1>'+st.title+'</h1><p class="lead" style="font-size:34px">'+st.sub+'</p>'+GUFI.replace('class="gufi"','class="gufi sm"')+'<div class="grow"></div><div class="row" style="align-items:center">'+speakBtn("שלב "+(s+1)+". "+st.title)+'<button class="btn pulse" id="go" type="button">יאללה! ▶</button></div>');
  SFX.fanfare();
- $("go").onclick=function(){cur={s:s,i:0,miss:0,items:shuffle(st.items)};question();};
+ $("go").onclick=function(){var it=shuffle(st.items);if(TEAM.on){it=it.slice(0,TEAM.per);TEAM.dbl=1+Math.floor(Math.random()*(TEAM.per-1));}cur={s:s,i:0,miss:0,items:it};question();};
 }
 function question(){
  clearToast();
@@ -117,24 +165,33 @@ function question(){
  var opts=st.opts;
  if(st.show){var right=opts.filter(function(o){return o.k===it.a;})[0];opts=shuffle([right].concat(shuffle(opts.filter(function(o){return o.k!==it.a;})).slice(0,st.show-1)));}
  var cls=opts.length===2?"two":opts.length===3?"three":"four";
+ if(TEAM.on){TEAM.turn=isTeams()?TEAM.q%2:0;TEAM.stolen=false;teamBar();}
  var say=it.s+". "+it.sit+". "+st.ask;
  var oh=opts.map(function(o){return '<button type="button" class="opt'+(st.id==="A"?" "+o.k:"")+'" data-k="'+o.k+'"><span class="oe">'+o.e+'</span>'+esc(o.t)+'</button>';}).join("");
- render('<div class="qtop"><span class="lv">'+st.icon+' '+(cur.i+1)+'/'+n+'</span><div class="bar"><i id="bar" style="width:'+Math.round(100*cur.i/n)+'%"></i></div></div>'+
+ var isDbl=TEAM.on&&cur.i===TEAM.dbl;
+ render((TEAM.on?ropeHTML()+'<div class="turn t'+(isTeams()?TEAM.turn:'c')+(isDbl?' dbl':'')+'" id="turnBox">'+(isTeams()?'תור '+TEAM.names[TEAM.turn]:'🙌 כל הכיתה')+(isDbl?' · ⚡x2':'')+'</div><div class="tbarw"><i id="tbar"></i></div>':'')+'<div class="qtop"><span class="lv">'+st.icon+' '+(cur.i+1)+'/'+n+'</span><div class="bar"><i id="bar" style="width:'+Math.round(100*cur.i/n)+'%"></i></div></div>'+
   '<div class="qcard">'+speakBtn(say)+'<span class="sem">'+it.e+'</span><span class="stx">'+esc(it.s)+'</span>'+(st.before?'<button type="button" class="btn small before-btn pulse" id="beforeBtn">🔍 מה קרה רגע לפני?</button><span class="sit" id="sitBox" hidden><b>'+it.se+'</b>'+esc(it.sit)+'</span>':'<span class="sit"><b>'+it.se+'</b>'+esc(it.sit)+'</span>')+'</div>'+
   '<p class="ask">'+st.ask+'</p><div class="opts '+cls+(st.before?' locked':'')+'" id="optsBox">'+oh+'</div>');
  if(st.before){$("beforeBtn").onclick=function(){this.hidden=true;$("sitBox").hidden=false;$("optsBox").classList.remove("locked");SFX.flip();sparks($("sitBox"),12);};}
  var tried=false;
+ if(TEAM.on){setTimeout(paintRope,30);if(isDbl){flashBanner("⚡ שאלה כפולה! ⚡","dbl");SFX.zap();}
+  var timeUp=function(){SFX.buzzer();buzz([80]);
+   if(isTeams()&&!TEAM.stolen){TEAM.stolen=true;tried=true;TEAM.turn=1-TEAM.turn;teamBar();var tb=$("turnBox");tb.className="turn t"+TEAM.turn;tb.textContent="⏰ הזמן נגמר! "+TEAM.names[TEAM.turn]+" עונים";startTimer(timeUp);return;}
+   flashBanner("⏰ הזמן נגמר!");var r=app.querySelector('.opt[data-k="'+it.a+'"]');app.querySelectorAll(".opt").forEach(function(o){o.disabled=true;});$("optsBox").classList.remove("locked");if(r)r.classList.add("right");
+   setTimeout(function(){if(it.ch)chain(it);else feedback(it.x);},900);};
+  startTimer(timeUp);}
  app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
   if(b.disabled)return;
   if($("optsBox").classList.contains("locked")){toast("קודם בודקים: מה קרה רגע לפני? 🔍");FUN.shake&&FUN.shake($("beforeBtn"));return;}
   if(b.dataset.k===it.a){
-   clearToast();b.classList.add("right");SFX.right();buzz([20,40,30]);sparks(b,26);flyStar(b);FUN.floatText("+1 ⭐",b);
-   if(!tried){streak++;if(streak>=2)SFX.combo(streak);if(streak>=3&&streak%3===0){setTimeout(function(){FUN.bigBanner("🔥 רצף "+streak+"!");confetti(false);},250);}}
+   clearToast();b.classList.add("right");
+   if(TEAM.on){stopTimer();var pts=(tried?50:100+speedBonus())*(isDbl?2:1);TEAM.score[TEAM.turn]+=pts;FUN.floatText("+"+pts,b);if(!tried&&speedBonus()>=30)flashBanner("⚡ מהיר!","fast");countUp();}SFX.right();buzz([20,40,30]);sparks(b,26);if(!TEAM.on){flyStar(b);FUN.floatText("+1 ⭐",b);}
+   if(!tried&&!TEAM.on){streak++;if(streak>=2)SFX.combo(streak);if(streak>=3&&streak%3===0){setTimeout(function(){FUN.bigBanner("🔥 רצף "+streak+"!");confetti(false);},250);}}
    app.querySelectorAll(".opt").forEach(function(o){o.disabled=true;});
    $("bar").style.width=Math.round(100*(cur.i+1)/n)+"%";
    setTimeout(function(){if(it.ch)chain(it);else feedback(it.x);},650);
   }else{
-   tried=true;streak=0;cur.miss++;b.classList.add("wrong");b.disabled=true;SFX.soft();buzz([12,50,12]);toast("כמעט! נסו שוב 💪");
+   tried=true;streak=0;cur.miss++;b.classList.add("wrong");b.disabled=true;SFX.soft();buzz([12,50,12]);if(TEAM.on){SFX.buzzer();if(isTeams()&&!TEAM.stolen){TEAM.stolen=true;TEAM.turn=1-TEAM.turn;teamBar();var tb=$("turnBox");tb.className="turn t"+TEAM.turn;tb.textContent="🔁 "+TEAM.names[TEAM.turn]+" גונבים!";toast("כמעט! הקבוצה השנייה יכולה לגנוב");startTimer(timeUp);}else toast("כמעט! נסו שוב 💪");}else toast("כמעט! נסו שוב 💪");
   }
  };});
 }
@@ -163,10 +220,15 @@ $("sheetSpeak").onclick=function(){speak($("sheetText").textContent,this);};
 $("sheetNext").onclick=function(){
  if(chainNext){chainNext();return;}
  $("sheetText").classList.remove("chain-box");$("sheetNext").textContent="הבא ←";
- $("sheet").hidden=true;SFX.tap();cur.i++;
+ $("sheet").hidden=true;SFX.tap();cur.i++;if(TEAM.on)TEAM.q++;
  if(cur.i<cur.items.length)question();else stageEnd();
 };
 function stageEnd(){
+ if(TEAM.on){var sN=cur.s,last=sN>=G.STAGES.length-1;
+  if(!isTeams()){render(GUFI.replace('class="gufi"','class="gufi happy"')+'<h1>סוף שלב '+(sN+1)+'!</h1><div class="finalscore"><span class="tpill tc now">⚡ <b>'+TEAM.score[0]+'</b></span></div>'+ropeHTML()+'<p class="lead">🔧 תיקנתם חלק '+(sN+1)+' מתוך 3 בחיישן של גופי!</p><div class="grow"></div><button class="btn pulse" id="go" type="button">'+(last?"התוצאה 🏆":"לשלב הבא ▶")+'</button>');setTimeout(paintRope,50);confetti(false);SFX.fanfare();$("go").onclick=function(){if(last)teamFinal();else stageIntro(sN+1);};return;}
+  render(GUFI.replace('class="gufi"','class="gufi happy"')+'<h1>סוף שלב '+(sN+1)+'!</h1>'+ropeHTML()+'<div class="finalscore"><span class="tpill t0">'+TEAM.names[0]+' <b>'+TEAM.score[0]+'</b></span><span class="tpill t1">'+TEAM.names[1]+' <b>'+TEAM.score[1]+'</b></span></div><p class="lead">🔧 תיקנתם חלק '+(sN+1)+' מתוך 3 בחיישן של גופי!</p><div class="grow"></div><button class="btn pulse" id="go" type="button">'+(last?"מי ניצחה? 🏆":"לשלב הבא ▶")+'</button>');
+  setTimeout(paintRope,50);confetti(false);SFX.fanfare();
+  $("go").onclick=function(){if(last)teamFinal();else stageIntro(sN+1);};return;}
  var m=cur.miss,k=m<=1?3:m<=3?2:1;var s=cur.s;var first=!stageStars[s];stageStars[s]=Math.max(stageStars[s]||0,k);unlocked=Math.max(unlocked,s+2);saveP();
  var allDone=stageStars.filter(Boolean).length>=G.STAGES.length;
  render(GUFI.replace('class="gufi"','class="gufi happy"')+'<h1>כל הכבוד!</h1><p class="lead">סיימתם את "'+G.STAGES[s].title+'"</p><div class="bigstars"><span>⭐</span><span>⭐</span><span>⭐</span></div><p class="lead">🔧 תיקנתם חלק '+(s+1)+' מתוך 3 בחיישן של גופי!</p><div class="grow"></div><button class="btn pulse" id="go" type="button">'+(allDone?"לתעודה 🏅":"חזרה למפה 🗺️")+'</button>');
@@ -182,7 +244,7 @@ function cert(){
  confetti(true);setTimeout(function(){confetti(true);},1200);SFX.fanfare();buzz([40,60,40,60,120]);
  $("again").onclick=function(){stageStars=[0,0,0];unlocked=1;stars=0;saveP();intro();};
 }
-$("homeBtn").onclick=function(){$("sheet").hidden=true;intro();};
+$("homeBtn").onclick=function(){$("sheet").hidden=true;TEAM.on=false;teamBar();intro();};
 /* debug hooks for screenshots */
 window.__bs={intro:intro,explain:explain,stageIntro:stageIntro,stageEnd:function(s,m){cur={s:s,i:0,miss:m||0,items:G.STAGES[s].items};stageEnd();},cert:function(){stageStars=[3,2,3];stars=24;cert();},q:function(s,i){cur={s:s,i:i||0,miss:0,items:G.STAGES[s].items};question();}};
 intro();
