@@ -130,3 +130,12 @@ html{background:#1d1540}
 .when-in{display:block;width:100%;margin-top:10px;font:inherit;font-size:18px;padding:12px;border-radius:16px;border:3px solid var(--line);resize:vertical}
 .opt-l{font-size:15px;color:var(--soft);font-weight:600}
 .cm-seen{font-style:italic;color:#4a3a7a}
+
+/* דף הסיכום */
+.sum-h{font-size:clamp(24px,5.5vw,30px);font-weight:900;margin:26px 0 8px;color:var(--purple,#6b3fa0)}
+.sum-grow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+.sum-grow .mission{flex:1 1 240px;margin-top:0;text-align:right}
+.sum-grow .mission p{justify-content:flex-start;font-size:clamp(20px,4.6vw,24px)}
+.sum-compl .compliment{box-shadow:0 8px 20px rgba(60,30,100,.18);max-width:340px}
+.sum-compl .compliment img{width:50%}
+@media print{.sum-h{break-after:avoid}.sum-compl,.sum-grow{break-inside:avoid}}

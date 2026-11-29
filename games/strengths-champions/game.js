@@ -129,7 +129,7 @@
   var app = document.getElementById("app");
   var KEY = "smid-v1";
   var st = FUN.load(KEY, null) || fresh();
-  function fresh() { return { g: null, stars: [0, 0, 0, 0, 0, 0, 0], gems: 0, mine: [], less: [], grow: null, seen: false, opened: false }; }
+  function fresh() { return { g: null, stars: [0, 0, 0, 0, 0, 0, 0], gems: 0, mine: [], less: [], grow: null, spot: null, seen: false, opened: false }; }
   function save() { FUN.save(KEY, st); }
 
   /* ---------- עזרים ---------- */
@@ -696,11 +696,9 @@
     }
     function cardOut() {
       top();
-      var tg = who[2], to = who[3] || who[1];
-      var line = (tg ? "ראיתי שאת " : "ראיתי שאתה ") + T(S[s].t, tg);
-      app.innerHTML = '<div class="compliment" style="--c:' + S[s].c + '"><div class="cm-top">💌 ל' + esc(to) + "</div>" +
-        '<img src="' + S[s].src + '" alt=""><div class="cm-name">' + S[s].n + "</div><p>" + esc(line) + "</p>" + (seen ? '<p class="cm-seen">שמתי לב ' + esc(seen) + "</p>" : "") +
-        '<div class="cm-sign">' + (tg ? "תודה שאת כזאת! 💎" : "תודה שאתה כזה! 💎") + "</div></div>" +
+      var to = who[3] || who[1];
+      st.spot = { who: who, s: s, seen: seen }; save();
+      app.innerHTML = complCard(st.spot) +
         '<p class="big-t mt">' + T("{צלם|צלמי} את הכרטיס או {הקרא|הקריאי} אותו ל" + esc(to) + " 😊") + "</p>" +
         '<div class="row mt"><button class="btn pink big" id="go">' + "סיימתי! ✨" + "</button></div>";
       FUN.sfx("win"); FUN.confettiSides(30);
@@ -708,19 +706,28 @@
     }
   }
 
+  function complCard(sp) {
+    var tg = sp.who[2], to = sp.who[3] || sp.who[1], i = sp.s;
+    var line = (tg ? "ראיתי שאת " : "ראיתי שאתה ") + T(S[i].t, tg);
+    return '<div class="compliment" style="--c:' + S[i].c + '"><div class="cm-top">💌 ל' + esc(to) + "</div>" +
+      '<img src="' + S[i].src + '" alt=""><div class="cm-name">' + S[i].n + "</div><p>" + esc(line) + "</p>" + (sp.seen ? '<p class="cm-seen">שמתי לב ' + esc(sp.seen) + "</p>" : "") +
+      '<div class="cm-sign">' + (tg ? "תודה שאת כזאת! 💎" : "תודה שאתה כזה! 💎") + "</div></div>";
+  }
+
   /* ---------- האוצר ---------- */
   function reveal() {
     top(); clearLater();
     var mine = (st.mine && st.mine.length) ? st.mine : [];
     var name = ""; /* השם לא נשמר בין משחקים */
-    var cards = mine.map(function (i, k) { return '<div class="tcard" style="--c:' + S[i].c + ";animation-delay:" + (k * 0.2) + 's"><img src="' + S[i].src + '" alt=""><b>' + S[i].n + "</b><small>⭐ בולטת בי</small></div>"; }).join("");
-    if (st.grow) cards += '<div class="tcard" style="--c:#8fd3b0;animation-delay:' + (mine.length * 0.2) + 's"><img src="' + S[st.grow.i].src + '" alt=""><b>' + S[st.grow.i].n + "</b><small>⚡ באימון</small></div>";
+    var cards = mine.map(function (i, k) { return '<div class="tcard" style="--c:' + S[i].c + ";animation-delay:" + (k * 0.2) + 's"><img src="' + S[i].src + '" alt=""><b>' + S[i].n + "</b></div>"; }).join("");
+    var growHTML = st.grow ? '<h3 class="sum-h">' + T("💪 החוזקה שאני {מחזק|מחזקת}") + '</h3><div class="sum-grow"><div class="tcard" style="--c:#8fd3b0"><img src="' + S[st.grow.i].src + '" alt=""><b>' + S[st.grow.i].n + "</b></div>" +
+      '<div class="mission"><p>איך? ' + esc(st.grow.m) + "</p><p>מתי? " + esc(st.grow.w) + "</p></div></div>" : "";
     app.innerHTML = '<div class="panel center cert"><div class="cert-badge">🏆</div>' +
       '<h2 class="hero-title" style="font-size:clamp(30px,8vw,48px)">' + T("{אלוף|אלופת} החוזקות") + "</h2>" +
       '<input class="name-in" id="nm" autocomplete="off" maxlength="20" placeholder="השם שלי" value="' + esc(name) + '">' +
       '<p class="all-msg mt">האוצר הוא <b>החוזקות שלך</b>!<br>ואת <b>כולן</b> אפשר לגדל ✨</p>' +
-      '<div class="treasure">' + cards + "</div>" +
-      (st.grow ? '<div class="mission"><p>💪 המשימה שלי: ' + esc(st.grow.m) + " (" + esc(st.grow.w) + ")</p></div>" : "") +
+      (cards ? '<h3 class="sum-h">⭐ החוזקות שבולטות בי</h3><div class="treasure">' + cards + "</div>" : "") + growHTML +
+      (st.spot && st.spot.who ? '<h3 class="sum-h">💌 המחמאה שנתתי</h3><div class="sum-compl">' + complCard(st.spot) + "</div>" : "") +
       '<p class="mt" style="font-size:20px;font-weight:800">💎 ' + st.gems + " יהלומים</p>" +
       '<div class="row mt no-print">' + (window.self === window.top ? '<button class="btn" id="pr">🖨️ הדפסה</button>' : "") +
       '<button class="btn ghost" id="map">💎 לתיבה</button><button class="btn ghost" id="again">🔄 משחקים שוב</button></div></div>';

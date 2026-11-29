@@ -578,9 +578,9 @@
       '<img class="chest-pic small" src="kit/chest.webp" alt=""><div class="fun-cert-ribbon">👑 תיבת האוצר שלי 👑</div>' +
       '<label class="fun-cert-name"><span>השם שלי:</span><input id="nm" autocomplete="off" maxlength="20" placeholder="כתבו כאן את השם" value="' + esc(name) + '"></label>' +
       "<p class=\"fun-cert-line\">אספן/ית חוזקות מוסמך/ת! גיליתי שיש לי את כל 24 החוזקות, ושאפשר לחזק אותן כמו שריר.</p>" +
-      (P.top && P.top.length ? '<h4 style="margin:10px 0 4px">💎 חוזקות שאני מזהה בי</h4><div class="treasure">' + P.top.map(function (s) { return card(s, { noLines: true }); }).join("") + "</div>" : "") +
-      (P.grow ? planHTML(P.grow) : "") +
-      (P.spot ? '<div class="plan"><h4>👓 חוזקה שראיתי אצל ' + esc(P.spot.who) + ": " + esc(S[P.spot.s].n) + "</h4></div>" : "") +
+      (P.top && P.top.length ? '<h3 class="sum-h">💎 חוזקות שאני מזהה בי</h3><div class="treasure">' + P.top.map(function (s) { return card(s, { noLines: true }); }).join("") + "</div>" : "") +
+      (P.grow ? '<h3 class="sum-h">🌱 תוכנית האימון שלי</h3>' + planHTML(P.grow) : "") +
+      (P.spot ? '<h3 class="sum-h">💌 המחמאה שנתתי</h3>' + complHTML(P.spot) : "") +
       '<div class="fun-cert-stars mt">⭐ ' + P.stars.reduce(function (a, b) { return a + (b || 0); }, 0) + " / " + ST.length * 3 + " &nbsp; 💎 " + P.gems + "</div>" +
       '<p class="fun-cert-credit">חגית כהן CBT | חברתי</p></div></div>' +
       '<div class="row mt noprint">' + (CANPRINT ? '<button class="btn pink" id="pr">🖨️ הדפסה</button>' : "") + '<button class="btn ghost" id="mp"><img class="mini-chest" src="kit/chest_ic.webp" alt=""> לתיבה</button><button class="btn ghost" id="ag">🔄 מסע חדש</button></div>' + SAVEHINT;

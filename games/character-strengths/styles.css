@@ -309,3 +309,10 @@ textarea.free{width:100%;border:3px solid var(--line);border-radius:14px;padding
 .guide{width:110px;height:110px}
 .coach .guide{width:80px;height:80px}
 .fun-map-guide{width:80px;height:80px}
+
+/* דף הסיכום בסוף */
+.sum-h{font-size:clamp(22px,5vw,28px);font-weight:900;margin:22px 0 6px}
+.fun-cert .plan{font-size:clamp(18px,4.2vw,21px)}
+.fun-cert .plan h4{font-size:clamp(19px,4.4vw,22px)}
+.fun-cert .compl p{font-size:clamp(18px,4.2vw,21px)}
+@media print{.sum-h{break-after:avoid}.fun-cert .compl,.fun-cert .plan{break-inside:avoid}}
