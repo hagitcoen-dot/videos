@@ -147,3 +147,10 @@ h2{font-size:30px;margin:0;font-weight:800;text-align:center;line-height:1.15}
 [hidden]{display:none!important}
 
 .opts.locked{display:none}
+/* chain feedback (stage A) */
+.sheet-text.chain-box{display:flex;flex-direction:column;gap:8px;background:none;padding:0;text-align:right}
+.crow{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px;border-radius:16px;padding:10px 14px;background:var(--needbg);color:var(--ink);animation:pop .4s}
+.crow[hidden]{display:none}
+.crow.feel{background:var(--feelbg)}.crow.both{background:linear-gradient(90deg,var(--needbg),var(--feelbg))}
+.crow .ce{font-size:30px}.crow .cl{font-size:20px;font-weight:700;color:var(--soft);white-space:nowrap}.crow .ct{font-size:26px;font-weight:800;line-height:1.25}
+@media (max-width:560px){.crow .ct{font-size:22px}.crow .cl{font-size:17px}.crow .ce{font-size:24px}}

@@ -132,7 +132,7 @@ function question(){
    if(!tried){streak++;if(streak>=2)SFX.combo(streak);if(streak>=3&&streak%3===0){setTimeout(function(){FUN.bigBanner("🔥 רצף "+streak+"!");confetti(false);},250);}}
    app.querySelectorAll(".opt").forEach(function(o){o.disabled=true;});
    $("bar").style.width=Math.round(100*(cur.i+1)/n)+"%";
-   setTimeout(function(){feedback(it.x);},650);
+   setTimeout(function(){if(it.ch)chain(it);else feedback(it.x);},650);
   }else{
    tried=true;streak=0;cur.miss++;b.classList.add("wrong");b.disabled=true;SFX.soft();buzz([12,50,12]);toast("כמעט! נסו שוב 💪");
   }
@@ -147,8 +147,22 @@ function feedback(text){
  setTimeout(function(){nb.style.visibility="visible";nb.classList.add("pulse");},900);
  if(soundOn)speak(text,$("sheetSpeak"));
 }
+/* שלב א: שרשרת בשלבים — מה מרגישים בגוף → למה → מה צריך → מה עושים (בקשת חגית) */
+var chainNext=null;
+function chain(it){
+ var rows=[["🫀","בגוף",it.s],["🔍","למה?",it.ch[0]],["🎯","מה אני צריך?",it.ch[1]],["👣","מה עושים?",it.ch[2]]];
+ var cls=it.a==="feel"?"feel":it.a==="both"?"both":"need";
+ var sh=$("sheet");$("sheetTitle").textContent=["נכון! 🎉","יופי! ⭐","מצוין! 👏","בדיוק! ✨"][Math.floor(Math.random()*4)];
+ var tx=$("sheetText");tx.classList.add("chain-box");
+ tx.innerHTML=rows.map(function(r,i){return '<span class="crow '+cls+'"'+(i>1?' hidden':'')+'><span class="ce">'+r[0]+'</span><span class="cl">'+r[1]+'</span><span class="ct">'+esc(r[2])+'</span></span>';}).join("");
+ $("sheetSpeak").hidden=!synth;sh.hidden=false;
+ var shown=2,nb=$("sheetNext");nb.textContent="ומה עכשיו? ←";nb.style.visibility="visible";nb.classList.add("pulse");
+ chainNext=function(){var r=tx.querySelectorAll(".crow");r[shown].hidden=false;sparks(r[shown],12);SFX.flip();shown++;if(shown>=r.length){chainNext=null;nb.textContent="הבא ←";}};
+}
 $("sheetSpeak").onclick=function(){speak($("sheetText").textContent,this);};
 $("sheetNext").onclick=function(){
+ if(chainNext){chainNext();return;}
+ $("sheetText").classList.remove("chain-box");$("sheetNext").textContent="הבא ←";
  $("sheet").hidden=true;SFX.tap();cur.i++;
  if(cur.i<cur.items.length)question();else stageEnd();
 };
