@@ -1,0 +1,205 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מפגש 2 – המצגת</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;600&display=swap">
+<style>body{font-family:'Rubik',Arial,sans-serif;color:#1E2A4A;direction:rtl}
+section{background:#FFF8EC;padding:128px;display:flex;flex-direction:column;gap:40px;direction:rtl;text-align:right}
+section.dark{background:#1E2A4A;color:#FFF8EC}
+section.teal{background:#2C7A7B;color:#FFF8EC}
+section.amber{background:#F5B83D;color:#1E2A4A}
+h1,h2,h3{font-family:'Secular One','Rubik',Arial,sans-serif;font-weight:400}
+h1{font-size:120px;line-height:1.05}
+h2{font-size:80px;line-height:1.1}
+h3{font-size:44px;line-height:1.2}
+p{font-size:40px;line-height:1.4}
+.eyebrow{font-size:32px;font-weight:600;color:#C2410C}
+section.dark .eyebrow{color:#F5B83D}
+section.teal .eyebrow{color:#FCE7B2}
+.big{font-size:56px;line-height:1.3}
+.row{display:flex;flex-direction:row;gap:64px;align-items:center}
+.col{display:flex;flex-direction:column;gap:28px;flex:1}
+.card{background:#FFFFFF;border-radius:32px;padding:40px 48px;box-shadow:0 8px 24px rgba(30,42,74,0.10);display:flex;flex-direction:column;gap:16px}
+section.dark .card{background:#2A3A63;box-shadow:none}
+.card p{font-size:36px}
+.ask{background:#1E2A4A;color:#FFF8EC;border-radius:28px;padding:32px 48px;font-size:44px;line-height:1.35}
+section.dark .ask{background:#F5B83D;color:#1E2A4A}
+.tag{display:inline-block;font-family:'Secular One','Rubik',Arial,sans-serif;font-size:44px;border-radius:999px;padding:12px 40px}
+.tag.myth{background:#E0E7FF;color:#3730A3}
+.tag.fact{background:#D1FAE5;color:#065F46}
+.stops{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.stop{background:#FFFFFF;border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:4px}
+section.map{gap:28px}
+.stop.here{background:#F5B83D}
+.stop .n{font-family:'Secular One','Rubik',Arial,sans-serif;font-size:40px;line-height:1.1;color:#2C7A7B}
+.stop.here .n{color:#1E2A4A}
+.stop h3{font-size:30px}
+.stop p{font-size:26px;line-height:1.3;color:#4A5568}
+.stop.here p{color:#1E2A4A}
+.swatch{display:flex;flex-direction:row;gap:28px;align-items:center}
+.dot{width:72px;height:72px;border-radius:20px;flex:none}
+.lines{display:flex;flex-direction:column;gap:28px}
+.line{background:#FFFFFF;border-radius:24px;padding:28px 40px;font-size:40px;border-right:16px solid #2C7A7B}
+.fragment{opacity:0;transform:translateY(20px);transition:opacity 400ms ease,transform 400ms ease}
+.fragment.visible{opacity:1;transform:translateY(0)}
+.statement{font-family:'Secular One','Rubik',Arial,sans-serif;font-size:72px;line-height:1.25}
+.reveal{display:flex;flex-direction:column;gap:28px}
+.pop{animation:pop 600ms ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+p,h1,h2,h3,ul{margin:0}
+.fragment{opacity:1;transform:none}
+html,body{margin:0;height:100%;background:#111827;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;direction:ltr}
+#deck{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center center;direction:rtl}
+#deck>section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none}
+#deck>section.on{display:flex}
+#nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;direction:rtl;font-family:Rubik,Arial,sans-serif;z-index:5}
+#nav button{font:600 16px Rubik,Arial,sans-serif;border:0;border-radius:999px;padding:10px 18px;background:rgba(255,255,255,.88);color:#1E2A4A;cursor:pointer;min-width:44px;min-height:44px}
+#cnt{color:#fff;font-size:15px;min-width:56px;text-align:center}
+.hit{position:fixed;top:0;bottom:70px;width:30%;z-index:4}
+#hr{right:0}#hl{left:0}
+body.nohit .hit{display:none}
+.quiz{display:block;align-self:center;text-align:center;text-decoration:none;font-size:56px;padding:36px 72px;margin-top:20px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+</style></head><body>
+<div id="stage"><div id="deck"><section id="cover" class="dark" style="justify-content:center">
+<p class="eyebrow">פרק 2 · המנהל של המוח</p>
+<h1>מי מחליט מה עושים עכשיו?</h1>
+<p class="big" style="color:#BFD8D5">מדריך למשתמש של המוח שלי</p>
+<p class="tag" style="background:#F5B83D;color:#1E2A4A;align-self:flex-start">החוקר הראשי: אתה</p>
+</section>
+
+<section id="battery" class="teal" style="justify-content:center">
+<div class="row">
+<div class="col">
+<p class="eyebrow">לפני שמתחילים</p>
+<h2>כמה סוללה יש לך היום?</h2>
+<p class="big">מ-1 עד 5</p>
+<p style="color:#E6F4F1">אין תשובה לא נכונה. היום הגוף קובע את הקצב, ומותר לזוז כמה שצריך.</p>
+</div>
+<svg aria-label="סוללה עם חמש משבצות" width="640" height="300" viewBox="0 0 640 300" class="pop">
+<rect x="10" y="20" width="560" height="260" rx="40" fill="none" stroke="#FFF8EC" stroke-width="20"/>
+<rect x="580" y="100" width="50" height="100" rx="14" fill="#FFF8EC"/>
+<rect x="40" y="50" width="88" height="200" rx="16" fill="#F28F6B"/>
+<rect x="144" y="50" width="88" height="200" rx="16" fill="#F5B83D"/>
+<rect x="248" y="50" width="88" height="200" rx="16" fill="#F5D63D"/>
+<rect x="352" y="50" width="88" height="200" rx="16" fill="#9BD36A"/>
+<rect x="456" y="50" width="88" height="200" rx="16" fill="#4FC08D"/>
+</svg>
+</div>
+
+</section>
+
+
+<section class="amber" id="found" style="justify-content:center">
+<p class="eyebrow" style="color:#7C2D12">מה החוקר גילה בפרק 1</p>
+<h2>מה גילית על המוח שלך?</h2>
+<div class="row" style="align-items:stretch"><div class="card" style="flex:1"><h3>🟢 הכי הרבה ירוק</h3><p>באיזה חלק של דף החוקר?</p></div><div class="card" style="flex:1"><h3>🔦 הפנס שלך</h3><p>מתי הוא מאיר? מתי הוא נכבה?</p></div><div class="card" style="flex:1"><h3>❓ השאלה שלך</h3><p>מה עוד רצית לדעת?</p></div></div>
+<p class="big">אתה המומחה. מותר לתקן.</p>
+</section>
+
+<section class="slide-x" id="manager">
+<p class="eyebrow">המנהל של המוח</p>
+<h2>מי מכוון את הפנס?</h2>
+<p class="big">מאחורי המצח יש אזור שנקרא קליפת המוח הקדם-מצחית. הוא <b style="color:#C2410C">המנהל</b> של המוח.</p>
+<p class="ask">הוא לא עושה את העבודה בעצמו. הוא מחליט מה עושים עכשיו.</p>
+</section>
+
+<section class="dark" id="organ">
+<p class="eyebrow">נגן האורגן</p>
+<h2>המנהל מפעיל את הרישום הנכון בזמן הנכון</h2>
+<div class="stops" style="grid-template-columns:repeat(4,1fr)"><div class="stop" style="background:#2A3A63"><h3 style="color:#F5B83D">🛑 הבלמים</h3><p style="color:#FFF8EC;font-size:30px">לעצור לפני שמגיבים</p></div><div class="stop" style="background:#2A3A63"><h3 style="color:#F5B83D">🔀 גמישות</h3><p style="color:#FFF8EC;font-size:30px">לעבור מדבר לדבר</p></div><div class="stop" style="background:#2A3A63"><h3 style="color:#F5B83D">🧊 קור רוח</h3><p style="color:#FFF8EC;font-size:30px">להירגע אחרי כעס</p></div><div class="stop" style="background:#2A3A63"><h3 style="color:#F5B83D">▶️ כפתור ההתחלה</h3><p style="color:#FFF8EC;font-size:30px">להתחיל לבד</p></div><div class="stop" style="background:#2A3A63"><h3 style="color:#F5B83D">🧰 שורת הכלים</h3><p style="color:#FFF8EC;font-size:30px">להחזיק משהו בראש</p></div><div class="stop" style="background:#2A3A63"><h3 style="color:#F5B83D">🗺️ אסטרטגיה</h3><p style="color:#FFF8EC;font-size:30px">לתכנן מה קודם</p></div><div class="stop" style="background:#2A3A63"><h3 style="color:#F5B83D">📦 תיבת האחסון</h3><p style="color:#FFF8EC;font-size:30px">לדעת איפה הדברים</p></div><div class="stop" style="background:#2A3A63"><h3 style="color:#F5B83D">🪞 המראה</h3><p style="color:#FFF8EC;font-size:30px">לשים לב לעצמי</p></div></div>
+<p style="color:#BFD8D5">איזה רישום אתה הכי צריך כשאתה מנגן?</p>
+</section>
+
+<section id="game" class="dark" style="justify-content:center">
+<p class="eyebrow">משחק</p>
+<h1>המנהל במבחן</h1>
+<div class="row"><p class="tag myth">מיתוס</p><p class="tag fact">עובדה</p></div>
+<div class="lines" style="max-width:1300px">
+<p style="color:#BFD8D5">7 משפטים על המנהל של המוח, וחלקם מכשילים.</p>
+<p style="color:#BFD8D5">שנינו עונים בסתר, ואז רואים מה המחקר אומר.</p>
+<a class="ask quiz" target="_blank" rel="noopener" href="quiz-2.html">🎮 לחצו כאן לחידון ←</a>
+</div>
+</section>
+
+<section class="slide-x" id="q-intro">
+<p class="eyebrow">שאלון התכונות</p>
+<h2>24 משפטים, 3 תשובות</h2>
+<div class="lines"><div class="swatch"><div class="dot" style="background:#4FC08D;border-radius:50%"></div><p class="big">לא קורה לי</p></div><div class="swatch"><div class="dot" style="background:#F5D63D;border-radius:50%"></div><p class="big">קורה לי קצת</p></div><div class="swatch"><div class="dot" style="background:#F28F6B;border-radius:50%"></div><p class="big">קורה לי הרבה</p></div></div>
+<p class="ask">אין תשובה נכונה. זה מידע לחוקר, לא ציון.</p>
+</section>
+
+<section class="slide-x" id="q1">
+<p class="eyebrow">שאלון התכונות · 1 מתוך 4</p>
+<h2 style="font-size:60px">לכל משפט: לא קורה לי / קצת / הרבה</h2>
+<div class="row" style="align-items:stretch"><div class="card" style="flex:1"><h3 style="color:#2C7A7B">🛑 הבלמים · עיכוב תגובה</h3><p>1. אני מתפרץ בלי לחשוב קודם</p><p>2. קשה לי לחכות לתורי</p><p>3. אני עושה דברים שאני מתחרט עליהם מיד אחרי</p></div><div class="card" style="flex:1"><h3 style="color:#2C7A7B">🔀 גמישות · מעברים</h3><p>4. קשה לי לעבור מדבר אחד לדבר אחר</p><p>5. כשמשהו משתנה, זה ממש מוציא אותי מריכוז</p><p>6. כשמשהו לא מצליח, קשה לי לנסות דרך אחרת</p></div></div>
+</section>
+
+<section class="slide-x" id="q2">
+<p class="eyebrow">שאלון התכונות · 2 מתוך 4</p>
+<h2 style="font-size:60px">לכל משפט: לא קורה לי / קצת / הרבה</h2>
+<div class="row" style="align-items:stretch"><div class="card" style="flex:1"><h3 style="color:#2C7A7B">🧊 קור רוח · שליטה רגשית</h3><p>7. אני מתרגז בקלות</p><p>8. אני בוכה או כועס על דברים קטנים</p><p>9. קשה לי להירגע אחרי שאני כועס</p></div><div class="card" style="flex:1"><h3 style="color:#2C7A7B">▶️ כפתור ההתחלה · יזימה</h3><p>10. קשה לי להתחיל משימות לבד</p><p>11. אני מחכה שמישהו יגיד לי מה לעשות</p><p>12. לפעמים אני דוחה משימות גם אם הן פשוטות</p></div></div>
+</section>
+
+<section class="slide-x" id="q3">
+<p class="eyebrow">שאלון התכונות · 3 מתוך 4</p>
+<h2 style="font-size:60px">לכל משפט: לא קורה לי / קצת / הרבה</h2>
+<div class="row" style="align-items:stretch"><div class="card" style="flex:1"><h3 style="color:#2C7A7B">🧰 שורת הכלים · זיכרון עבודה</h3><p>13. אני שוכח הוראות שנאמרו לי</p><p>14. אני שוכח מה רציתי לעשות</p><p>15. קשה לי לזכור מה המורה אמר לפני רגע</p></div><div class="card" style="flex:1"><h3 style="color:#2C7A7B">🗺️ אסטרטגיה · תכנון וארגון</h3><p>16. אני לא יודע איך לחלק את הזמן שלי</p><p>17. קשה לי לתכנן מה לעשות קודם</p><p>18. אני שוכח להביא דברים חשובים לבית הספר</p></div></div>
+</section>
+
+<section class="slide-x" id="q4">
+<p class="eyebrow">שאלון התכונות · 4 מתוך 4</p>
+<h2 style="font-size:60px">לכל משפט: לא קורה לי / קצת / הרבה</h2>
+<div class="row" style="align-items:stretch"><div class="card" style="flex:1"><h3 style="color:#2C7A7B">📦 תיבת האחסון · ארגון הסביבה</h3><p>19. החדר או התיק שלי מבולגנים</p><p>20. אני שוכח איפה שמתי דברים</p><p>21. אני משאיר חפצים חשובים בכל מיני מקומות</p></div><div class="card" style="flex:1"><h3 style="color:#2C7A7B">🪞 המראה · ניטור</h3><p>22. אני לא שם לב כשאני מפריע לאחרים</p><p>23. אני מגלה שטעיתי רק אחרי שמישהו אומר לי</p><p>24. אני לא שם לב שאני מדבר יותר מדי</p></div></div>
+</section>
+
+<section class="dark" id="worlds">
+<p class="eyebrow">דף הדמות שלי</p>
+<h2>דמות אחת, שני עולמות</h2>
+<div class="row" style="align-items:stretch"><div class="card" style="flex:1;border-top:12px solid #4FC08D;text-align:center"><h3 style="font-size:90px">🧩</h3><h3 style="color:#4FC08D">העולם שבו אני הכי טוב</h3><p>כמה חזקה כל תכונה כאן, מ-1 עד 10?</p></div><div class="card" style="flex:1;border-top:12px solid #F5B83D;text-align:center"><h3 style="font-size:90px">🏫</h3><h3 style="color:#F5B83D">העולם שהכי קשה לי בו</h3><p>ואותה תכונה כאן, מ-1 עד 10?</p></div></div>
+<p style="color:#BFD8D5">טוש בצבע אחד לכל עולם. בערך מספיק לחוקר.</p>
+</section>
+
+<section class="amber" id="gap" style="justify-content:center">
+<p class="eyebrow" style="color:#7C2D12">מה החוקר גילה</p>
+<h2>איפה הפער הכי גדול?</h2>
+<div class="lines"><p class="big">מה שונה בין שני העולמות?</p><p class="big">מי בחר את המשימה? יש בה משהו מעניין? מישהו מסתכל עליך?</p></div>
+<p class="ask">אותו מוח, אותן תכונות. התוצאה משתנה לפי העולם.</p>
+</section>
+
+<section class="teal" id="page2">
+<p class="eyebrow">המדריך</p>
+<h2>עמוד 2: המנהל שלי</h2>
+<div class="lines"><p class="line" style="color:#1E2A4A">דף הדמות שלי, בשני עולמות</p><p class="line" style="color:#1E2A4A">המשפט שלי על הפער</p><p class="line" style="color:#1E2A4A">המנהל שלי מגיע בזמן כש...</p></div>
+<p style="color:#E6F4F1">במילים שלך. אתה כותב, או מכתיב.</p>
+</section>
+
+<section class="map" id="next">
+<p class="eyebrow">מפת המסע</p>
+<h2>ממשיכים לפי הסדר: פרק 3</h2>
+<div class="stops"><div class="stop"><p class="n">1</p><h3>מה זה בכלל ADHD?</h3></div><div class="stop"><p class="n">2</p><h3>המנהל של המוח</h3></div><div class="stop here"><p class="n">3</p><h3>המנוע של העניין</h3></div><div class="stop"><p class="n">4</p><h3>הרדיו הפנימי</h3></div><div class="stop"><p class="n">5</p><h3>הבלמים</h3></div><div class="stop"><p class="n">6</p><h3>הגוף צריך תנועה</h3></div><div class="stop"><p class="n">7</p><h3>השעון הפנימי</h3></div><div class="stop"><p class="n">8</p><h3>שורת הכלים</h3></div><div class="stop"><p class="n">9</p><h3>מה התרופה עושה</h3></div><div class="stop"><p class="n">10</p><h3>המחיר והכוח</h3></div></div>
+<p style="font-size:32px;color:#4A5568">מעכשיו כל פרק נגמר בכלי אחד שבודקים עליך.</p>
+</section>
+
+<section class="amber" id="homework" style="justify-content:center">
+<p class="eyebrow" style="color:#7C2D12">משימת חוקר לשבוע · רק אם מתחשק לך</p>
+<h2>תפוס את המנהל בשטח</h2>
+<div class="row" style="align-items:stretch"><div class="card" style="flex:1"><h3>✅ הגיע בזמן</h3><p>פעם אחת שהמנהל הפעיל את הרישום הנכון</p></div><div class="card" style="flex:1"><h3>⏰ איחר</h3><p>פעם אחת שהוא הגיע מאוחר מדי</p></div></div>
+<p class="big">ומה היה שונה בין שתי הפעמים?</p>
+</section>
+</div></div>
+<div class="hit" id="hl" aria-hidden="true"></div><div class="hit" id="hr" aria-hidden="true"></div>
+<div id="nav"><button id="prev" aria-label="הקודמת">→</button><span id="cnt"></span><button id="next" aria-label="הבאה">←</button><button id="fs">מסך מלא</button></div>
+<script>
+const S=[...document.querySelectorAll('#deck>section')];let i=0;
+try{const h=parseInt(location.hash.slice(1));if(h>0&&h<=S.length)i=h-1}catch(e){}
+function show(){S.forEach((s,k)=>s.classList.toggle('on',k===i));document.body.classList.toggle('nohit',S[i].id==='game');document.getElementById('cnt').textContent=(i+1)+' מתוך '+S.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function go(d){i=Math.max(0,Math.min(S.length-1,i+d));show()}
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('deck').style.transform='translate(-50%,-50%) scale('+k+')'}
+document.getElementById('next').onclick=()=>go(1);document.getElementById('prev').onclick=()=>go(-1);
+document.getElementById('hl').onclick=()=>go(1);document.getElementById('hr').onclick=()=>go(-1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown')go(1);if(e.key==='ArrowRight'||e.key==='PageUp')go(-1)});
+let x0=null;addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)go(dx>0?1:-1);x0=null});
+document.getElementById('fs').onclick=()=>{const d=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch(e){}};
+addEventListener('resize',fit);fit();show();
+</script></body></html>
