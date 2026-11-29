@@ -26,7 +26,7 @@
 
   var GUIDE = "kit/guide.webp";
 
-  function coach(text) { return '<div class="coach"><img class="guide" src="' + GUIDE + '" alt="יהלומי"><p>' + text + '</p></div>'; }
+  function coach(text) { return '<div class="coach"><img class="guide" src="' + GUIDE + '" alt=""><p>' + text + '</p></div>'; }
   function card(i, opt) {
     opt = opt || {}; var s = S[i], f = FAM[s.f];
     var lines = opt.noLines ? "" : '<ol>' + s.d.map(function (t, k) { return '<li class="' + (opt.hl === k ? "hl" : "") + '">' + (k + 1) + ". " + esc(t) + "</li>"; }).join("") + "</ol>";
@@ -112,7 +112,7 @@
     hud(false);
     var fams = Object.keys(FAM);
     var slides = [
-      { art: '<img class="chest-pic" src="kit/chest.webp" alt="תיבת אוצר">', t: "שלום! אני <b>יהלומי</b> 💎.<br>גיליתי סוד: בתוך כל ילד וילדה מסתתרת <b>תיבת אוצר</b>." },
+      { art: '<img class="chest-pic" src="kit/chest.webp" alt="תיבת אוצר">', t: "בתוך כל אחד ואחת מאיתנו מסתתרת <b>תיבת אוצר</b> 💎" },
       { art: '<div class="bigrow">' + shuffle(range(24)).slice(0, 12).map(function (i, k) { return '<img src="' + S[i].img + '" alt="" style="animation-delay:' + (k * .06) + 's">'; }).join("") + "</div>",
         t: "בתיבה יש <b>24 אבני חן</b>. כל אבן היא <b>חוזקה</b>: משהו טוב באופי שלנו, שרואים באיך שאנחנו מתנהגים, חושבים ומתייחסים לאחרים." },
       { art: '<div class="chips">' + fams.map(function (f) { return '<span class="chip" style="background:' + FAM[f].color + '">' + FAM[f].icon + " " + FAM[f].name + "</span>"; }).join("") + "</div>",
@@ -120,7 +120,7 @@
       { art: chestHTML([]), t: "במסע נגלה מה זו חוזקה, נשחק זיכרון ו<b>רביעיות</b>, נהיה בלשים, ונמצא את אבני החן <b>הכי נוצצות שלכם</b>. מוכנים?" }
     ];
     var s = slides[n], dots = slides.map(function (_, k) { return '<i class="' + (k === n ? "on" : "") + '"></i>'; }).join("");
-    app.innerHTML = '<div class="panel slide"><img class="guide" src="' + GUIDE + '" alt="יהלומי">' + s.art +
+    app.innerHTML = '<div class="panel slide"><img class="guide" src="' + GUIDE + '" alt="">' + s.art +
       '<div class="bubble">' + s.t + '</div><div class="dots">' + dots + '</div><div class="row">' +
       (n > 0 ? '<button class="btn ghost" id="back">→ אחורה</button>' : "") +
       '<button class="btn pink" id="next">' + (n < slides.length - 1 ? "הבא ←" : '<img class="mini-chest" src="kit/chest_ic.webp" alt=""> לתיבת האוצר!') + "</button></div></div>";
