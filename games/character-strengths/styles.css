@@ -316,3 +316,17 @@ textarea.free{width:100%;border:3px solid var(--line);border-radius:14px;padding
 .fun-cert .plan h4{font-size:clamp(19px,4.4vw,22px)}
 .fun-cert .compl p{font-size:clamp(18px,4.2vw,21px)}
 @media print{.sum-h{break-after:avoid}.fun-cert .compl,.fun-cert .plan{break-inside:avoid}}
+@media print{
+  .fun-cert{position:absolute!important;inset:auto!important;top:0!important;left:0!important;right:0!important;padding:10px!important}
+  .fun-cert .chest-pic{width:110px!important;height:auto}
+  .fun-cert .treasure{gap:6px;margin:4px 0}
+  .fun-cert .treasure>*{width:88px!important;min-width:0!important;font-size:11px}
+  .fun-cert .treasure img{max-height:60px}
+  .sum-h{font-size:18px;margin:8px 0 3px}
+  .fun-cert .plan{font-size:14px;padding:6px 10px;margin-top:4px}
+  .fun-cert .plan h4{font-size:15px}
+  .fun-cert .week{display:none}
+  .fun-cert .compl{padding:8px;margin-top:4px;animation:none}
+  .fun-cert .compl img{width:70px;height:70px}
+  .fun-cert .compl p{font-size:14px;line-height:1.4}
+}

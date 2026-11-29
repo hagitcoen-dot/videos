@@ -139,3 +139,26 @@ html{background:#1d1540}
 .sum-compl .compliment{box-shadow:0 8px 20px rgba(60,30,100,.18);max-width:340px}
 .sum-compl .compliment img{width:50%}
 @media print{.sum-h{break-after:avoid}.sum-compl,.sum-grow{break-inside:avoid}}
+@media print{
+  .cert{padding:10px!important;margin:0!important;box-shadow:none!important}
+  .cert .cert-badge{font-size:36px;animation:none}
+  .cert .hero-title{font-size:30px!important;margin:0}
+  .cert .all-msg{font-size:17px;margin:4px 0!important}
+  .cert .name-in{margin:4px auto}
+  .sum-h{font-size:20px;margin:10px 0 4px}
+  .cert .treasure{margin:4px 0;gap:8px}
+  .cert .tcard{width:110px;padding:4px;animation:none;box-shadow:none}
+  .cert .tcard b{font-size:15px}
+  .sum-grow .tcard{width:100px}
+  .sum-grow .mission p{font-size:17px}
+  .sum-compl .compliment{animation:none;box-shadow:none;padding:10px;max-width:300px;border-width:5px}
+  .sum-compl .compliment img{width:90px;margin:4px 0}
+  .sum-compl .compliment p{font-size:16px}
+}
+@media print{
+  .cert,.cert *{visibility:visible!important}
+  .cert .no-print,.cert .no-print *{visibility:hidden!important;display:none!important}
+  .cert{position:absolute;top:0;left:0;right:0;border:0!important}
+  .fun-confetti,canvas{display:none!important}
+}
+@media print{.cert .hero-title{background:none!important;-webkit-text-fill-color:#c2185b!important;color:#c2185b!important}}
