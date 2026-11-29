@@ -332,26 +332,27 @@
     show();
     function show() {
       top();
-      var it = FACTS[i], tried = false;
+      var it = FACTS[i];
       app.innerHTML = '<div class="progress"><i style="width:' + (i / FACTS.length * 100) + '%"></i></div>' +
         '<div class="panel center"><img class="guide sm" src="' + GUIDE + '" alt=""><p class="big-t">' + it.q + " " + sayBtn(it.q, ["fq" + i]) + "</p>" +
         '<div class="tf"><button class="btn tf-yes" data-a="1">✔ נכון</button><button class="btn tf-no" data-a="0">✘ לא נכון</button></div><div id="ex"></div></div>';
       say(it.q + " נכון או לא נכון?", ["fq" + i, "tfQ"]);
       Array.prototype.forEach.call(app.querySelectorAll(".tf .btn"), function (b) {
         b.onclick = function () {
-          var ex = document.getElementById("ex");
-          if ((b.dataset.a === "1") === it.a) {
-            if (!tried) right++;
-            FUN.sfx("good"); FUN.confettiAt(b, 24); gemsUI(tried ? 1 : 2, b);
-            app.querySelector(".tf").style.pointerEvents = "none";
-            var pr = it.a ? pickPraise() : PRAISE[6], et = pr[0] + " " + it.e, ek = [pr[1], "fe" + i];
-            ex.innerHTML = '<div class="feedback"><p>🎉 ' + et + " " + sayBtn(et, ek) + '</p><div class="row mt"><button class="btn pink" id="nx">' + (i < FACTS.length - 1 ? "הבא ←" : "סיום! 🎉") + "</button></div></div>";
-            say(et, ek);
-            document.getElementById("nx").onclick = function () { i++; if (i < FACTS.length) show(); else finishStation(4, FUN.starsFor(right, FACTS.length)); };
+          var ex = document.getElementById("ex"), ok = (b.dataset.a === "1") === it.a;
+          app.querySelector(".tf").style.pointerEvents = "none";
+          var et, ek;
+          if (ok) {
+            right++;
+            FUN.sfx("good"); FUN.confettiAt(b, 24); gemsUI(2, b);
+            var pr = it.a ? pickPraise() : PRAISE[6]; et = pr[0] + " " + it.e; ek = [pr[1], "fe" + i];
           } else {
-            tried = true; FUN.shake(b); FUN.sfx("soft");
-            ex.innerHTML = '<div class="feedback try"><p>🤔 כמעט! נסו שוב.</p></div>'; say("כמעט! נסו שוב.");
+            FUN.shake(b); FUN.sfx("soft");
+            et = it.e; ek = ["fe" + i];
           }
+          ex.innerHTML = '<div class="feedback' + (ok ? "" : " try") + '"><p>' + (ok ? "🎉 " : "💡 ") + et + " " + sayBtn(et, ek) + '</p><div class="row mt"><button class="btn pink" id="nx">' + (i < FACTS.length - 1 ? "הבא ←" : "סיום! 🎉") + "</button></div></div>";
+          say(et, ek);
+          document.getElementById("nx").onclick = function () { i++; if (i < FACTS.length) show(); else finishStation(4, FUN.starsFor(right, FACTS.length)); };
         };
       });
     }

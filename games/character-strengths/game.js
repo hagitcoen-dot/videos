@@ -221,7 +221,7 @@
   function stFacts(k) {
     var items = D.FACTS, i = 0, right = 0;
     function show() {
-      var it = items[i], tried = false;
+      var it = items[i];
       app.innerHTML = head("💡 מה זו חוזקה? נכון או לא נכון", i, items.length) +
         coach(i === 0 ? "לפני שפותחים את התיבה, בואו נבדוק מה אתם כבר יודעים על חוזקות." : "עוד משפט. נכון או לא נכון?") +
         '<div class="panel"><div class="claim">' + it.q + '</div><div class="tf">' +
@@ -230,16 +230,11 @@
       $$(".tf .btn").forEach(function (b) {
         b.onclick = function () {
           var ok = (b.dataset.a === "1") === it.a;
-          if (ok) {
-            if (!tried) right++;
-            hit(b);
-            $(".tf").style.pointerEvents = "none";
-            $("#ex").innerHTML = '<div class="explain ok">' + (tried ? "👍 " : "🎉 ") + it.e + '</div><div class="row mt"><button class="btn pink" id="nx">' + (i < items.length - 1 ? "הבא ←" : "סיימתי! ⭐") + "</button></div>";
-            $("#nx").onclick = function () { i++; if (i < items.length) show(); else finish(k, FUN.starsFor(right, items.length), "עכשיו אתם יודעים מה זו חוזקה! 💡", "ענית נכון בניסיון הראשון על " + right + " מתוך " + items.length + ".<br>זכרו: לכל אחד יש את כל 24 החוזקות, ואפשר לחזק אותן כמו שריר 💪"); };
-          } else {
-            tried = true; miss(b);
-            $("#ex").innerHTML = '<div class="explain no">🤔 כמעט! חשבו שוב.</div>';
-          }
+          $(".tf").style.pointerEvents = "none";
+          if (ok) { right++; hit(b); } else miss(b);
+          var e = ok ? it.e : (it.a ? "" : "לא נכון! ") + it.e;
+          $("#ex").innerHTML = '<div class="explain' + (ok ? " ok" : " no") + '">' + (ok ? "🎉 " : "💡 ") + e + '</div><div class="row mt"><button class="btn pink" id="nx">' + (i < items.length - 1 ? "הבא ←" : "סיימתי! ⭐") + "</button></div>";
+          $("#nx").onclick = function () { i++; if (i < items.length) show(); else finish(k, FUN.starsFor(right, items.length), "עכשיו אתם יודעים מה זו חוזקה! 💡", "ענית נכון על " + right + " מתוך " + items.length + ".<br>זכרו: לכל אחד יש את כל 24 החוזקות, ואפשר לחזק אותן כמו שריר 💪"); };
         };
       });
       top();
