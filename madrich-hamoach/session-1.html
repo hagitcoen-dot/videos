@@ -1,0 +1,219 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מפגש 1 – המצגת</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;600&display=swap">
+<style>body{font-family:'Rubik',Arial,sans-serif;color:#1E2A4A;direction:rtl}
+section{background:#FFF8EC;padding:128px;display:flex;flex-direction:column;gap:40px;direction:rtl;text-align:right}
+section.dark{background:#1E2A4A;color:#FFF8EC}
+section.teal{background:#2C7A7B;color:#FFF8EC}
+section.amber{background:#F5B83D;color:#1E2A4A}
+h1,h2,h3{font-family:'Secular One','Rubik',Arial,sans-serif;font-weight:400}
+h1{font-size:120px;line-height:1.05}
+h2{font-size:80px;line-height:1.1}
+h3{font-size:44px;line-height:1.2}
+p{font-size:40px;line-height:1.4}
+.eyebrow{font-size:32px;font-weight:600;color:#C2410C}
+section.dark .eyebrow{color:#F5B83D}
+section.teal .eyebrow{color:#FCE7B2}
+.big{font-size:56px;line-height:1.3}
+.row{display:flex;flex-direction:row;gap:64px;align-items:center}
+.col{display:flex;flex-direction:column;gap:28px;flex:1}
+.card{background:#FFFFFF;border-radius:32px;padding:40px 48px;box-shadow:0 8px 24px rgba(30,42,74,0.10);display:flex;flex-direction:column;gap:16px}
+section.dark .card{background:#2A3A63;box-shadow:none}
+.card p{font-size:36px}
+.ask{background:#1E2A4A;color:#FFF8EC;border-radius:28px;padding:32px 48px;font-size:44px;line-height:1.35}
+section.dark .ask{background:#F5B83D;color:#1E2A4A}
+.tag{display:inline-block;font-family:'Secular One','Rubik',Arial,sans-serif;font-size:44px;border-radius:999px;padding:12px 40px}
+.tag.myth{background:#E0E7FF;color:#3730A3}
+.tag.fact{background:#D1FAE5;color:#065F46}
+.stops{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.stop{background:#FFFFFF;border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:4px}
+section.map{gap:28px}
+.stop.here{background:#F5B83D}
+.stop .n{font-family:'Secular One','Rubik',Arial,sans-serif;font-size:40px;line-height:1.1;color:#2C7A7B}
+.stop.here .n{color:#1E2A4A}
+.stop h3{font-size:30px}
+.stop p{font-size:26px;line-height:1.3;color:#4A5568}
+.stop.here p{color:#1E2A4A}
+.swatch{display:flex;flex-direction:row;gap:28px;align-items:center}
+.dot{width:72px;height:72px;border-radius:20px;flex:none}
+.lines{display:flex;flex-direction:column;gap:28px}
+.line{background:#FFFFFF;border-radius:24px;padding:28px 40px;font-size:40px;border-right:16px solid #2C7A7B}
+.fragment{opacity:0;transform:translateY(20px);transition:opacity 400ms ease,transform 400ms ease}
+.fragment.visible{opacity:1;transform:translateY(0)}
+.statement{font-family:'Secular One','Rubik',Arial,sans-serif;font-size:72px;line-height:1.25}
+.reveal{display:flex;flex-direction:column;gap:28px}
+.pop{animation:pop 600ms ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+p,h1,h2,h3,ul{margin:0}
+.fragment{opacity:1;transform:none}
+html,body{margin:0;height:100%;background:#111827;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;direction:ltr}
+#deck{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center center;direction:rtl}
+#deck>section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none}
+#deck>section.on{display:flex}
+#nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;direction:rtl;font-family:Rubik,Arial,sans-serif;z-index:5}
+#nav button{font:600 16px Rubik,Arial,sans-serif;border:0;border-radius:999px;padding:10px 18px;background:rgba(255,255,255,.88);color:#1E2A4A;cursor:pointer;min-width:44px;min-height:44px}
+#cnt{color:#fff;font-size:15px;min-width:56px;text-align:center}
+.hit{position:fixed;top:0;bottom:70px;width:30%;z-index:4}
+#hr{right:0}#hl{left:0}
+body.nohit .hit{display:none}
+.quiz{display:block;align-self:center;text-align:center;text-decoration:none;font-size:56px;padding:36px 72px;margin-top:20px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+</style></head><body>
+<div id="stage"><div id="deck"><section id="cover" class="dark" style="justify-content:center">
+<div class="row">
+<div class="col">
+<p class="eyebrow">פרק 1 · מה זה בכלל ADHD?</p>
+<h1>להכיר את המוח שלי</h1>
+<p class="big" style="color:#BFD8D5">מדריך למשתמש של המוח שלי</p>
+<p class="tag" style="background:#F5B83D;color:#1E2A4A;align-self:flex-start">החוקר הראשי: אתה</p>
+</div>
+<svg aria-label="מוח צבעוני מתחת לזכוכית מגדלת" width="560" height="560" viewBox="0 0 560 560" class="pop">
+<circle cx="250" cy="250" r="200" fill="#2A3A63"/>
+<path d="M150 250c0-60 40-100 90-100c20-30 70-40 100-10c50 0 80 40 70 90c30 30 20 90-30 100c-10 40-60 60-100 40c-40 20-100 0-110-40c-40-10-50-60-20-80z" fill="#F28FAD"/>
+<path d="M250 160v190M200 200c20 10 30 30 20 50M300 190c-20 20-20 40 0 60M190 290c30 0 40 20 40 40M310 290c-20 0-40 20-30 50" stroke="#C2577A" stroke-width="10" fill="none" stroke-linecap="round"/>
+<circle cx="250" cy="250" r="200" fill="none" stroke="#F5B83D" stroke-width="28"/>
+<rect x="380" y="380" width="60" height="170" rx="24" transform="rotate(-45 410 465)" fill="#F5B83D"/>
+</svg>
+</div>
+
+</section>
+
+<section id="map" class="map">
+<p class="eyebrow">מפת המסע</p>
+<h2>10 פרקים במדריך של המוח שלי</h2>
+<div class="stops">
+<div class="stop here"><p class="n">1</p><h3>מה זה בכלל ADHD?</h3><p>המוח שלי לא מקולקל, הוא עובד אחרת</p></div>
+<div class="stop"><p class="n">2</p><h3>המנהל של המוח</h3><p>מי מחליט מה עושים עכשיו</p></div>
+<div class="stop"><p class="n">3</p><h3>המנוע של העניין</h3><p>על איזה דלק המוח שלי נוסע</p></div>
+<div class="stop"><p class="n">4</p><h3>הרדיו הפנימי</h3><p>למה נפתחים לי טאבים בראש</p></div>
+<div class="stop"><p class="n">5</p><h3>הבלמים</h3><p>איך קונים עוד שנייה לפני שמגיבים</p></div>
+<div class="stop"><p class="n">6</p><h3>הגוף צריך תנועה</h3><p>למה לזוז עוזר לי לחשוב</p></div>
+<div class="stop"><p class="n">7</p><h3>השעון הפנימי</h3><p>לאן נעלם הזמן</p></div>
+<div class="stop"><p class="n">8</p><h3>שורת הכלים</h3><p>כמה משבצות יש בזיכרון שלי</p></div>
+<div class="stop"><p class="n">9</p><h3>מה התרופה עושה</h3><p>ומה היא לא עושה</p></div>
+<div class="stop"><p class="n">10</p><h3>המחיר והכוח</h3><p>המדריך המלא שלי</p></div>
+</div>
+<p style="font-size:32px;color:#4A5568">אחרי פרק 2 אתה בוחר את הסדר. מותר לדלג.</p>
+
+</section>
+
+<section id="battery" class="teal" style="justify-content:center">
+<div class="row">
+<div class="col">
+<p class="eyebrow">לפני שמתחילים</p>
+<h2>כמה סוללה יש לך היום?</h2>
+<p class="big">מ-1 עד 5</p>
+<p style="color:#E6F4F1">אין תשובה לא נכונה. היום הגוף קובע את הקצב, ומותר לזוז כמה שצריך.</p>
+</div>
+<svg aria-label="סוללה עם חמש משבצות" width="640" height="300" viewBox="0 0 640 300" class="pop">
+<rect x="10" y="20" width="560" height="260" rx="40" fill="none" stroke="#FFF8EC" stroke-width="20"/>
+<rect x="580" y="100" width="50" height="100" rx="14" fill="#FFF8EC"/>
+<rect x="40" y="50" width="88" height="200" rx="16" fill="#F28F6B"/>
+<rect x="144" y="50" width="88" height="200" rx="16" fill="#F5B83D"/>
+<rect x="248" y="50" width="88" height="200" rx="16" fill="#F5D63D"/>
+<rect x="352" y="50" width="88" height="200" rx="16" fill="#9BD36A"/>
+<rect x="456" y="50" width="88" height="200" rx="16" fill="#4FC08D"/>
+</svg>
+</div>
+
+</section>
+
+<section class="slide-x" id="mission">
+<p class="eyebrow">המשימה</p>
+<h2>לחקור מוח אחד מעניין במיוחד: שלך</h2>
+<div class="row" style="align-items:stretch">
+<div class="card" style="flex:1"><h3>🔬 אני מביאה</h3><p>מה שהמחקר יודע על המוח</p></div>
+<div class="card" style="flex:1;border-top:12px solid #F5B83D"><h3>🧠 אתה המומחה</h3><p>למה שקורה אצלך באמת</p></div>
+<div class="card" style="flex:1"><h3>📘 בסוף</h3><p>מדריך למשתמש של המוח שלך</p></div>
+</div>
+<p class="ask">המדריך לא אומר מה לא בסדר בך. הוא אומר איך אתה עובד.</p>
+
+</section>
+
+<section id="game" class="dark" style="justify-content:center">
+<p class="eyebrow">משחק</p>
+<h1>מיתוס או עובדה?</h1>
+<div class="row">
+<p class="tag myth">מיתוס</p>
+<p class="tag fact">עובדה</p>
+</div>
+<div class="lines" style="max-width:1300px">
+<p style="color:#BFD8D5">כל משפט הוא מיתוס או עובדה. שנינו עונים, ואז רואים מה המחקר אומר.</p>
+<p style="color:#BFD8D5">מותר לחלוק על המחקר, אבל צריך טיעון.</p>
+<a class="ask quiz" target="_blank" rel="noopener" href="quiz-1.html">🎮 לחצו כאן לחידון ←</a>
+</div>
+
+</section>
+
+<section id="flashlight" class="dark">
+<p class="eyebrow">הפנס</p>
+<h2>הקשב שלך הוא פנס</h2>
+<div class="row" style="align-items:center">
+<div class="col">
+<div class="card"><p>השם "הפרעת קשב" גורם לחשוב שהפנס חלש.</p></div>
+<div class="card fragment"><p>אבל כשמשהו מעניין אותך, הפנס שלך מאיר חזק יותר מאצל רוב האנשים.</p></div>
+<div class="card fragment"><p>הקושי הוא <b style="color:#F5B83D">לכוון</b> את הפנס. לכן השם המדויק: קושי בוויסות קשב.</p></div>
+</div>
+<svg aria-label="פנס שמאיר אלומה צהובה חזקה על חלק של פאזל" width="620" height="520" viewBox="0 0 620 520">
+<path d="M190 230L600 60V420Z" fill="#F5B83D" opacity="0.45"/>
+<rect x="40" y="185" width="170" height="90" rx="22" fill="#BFD8D5"/>
+<rect x="190" y="170" width="40" height="120" rx="10" fill="#FFF8EC"/>
+<path d="M470 190h50v-20a25 25 0 0 1 50 0v20h0v50h-20a25 25 0 0 0 0 50h20v50h-100v-50h-20a25 25 0 0 1 0-50h20z" fill="#F28FAD"/>
+</svg>
+</div>
+
+</section>
+
+<section class="slide-x" id="researcher">
+<p class="eyebrow">אם יש זמן · דף החוקר</p>
+<h2>לבדוק את המקור</h2>
+<p>הסעיפים מספר האבחנות. מסמנים בצבע מה מתאר אותך.</p>
+<div class="lines">
+<div class="swatch"><div class="dot" style="background:#4FC08D"></div><p class="big">ירוק: מתאר אותי</p></div>
+<div class="swatch"><div class="dot" style="background:#F5D63D"></div><p class="big">צהוב: רק במצבים מסוימים</p></div>
+<div class="swatch"><div class="dot" style="background:#A0A7B4"></div><p class="big">אפור: לא מתאר אותי</p></div>
+</div>
+<p class="ask">אף אחד לא מאבחן כאן כלום. אפשר גם לבחור לעצב את כריכת המדריך במקום.</p>
+
+</section>
+
+<section id="page1" class="teal">
+<p class="eyebrow">המדריך</p>
+<h2>עמוד 1: המוח שלי</h2>
+<div class="lines">
+<p class="line" style="color:#1E2A4A">איך זה עובד, במשפט שלי</p>
+<p class="line" style="color:#1E2A4A">מה גיליתי היום על עצמי</p>
+<p class="line" style="color:#1E2A4A">איזו עובדה הכי הפתיעה אותי</p>
+</div>
+<p style="color:#E6F4F1">מספיק משפט בשורה. מותר לדלג. אתה כותב, או מכתיב.</p>
+
+</section>
+
+<section id="homework" class="amber" style="justify-content:center">
+<p class="eyebrow" style="color:#7C2D12">משימת חוקר לשבוע · רק אם מתחשק לך</p>
+<h2>שים לב לשני רגעים</h2>
+<div class="row" style="align-items:stretch">
+<div class="card" style="flex:1"><h3>🔦 הפנס חזק</h3><p>רגע אחד שבו הפנס היה חזק מאוד</p></div>
+<div class="card" style="flex:1"><h3>🧭 קשה לכוון</h3><p>רגע אחד שבו היה קשה לכוון אותו</p></div>
+</div>
+<p class="big">בפעם הבאה: המנהל של המוח, ודף תכונות כמו של דמות במשחק.</p>
+
+</section>
+</div></div>
+<div class="hit" id="hl" aria-hidden="true"></div><div class="hit" id="hr" aria-hidden="true"></div>
+<div id="nav"><button id="prev" aria-label="הקודמת">→</button><span id="cnt"></span><button id="next" aria-label="הבאה">←</button><button id="fs">מסך מלא</button></div>
+<script>
+const S=[...document.querySelectorAll('#deck>section')];let i=0;
+try{const h=parseInt(location.hash.slice(1));if(h>0&&h<=S.length)i=h-1}catch(e){}
+function show(){S.forEach((s,k)=>s.classList.toggle('on',k===i));document.body.classList.toggle('nohit',S[i].id==='game');document.getElementById('cnt').textContent=(i+1)+' מתוך '+S.length;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function go(d){i=Math.max(0,Math.min(S.length-1,i+d));show()}
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('deck').style.transform='translate(-50%,-50%) scale('+k+')'}
+document.getElementById('next').onclick=()=>go(1);document.getElementById('prev').onclick=()=>go(-1);
+document.getElementById('hl').onclick=()=>go(1);document.getElementById('hr').onclick=()=>go(-1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown')go(1);if(e.key==='ArrowRight'||e.key==='PageUp')go(-1)});
+let x0=null;addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)go(dx>0?1:-1);x0=null});
+document.getElementById('fs').onclick=()=>{const d=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch(e){}};
+addEventListener('resize',fit);fit();show();
+</script></body></html>

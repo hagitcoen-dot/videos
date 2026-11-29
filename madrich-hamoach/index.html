@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>להכיר את המוח שלי</title>
+<link rel="icon" href="../logo.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--bg:#FFF8EC;--card:#fff;--ink:#1E2A4A;--muted:#5A6683;--teal:#2C7A7B;--amber:#F5B83D;--amber-soft:#FCE7B2;--line:#E8DFCC;
+--display:"Secular One","Assistant",system-ui,sans-serif;--body:"Assistant",system-ui,"Segoe UI",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#141C30;--card:#1E2A4A;--ink:#F3F0E8;--muted:#AEB8CF;--line:#2E3C61;--amber-soft:#3A3222}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.55;direction:rtl}
+main{max-width:860px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.2}
+h1{font-size:clamp(32px,7vw,52px)}
+.lead{color:var(--muted);margin:8px 0 0}
+.hero{background:var(--ink);color:#FFF8EC;border-radius:20px;padding:28px 24px;margin-bottom:22px}
+@media (prefers-color-scheme:dark){.hero{background:#0D1426}}
+.hero .lead{color:#BFD8D5}
+.tag{display:inline-block;background:var(--amber);color:#1E2A4A;border-radius:999px;padding:4px 14px;font-weight:700;margin-top:14px}
+.progress{display:flex;align-items:center;gap:12px;margin:18px 0 22px;font-weight:600}
+.bar{flex:1;height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+.ch{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.ch summary{list-style:none;display:flex;gap:14px;align-items:center;padding:14px 16px;cursor:pointer}
+.ch summary::-webkit-details-marker{display:none}
+.num{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:19px;background:var(--amber-soft)}
+.ch.done .num{background:var(--teal);color:#fff}
+.ch h3{font-size:22px;flex:1;min-width:0}
+.body{padding:0 16px 16px 16px}
+.msg{background:var(--amber-soft);border-radius:12px;padding:10px 14px;font-weight:600;margin:4px 0 10px}
+.body p{margin:6px 0}
+.lbl{color:var(--muted);font-size:15px;font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.links a{display:inline-flex;gap:6px;align-items:center;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-weight:700}
+.links a:hover,.links a:focus-visible{border-color:var(--amber)}
+.ck{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}
+.ck input{width:22px;height:22px;accent-color:var(--teal)}
+.soon{color:var(--muted);font-size:15px}
+footer{color:var(--muted);font-size:14px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<h1>להכיר את המוח שלי</h1>
+<p class="lead">מדריך למשתמש של המוח שלי · 10 פרקים על ADHD</p>
+<span class="tag">החוקר הראשי: אתה</span>
+</header>
+
+<div class="progress"><span id="cnt">0 מתוך 10</span><div class="bar" aria-hidden="true"><i id="bar"></i></div></div>
+
+<div id="list"></div>
+
+<footer>המדריך לא אומר מה לא בסדר בך. הוא אומר איך אתה עובד.<br><a href="../" style="color:inherit">חגית כהן · CBT</a></footer>
+</main>
+<script>
+const C=[
+ {t:"מה זה בכלל ADHD?",m:"השם \"הפרעת קשב\" מטעה. זה לא מחסור בקשב, אלא קושי לווסת אותו: להפנות אותו למה שצריך, כשצריך.",meta:"פנס חזק מאוד שקשה לכוון. כשהוא פונה למשהו מעניין, הוא מאיר חזק יותר מאצל רוב האנשים.",pg:"שער ועמוד פתיחה: \"המוח שלי לא פגום. הוא מווסת קשב אחרת.\"",
+  links:[["🎬 המצגת","session-1.html"],["🎮 חידון מיתוס או עובדה","quiz-1.html"],["📄 דף החוקר להדפסה","researcher-1.pdf"]]},
+ {t:"המנהל של המוח",m:"הקושי הוא לא לדעת מה לעשות, אלא לעשות את מה שיודעים, ברגע שצריך.",meta:"נגן אורגן שמפעיל את הרישום הנכון בזמן הנכון. נגן מעולה, שלפעמים מגיע באיחור.",pg:"דף הדמות בשני עולמות, ומשפט אחד על הפער.",
+  links:[["🎮 חידון המנהל במבחן","quiz-2.html"],["📄 שאלון ודף הדמות להדפסה","character-2.pdf"]]},
+ {t:"המנוע של העניין",m:"מוח עם ADHD מופעל על ידי עניין ולא על ידי חשיבות.",meta:"מנוע שעובד על דלק מיוחד: עניין, חידוש, אתגר, דחיפות ותשוקה. על \"זה חשוב\" הוא משתעל.",pg:"\"הדלק שלי\", עם הטבלה וטריק דלק אחד."},
+ {t:"הרדיו הפנימי",m:"במוח יש תחנת רדיו של דמיון ומחשבות. אצלי היא נשארת דלוקה גם כשצריך להקשיב לתחנה אחרת.",meta:"דפדפן עם הרבה טאבים פתוחים, או שתי תחנות רדיו שמשדרות ביחד.",pg:"\"הרדיו שלי\", והכפתור שמחזיר אותי."},
+ {t:"הבלמים",m:"לב ה-ADHD הוא עיכוב תגובה: היכולת לעצור רגע לפני שפועלים. זה נכון לתשובות בכיתה, וגם לרגשות.",meta:"האמיגדלה לוחצת על הגז, והמנהל במצח הוא הבלם. הבלם קיים ועובד, רק מגיע באיחור של שבריר שנייה.",pg:"\"הבלמים שלי\": עוצר, בודק, בוחר."},
+ {t:"הגוף צריך תנועה",m:"תנועה היא לפעמים הדרך של המוח להעלות סיבובים כדי לחשוב.",meta:"מנוע שצריך סיבובים מסוימים כדי לא לכבות. בישיבה ממושכת הסיבובים יורדים, והגוף מוסיף גז לבד.",pg:"\"הגוף שלי צריך תנועה\", עם תוצאות הניסוי ורשימת תנועות שקטות."},
+ {t:"השעון הפנימי",m:"מוח עם ADHD חי בעיקר ב\"עכשיו\" וב\"לא עכשיו\". לכן קשה להרגיש כמה זמן עבר, וקשה לעצור משהו מעניין.",meta:"שעון פנימי שמאט בשעמום וקופץ קדימה כשמעניין.",pg:"\"השעון שלי\", עם ההערכות מול המציאות והטריק למעברים."},
+ {t:"שורת הכלים",m:"זיכרון עבודה הוא השולחן שעליו המוח מחזיק מידע תוך כדי עבודה. אצלי השולחן צפוף יותר.",meta:"שורת הכלים במשחק מחשב: כשכל המשבצות מלאות ומרימים עוד פריט, משהו נופל. הפתרון: תיבת אחסון מחוץ לראש.",pg:"\"השולחן שלי\", עם תוצאות שלושת הסיבובים."},
+ {t:"מה התרופה עושה",m:"התרופה לא משנה מי אני. היא מגבירה את האות במעגלים שמנהלים קשב, והיא רק חלק מהכלים.",meta:"משקפיים: מחדדות את התמונה, אבל לא קוראות את הספר במקומי.",pg:"\"המשקפיים שלי\", עם ממצאי היומן והשאלות לרופא."},
+ {t:"המחיר והכוח",m:"למוח שלי יש מחיר במצבים מסוימים וכוח במצבים אחרים.",meta:"כל תכונה היא מטבע עם שני צדדים.",pg:"עמוד \"מחיר וכוח\", ואם בא לי, הצגה להורים."}
+];
+const KEY="madrich-hamoach-done";
+let done=[];try{done=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){
+  document.getElementById("list").innerHTML=C.map((c,i)=>`
+  <details class="ch${done.includes(i)?" done":""}"${i<2?" open":""}>
+    <summary><span class="num">${done.includes(i)?"✓":i+1}</span><h3>${esc(c.t)}</h3></summary>
+    <div class="body">
+      <p class="msg">${esc(c.m)}</p>
+      <p><span class="lbl">מטאפורה: </span>${esc(c.meta)}</p>
+      <p><span class="lbl">עמוד במדריך: </span>${esc(c.pg)}</p>
+      ${c.links?`<div class="links">${c.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("")}</div>`:`<p class="soon">החומרים לפרק הזה יעלו בהמשך.</p>`}
+      <label class="ck"><input type="checkbox" data-i="${i}" ${done.includes(i)?"checked":""}> סיימנו את הפרק</label>
+    </div>
+  </details>`).join("");
+  document.querySelectorAll("[data-i]").forEach(b=>b.onchange=()=>{const i=+b.dataset.i;done=b.checked?[...new Set([...done,i])]:done.filter(x=>x!==i);try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}render()});
+  document.getElementById("cnt").textContent=done.length+" מתוך 10";
+  document.getElementById("bar").style.width=(done.length*10)+"%";
+}
+render();
+</script>
+</body>
+</html>
