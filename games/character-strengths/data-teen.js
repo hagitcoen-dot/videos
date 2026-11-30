@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var D = window.DATA;
+  D.TEEN = true; // בלי תיבה ואבני חן
   D.NDET = 6;   // כמה תיקים בבלשי החוזקות
   D.NHELP = 4;  // כמה מצבים בחוזקות לעזרה
 

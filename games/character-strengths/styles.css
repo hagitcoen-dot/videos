@@ -330,3 +330,17 @@ textarea.free{width:100%;border:3px solid var(--line);border-radius:14px;padding
   .fun-cert .compl img{width:70px;height:70px}
   .fun-cert .compl p{font-size:14px;line-height:1.4}
 }
+
+/* גרסת חטיבה: מסך תחנות בלי תיבה */
+.teen-sub{font-size:clamp(20px,4.6vw,24px)}
+.teen-h{text-align:center;font-size:clamp(24px,5.5vw,32px);margin:6px 0 12px}
+.teen-prog{height:12px;background:#eee5d6;border-radius:99px;overflow:hidden;max-width:520px;margin:0 auto}
+.teen-prog i{display:block;height:100%;background:linear-gradient(90deg,#7cb7ef,#9c8ed0);border-radius:99px}
+.teen-count{text-align:center;font-weight:800;font-size:18px;margin:6px 0 10px}
+.teen-acts{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.teen-acts .act{padding:12px 14px;border-color:var(--line)}
+.teen-acts .act.done{border-color:#8fd3b0;background:#f3fbf7}
+.teen-acts .act .st-ic{width:56px;height:56px}
+.teen-acts .act-txt b{font-size:clamp(19px,4.4vw,22px)}
+.teen-acts .act-txt small{font-size:clamp(15px,3.6vw,17px)}
+.teen-ok{margin-inline-start:auto;font-size:24px;color:#2fa874;font-weight:900}

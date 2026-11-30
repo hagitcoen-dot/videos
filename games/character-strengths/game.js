@@ -1,7 +1,7 @@
 /* אספני החוזקות: לוגיקת המשחק */
 (function () {
   "use strict";
-  var D = window.DATA, S = D.S, FAM = D.FAM;
+  var D = window.DATA, S = D.S, FAM = D.FAM, TEEN = !!D.TEEN;
   var app = document.getElementById("app");
   var KEY = "strengths-v1";
   var P = FUN.load(KEY, null);
@@ -42,12 +42,14 @@
   var gemsEl = $("#gems"), gemPill = $("#gemPill"), mapBtn = $("#mapBtn");
   function hud(show) {
     gemsEl.textContent = P.gems;
-    if (show != null) { gemPill.hidden = !show; mapBtn.hidden = !show; }
+    if (show != null) { gemPill.hidden = TEEN || !show; mapBtn.hidden = !show; }
   }
-  function gems(n, el) { P.gems += n; save(); hud(); FUN.floatText("+" + n + " 💎", el); FUN.bounce(gemPill); }
+  function gems(n, el) { P.gems += n; save(); hud(); if (TEEN) return; FUN.floatText("+" + n + " 💎", el); FUN.bounce(gemPill); }
   FUN.bindMute($("#soundBtn"));
   $("#homeBtn").addEventListener("click", home);
   mapBtn.addEventListener("click", function () { map(); });
+  if (TEEN) { mapBtn.innerHTML = "🧭"; mapBtn.setAttribute("aria-label", "לכל התחנות"); }
+  var TOMAP = TEEN ? "🧭 לכל התחנות" : '<img class="mini-chest" src="kit/chest_ic.webp" alt=""> לתיבה';
 
   var combo = 0;
   function hit(el) {
@@ -75,7 +77,7 @@
     save(); combo = 0; gen++;
     app.innerHTML = '<div class="panel done">' + '<img class="guide" src="' + GUIDE + '" alt="">' +
       "<h2>" + title + "</h2><div id=\"stars\"></div><p class=\"score-note\">" + (note || "") + "</p>" +
-      '<div class="row mt"><button class="btn pink" id="toMap"><img class="mini-chest" src="kit/chest_ic.webp" alt=""> ' + (unlockedNow != null ? "להכניס את האבן למנעול!" : "לתיבת האוצר") + '</button>' +
+      '<div class="row mt"><button class="btn pink" id="toMap">' + (TEEN ? "🧭 לכל התחנות" : '<img class="mini-chest" src="kit/chest_ic.webp" alt=""> ' + (unlockedNow != null ? "להכניס את האבן למנעול!" : "לתיבת האוצר")) + '</button>' +
       '<button class="btn ghost" id="again">🔄 שוב</button></div></div>';
     FUN.revealStars($("#stars"), stars); FUN.sfx("win"); FUN.confettiSides(40);
     if (first) gems(5, $("#stars"));
@@ -91,9 +93,9 @@
     app.innerHTML = '<div class="hero">' +
       '<div class="fan">' + picks.map(function (i, k) { var r = (k - 2) * 14; return '<img src="' + S[i].img + '" alt="" style="transform:translateX(calc(-50% + ' + ((k - 2) * -34) + 'px)) rotate(' + (-r) + 'deg);animation-delay:' + (k * .08) + 's">'; }).join("") + "</div>" +
       '<h1 class="hero-title">אספני החוזקות</h1>' +
-      '<p class="sub">בתוך כל ילד וילדה מסתתר אוצר של 24 חוזקות.<br>בואו נגלה, נשחק, ונמצא את אבני החן שלכם!</p>' +
-      '<div class="row mt"><button class="btn pink" id="go" style="font-size:21px;padding:15px 30px">💎 ' + (P.seen ? "ממשיכים במסע" : "יוצאים למסע") + "</button>" +
-      (P.seen ? '<button class="btn ghost small" id="reset">🔄 מסע חדש מההתחלה</button>' : "") + "</div>" +
+      (TEEN ? '<p class="sub teen-sub">לכל אחד יש 24 חוזקות אופי.<br>בואו נגלה מה בולט אצלכם.</p>' : '<p class="sub">בתוך כל ילד וילדה מסתתר אוצר של 24 חוזקות.<br>בואו נגלה, נשחק, ונמצא את אבני החן שלכם!</p>') +
+      '<div class="row mt"><button class="btn pink" id="go" style="font-size:21px;padding:15px 30px">' + (TEEN ? (P.seen ? "▶ ממשיכים" : "▶ מתחילים") : "💎 " + (P.seen ? "ממשיכים במסע" : "יוצאים למסע")) + "</button>" +
+      (P.seen ? '<button class="btn ghost small" id="reset">🔄 ' + (TEEN ? "להתחיל מחדש" : "מסע חדש מההתחלה") + '</button>' : "") + "</div>" +
       '<details class="adult"><summary>👩‍🏫 למבוגרים: על מה המשחק מבוסס</summary>' +
       "<p>המשחק מבוסס על 24 חוזקות האופי של כריסטופר פיטרסון ומרטין סליגמן (מודל VIA, 2004), מקובצות ב־6 \"ארצות\" לפי 6 המעלות של המודל. הכרטיסים והאיורים הם מתוך \"רביעיות חוזקות\" של חגית כהן.</p>" +
       "<p><b>מה המחקר אומר:</b> לכל אדם יש את כל 24 החוזקות, בעוצמות שונות, וה\"פרופיל\" של כל אחד ייחודי. חוזקות אינן קבועות: אפשר לפתח אותן בתרגול ובשימוש. אצל ילדים, חוזקות כמו תקווה, התלהבות, אהבה והכרת תודה קשורות לשביעות רצון מהחיים, ושימוש בחוזקות קשור לרווחה, לחוסן ולקשרים טובים. גם \"זיהוי חוזקות\" אצל אחרים (strength spotting) הוא כלי שנחקר ומומלץ.</p>" +
@@ -102,8 +104,8 @@
       '<a href="https://thanksgivingpoint.org/app/uploads/2024/08/Park-and-Peterson.-2008.-Character-strengths-based-approach-for-youth-flourishing.pdf" target="_blank" rel="noopener">Park &amp; Peterson, 2008</a> · ' +
       '<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6224491/" target="_blank" rel="noopener">שאלון חוזקות לילדי בית ספר יסודי (2018)</a></p></details>' +
       '<p class="credit">חגית כהן CBT | חברתי</p></div>';
-    $("#go").onclick = function () { FUN.sfx("whoosh"); if (P.seen) map(); else story(0); };
-    if ($("#reset")) $("#reset").onclick = function () { P = fresh(); save(); hud(); story(0); };
+    $("#go").onclick = function () { FUN.sfx("whoosh"); if (P.seen || TEEN) { P.seen = true; save(); map(); } else story(0); };
+    if ($("#reset")) $("#reset").onclick = function () { P = fresh(); save(); hud(); if (TEEN) { P.seen = true; save(); map(); } else story(0); };
     top();
   }
 
@@ -150,8 +152,23 @@
         return '<span class="hole' + (filled[n] ? " on" : "") + '" data-h="' + n + '" style="left:' + (h[0] / 15.36).toFixed(2) + "%;top:" + (h[1] / 10.24).toFixed(2) + '%">' + gemSVG(GEMC[n]) + "</span>";
       }).join("") + "</div>";
   }
+  function mapTeen() {
+    var count = ST.filter(function (_, i) { return !!P.stars[i]; }).length;
+    var any = (P.top && P.top.length) || P.grow || P.spot;
+    app.innerHTML = '<div class="hubwrap teen-hub"><h2 class="teen-h">7 תחנות. אפשר להתחיל בכל אחת.</h2>' +
+      '<div class="teen-prog"><i style="width:' + (count / ST.length * 100) + '%"></i></div><p class="teen-count">' + count + " / " + ST.length + " תחנות</p>" +
+      '<div class="acts teen-acts">' + ST.map(function (st, i) {
+        return '<button class="act' + (P.stars[i] ? " done" : "") + '" data-i="' + i + '">' + st.icon +
+          '<span class="act-txt"><b>' + st.name + "</b><small>" + st.place + "</small></span>" + (P.stars[i] ? '<span class="teen-ok">✔</span>' : "") + "</button>";
+      }).join("") + "</div>" +
+      (any ? '<div class="row mt"><button class="btn pink" id="sumBtn">📋 הסיכום שלי</button></div>' : "") + "</div>";
+    $$(".act").forEach(function (b) { b.onclick = function () { FUN.sfx("pop"); runSt(+b.dataset.i); }; });
+    if ($("#sumBtn")) $("#sumBtn").onclick = finale;
+    top();
+  }
   function map(justDone) {
     gen++; hud(true); combo = 0;
+    if (TEEN) return mapTeen();
     var filled = ST.map(function (_, i) { return !!P.stars[i]; });
     var showFill = filled.slice(); if (justDone != null) showFill[justDone] = false;
     var count = filled.filter(Boolean).length, all = count === ST.length;
@@ -223,7 +240,7 @@
     function show() {
       var it = items[i];
       app.innerHTML = head("💡 מה זו חוזקה? נכון או לא נכון", i, items.length) +
-        coach(i === 0 ? "לפני שפותחים את התיבה, בואו נבדוק מה אתם כבר יודעים על חוזקות." : "עוד משפט. נכון או לא נכון?") +
+        coach(i === 0 ? (TEEN ? "מה אתם כבר יודעים על חוזקות?" : "לפני שפותחים את התיבה, בואו נבדוק מה אתם כבר יודעים על חוזקות.") : "עוד משפט. נכון או לא נכון?") +
         '<div class="panel"><div class="claim">' + it.q + '</div><div class="tf">' +
         '<button class="btn" data-a="1" style="background:#8fe0b5;box-shadow:0 5px 0 #2fa874">✔ נכון</button>' +
         '<button class="btn" data-a="0" style="background:#ffb3c1;box-shadow:0 5px 0 #c4455b">✘ לא נכון</button></div><div id="ex"></div></div>';
@@ -429,7 +446,7 @@
           coach("בחרו <b>3 עד 5</b> חוזקות שהכי מתאימות לכם היום. 💎") +
           '<div class="mgrid">' + pool.map(function (s) {
             return '<button class="mtile pick' + (chosen.indexOf(s) >= 0 ? " on" : "") + '" data-s="' + s + '" style="' + cvars(s) + '"><span class="mt-mark">' + (chosen.indexOf(s) >= 0 ? "💎" : "") + "</span>" + esc(S[s].n) + "</button>";
-          }).join("") + '</div><div class="row mt"><button class="btn pink" id="ok"' + (chosen.length < 3 ? " disabled" : "") + ">💎 לתיבת האוצר (" + chosen.length + "/5)</button></div>";
+          }).join("") + '</div><div class="row mt"><button class="btn pink" id="ok"' + (chosen.length < 3 ? " disabled" : "") + ">" + (TEEN ? "✔ שמירה (" : "💎 לתיבת האוצר (") + chosen.length + "/5)</button></div>";
         $$(".mtile").forEach(function (b) {
           b.onclick = function () {
             var s = +b.dataset.s, at = chosen.indexOf(s);
@@ -442,13 +459,13 @@
       draw(); top();
     }
     function treasure() {
-      app.innerHTML = '<div class="panel center"><img class="chest-pic" src="kit/chest.webp" alt=""><h2>חוזקות שאני מזהה בי</h2>' +
+      app.innerHTML = '<div class="panel center">' + (TEEN ? "" : '<img class="chest-pic" src="kit/chest.webp" alt="">') + '<h2>חוזקות שאני מזהה בי</h2>' +
         '<div class="treasure">' + P.top.map(function (s, n) { return '<div style="animation:popIn .6s ' + (0.3 + n * 0.35) + 's both">' + card(s, { noLines: true }) + "</div>"; }).join("") + "</div>" +
-        '<p class="sub">אלה החוזקות שאתם מזהים בעצמכם היום. הן יחכו לכם בתיבת האוצר 🌱</p>' +
+        '<p class="sub">אלה החוזקות שאתם מזהים בעצמכם היום. ' + (TEEN ? "הן יופיעו בסיכום שלכם." : "הן יחכו לכם בתיבת האוצר 🌱") + '</p>' +
         '<div class="row mt"><button class="btn pink" id="ok">יאללה! ⭐</button></div></div>';
       P.top.forEach(function (_, n) { later(function () { FUN.sfx("star", n); }, 300 + n * 350); });
       later(function () { FUN.confettiSides(50); }, 300 + P.top.length * 350);
-      $("#ok").onclick = function () { finish(k, 3, "מצאתם אוצר בתוככם! 🪞", "בחרתם " + P.top.length + " חוזקות. במראה אין טעויות, רק גילויים."); };
+      $("#ok").onclick = function () { finish(k, 3, TEEN ? "המראה שלי 🪞" : "מצאתם אוצר בתוככם! 🪞", "בחרתם " + P.top.length + " חוזקות. במראה אין טעויות, רק גילויים."); };
       top();
     }
     grid(); top();
@@ -493,7 +510,7 @@
         '<p class="sub mt">החוזקה תגדל כשתעשו את זה באמת, בחיים. כל יום שעשיתם, סמנו ✔.</p>' +
         '<div class="row mt"><button class="btn pink" id="ok">סיימתי לתכנן! ⭐</button></div></div></div>';
       FUN.sfx("fanfare"); FUN.confettiSides(40); FUN.bigBanner("🌱 התוכנית מוכנה!"); gems(3, $(".gym .scard"));
-      $("#ok").onclick = function () { finish(k, 3, "תוכנית האימון מוכנה! 🌱", "החוזקה שבחרתם: <b>" + esc(S[plan.s].n) + "</b>. התוכנית מחכה לכם גם בתיבת האוצר שבסוף המסע."); };
+      $("#ok").onclick = function () { finish(k, 3, "תוכנית האימון מוכנה! 🌱", "החוזקה שבחרתם: <b>" + esc(S[plan.s].n) + "</b>. " + (TEEN ? "התוכנית מחכה לכם בסיכום." : "התוכנית מחכה לכם גם בתיבת האוצר שבסוף המסע.")); };
       top();
     }
     pick();
@@ -575,15 +592,15 @@
     gen++; hud(true);
     var name = ""; /* השם לא נשמר בין משחקים */
     app.innerHTML = '<div id="printArea"><div class="fun-cert" style="animation:funBounce .8s">' +
-      '<img class="chest-pic small" src="kit/chest.webp" alt=""><div class="fun-cert-ribbon">👑 תיבת האוצר שלי 👑</div>' +
+      (TEEN ? '<div class="fun-cert-ribbon">📋 החוזקות שלי</div>' : '<img class="chest-pic small" src="kit/chest.webp" alt=""><div class="fun-cert-ribbon">👑 תיבת האוצר שלי 👑</div>') +
       '<label class="fun-cert-name"><span>השם שלי:</span><input id="nm" autocomplete="off" maxlength="20" placeholder="כתבו כאן את השם" value="' + esc(name) + '"></label>' +
-      "<p class=\"fun-cert-line\">אספן/ית חוזקות מוסמך/ת! גיליתי שיש לי את כל 24 החוזקות, ושאפשר לחזק אותן כמו שריר.</p>" +
-      (P.top && P.top.length ? '<h3 class="sum-h">💎 חוזקות שאני מזהה בי</h3><div class="treasure">' + P.top.map(function (s) { return card(s, { noLines: true }); }).join("") + "</div>" : "") +
+      (TEEN ? '<p class="fun-cert-line">יש לי את כל 24 החוזקות, ואפשר לחזק אותן כמו שריר.</p>' : "<p class=\"fun-cert-line\">אספן/ית חוזקות מוסמך/ת! גיליתי שיש לי את כל 24 החוזקות, ושאפשר לחזק אותן כמו שריר.</p>") +
+      (P.top && P.top.length ? '<h3 class="sum-h">' + (TEEN ? "⭐" : "💎") + ' חוזקות שאני מזהה בי</h3><div class="treasure">' + P.top.map(function (s) { return card(s, { noLines: true }); }).join("") + "</div>" : "") +
       (P.grow ? '<h3 class="sum-h">🌱 תוכנית האימון שלי</h3>' + planHTML(P.grow) : "") +
       (P.spot ? '<h3 class="sum-h">💌 המחמאה שנתתי</h3>' + complHTML(P.spot) : "") +
-      '<div class="fun-cert-stars mt">⭐ ' + P.stars.reduce(function (a, b) { return a + (b || 0); }, 0) + " / " + ST.length * 3 + " &nbsp; 💎 " + P.gems + "</div>" +
+      (TEEN ? "" : '<div class="fun-cert-stars mt">⭐ ' + P.stars.reduce(function (a, b) { return a + (b || 0); }, 0) + " / " + ST.length * 3 + " &nbsp; 💎 " + P.gems + "</div>") +
       '<p class="fun-cert-credit">חגית כהן CBT | חברתי</p></div></div>' +
-      '<div class="row mt noprint">' + (CANPRINT ? '<button class="btn pink" id="pr">🖨️ הדפסה</button>' : "") + '<button class="btn ghost" id="mp"><img class="mini-chest" src="kit/chest_ic.webp" alt=""> לתיבה</button><button class="btn ghost" id="ag">🔄 מסע חדש</button></div>' + SAVEHINT;
+      '<div class="row mt noprint">' + (CANPRINT ? '<button class="btn pink" id="pr">🖨️ הדפסה</button>' : "") + '<button class="btn ghost" id="mp">' + TOMAP + '</button><button class="btn ghost" id="ag">🔄 ' + (TEEN ? "להתחיל מחדש" : "מסע חדש") + '</button></div>' + SAVEHINT;
     if ($("#pr")) $("#pr").onclick = function () { window.print(); };
     $("#mp").onclick = function () { map(); };
     $("#ag").onclick = function () { P = fresh(); P.seen = true; save(); hud(); map(); };
