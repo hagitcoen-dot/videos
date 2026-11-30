@@ -48,8 +48,8 @@
   FUN.bindMute($("#soundBtn"));
   $("#homeBtn").addEventListener("click", home);
   mapBtn.addEventListener("click", function () { map(); });
-  if (TEEN) { mapBtn.innerHTML = "🧭"; mapBtn.setAttribute("aria-label", "לכל התחנות"); }
-  var TOMAP = TEEN ? "🧭 לכל התחנות" : '<img class="mini-chest" src="kit/chest_ic.webp" alt=""> לתיבה';
+  if (TEEN) { mapBtn.innerHTML = "🎮"; mapBtn.setAttribute("aria-label", "לכרטיס השחקן"); }
+  var TOMAP = TEEN ? "🎮 לכרטיס השחקן" : '<img class="mini-chest" src="kit/chest_ic.webp" alt=""> לתיבה';
 
   var combo = 0;
   function hit(el) {
@@ -77,7 +77,7 @@
     save(); combo = 0; gen++;
     app.innerHTML = '<div class="panel done">' + '<img class="guide" src="' + GUIDE + '" alt="">' +
       "<h2>" + title + "</h2><div id=\"stars\"></div><p class=\"score-note\">" + (note || "") + "</p>" +
-      '<div class="row mt"><button class="btn pink" id="toMap">' + (TEEN ? "🧭 לכל התחנות" : '<img class="mini-chest" src="kit/chest_ic.webp" alt=""> ' + (unlockedNow != null ? "להכניס את האבן למנעול!" : "לתיבת האוצר")) + '</button>' +
+      '<div class="row mt"><button class="btn pink" id="toMap">' + (TEEN ? (unlockedNow != null ? "🏅 לפתוח הישג בכרטיס" : "🎮 לכרטיס השחקן") : '<img class="mini-chest" src="kit/chest_ic.webp" alt=""> ' + (unlockedNow != null ? "להכניס את האבן למנעול!" : "לתיבת האוצר")) + '</button>' +
       '<button class="btn ghost" id="again">🔄 שוב</button></div></div>';
     FUN.revealStars($("#stars"), stars); FUN.sfx("win"); FUN.confettiSides(40);
     if (first) gems(5, $("#stars"));
@@ -93,7 +93,7 @@
     app.innerHTML = '<div class="hero">' +
       '<div class="fan">' + picks.map(function (i, k) { var r = (k - 2) * 14; return '<img src="' + S[i].img + '" alt="" style="transform:translateX(calc(-50% + ' + ((k - 2) * -34) + 'px)) rotate(' + (-r) + 'deg);animation-delay:' + (k * .08) + 's">'; }).join("") + "</div>" +
       '<h1 class="hero-title">אספני החוזקות</h1>' +
-      (TEEN ? '<p class="sub teen-sub">לכל אחד יש 24 חוזקות אופי.<br>בואו נגלה מה בולט אצלכם.</p>' : '<p class="sub">בתוך כל ילד וילדה מסתתר אוצר של 24 חוזקות.<br>בואו נגלה, נשחק, ונמצא את אבני החן שלכם!</p>') +
+      (TEEN ? '<p class="sub teen-sub">לכל אחד יש 24 חוזקות אופי.<br>7 משימות, כרטיס שחקן אחד: שלכם.</p>' : '<p class="sub">בתוך כל ילד וילדה מסתתר אוצר של 24 חוזקות.<br>בואו נגלה, נשחק, ונמצא את אבני החן שלכם!</p>') +
       '<div class="row mt"><button class="btn pink" id="go" style="font-size:21px;padding:15px 30px">' + (TEEN ? (P.seen ? "▶ ממשיכים" : "▶ מתחילים") : "💎 " + (P.seen ? "ממשיכים במסע" : "יוצאים למסע")) + "</button>" +
       (P.seen ? '<button class="btn ghost small" id="reset">🔄 ' + (TEEN ? "להתחיל מחדש" : "מסע חדש מההתחלה") + '</button>' : "") + "</div>" +
       '<details class="adult"><summary>👩‍🏫 למבוגרים: על מה המשחק מבוסס</summary>' +
@@ -152,23 +152,43 @@
         return '<span class="hole' + (filled[n] ? " on" : "") + '" data-h="' + n + '" style="left:' + (h[0] / 15.36).toFixed(2) + "%;top:" + (h[1] / 10.24).toFixed(2) + '%">' + gemSVG(GEMC[n]) + "</span>";
       }).join("") + "</div>";
   }
-  function mapTeen() {
+  /* ---------- גרסת חטיבה: כרטיס שחקן שמתמלא ---------- */
+  var BADGE = [["💡", "יודע/ת"], ["🃏", "זיכרון"], ["🔍", "בלש/ית"], ["🦸", "פתרונות"], ["🪞", "מראה"], ["🌱", "אימון"], ["👓", "עין טובה"]];
+  function slot(title, unlock, body) {
+    return '<div class="pc-slot' + (body ? "" : " locked") + '"><h4>' + title + "</h4>" + (body || '<p class="pc-lock">🔒 נפתח ב' + unlock + "</p>") + "</div>";
+  }
+  function playerCard(fresh) {
+    var count = ST.filter(function (_, i) { return !!P.stars[i]; }).length;
+    var stars = P.stars.reduce(function (a, b) { return a + (b || 0); }, 0);
+    return '<div class="pcard"><div class="pc-top"><img class="pc-av" src="' + GUIDE + '" alt=""><div class="pc-id"><small>כרטיס שחקן</small>' +
+      '<b>רמה ' + count + " / " + ST.length + '</b><div class="pc-xp"><i style="width:' + (count / ST.length * 100) + '%"></i></div></div><div class="pc-st">⭐ ' + stars + "</div></div>" +
+      '<div class="pc-badges">' + BADGE.map(function (bd, i) {
+        return '<span class="pc-b' + (P.stars[i] ? " on" : "") + (fresh === i ? " new" : "") + '" title="' + bd[1] + '"><i>' + (P.stars[i] ? bd[0] : "🔒") + "</i><small>" + bd[1] + "</small></span>";
+      }).join("") + "</div>" +
+      '<div class="pc-slots">' +
+      slot("⭐ החוזקות שלי", "תחנת המראה", P.top && P.top.length ? '<div class="pc-chips">' + P.top.map(function (x) { return '<span style="' + cvars(x) + '">' + esc(S[x].n) + "</span>"; }).join("") + "</div>" : "") +
+      slot("🌱 באימון", "חדר הכושר", P.grow ? "<p><b>" + esc(S[P.grow.s].n) + "</b>: " + esc(P.grow.m) + "</p>" : "") +
+      slot("💌 מחמאה", "משקפי החוזקות", P.spot ? "<p>ל" + esc(P.spot.who) + ": <b>" + esc(S[P.spot.s].n) + "</b></p>" : "") +
+      "</div></div>";
+  }
+  function mapTeen(justDone) {
     var count = ST.filter(function (_, i) { return !!P.stars[i]; }).length;
     var any = (P.top && P.top.length) || P.grow || P.spot;
-    app.innerHTML = '<div class="hubwrap teen-hub"><h2 class="teen-h">7 תחנות. אפשר להתחיל בכל אחת.</h2>' +
-      '<div class="teen-prog"><i style="width:' + (count / ST.length * 100) + '%"></i></div><p class="teen-count">' + count + " / " + ST.length + " תחנות</p>" +
+    app.innerHTML = '<div class="hubwrap teen-hub">' + playerCard(justDone) +
+      '<h2 class="teen-h">' + (count === 0 ? "משימות: כל אחת פותחת הישג בכרטיס" : count === ST.length ? "כל ההישגים נפתחו! 🏆" : "המשימה הבאה?") + "</h2>" +
       '<div class="acts teen-acts">' + ST.map(function (st, i) {
         return '<button class="act' + (P.stars[i] ? " done" : "") + '" data-i="' + i + '">' + st.icon +
           '<span class="act-txt"><b>' + st.name + "</b><small>" + st.place + "</small></span>" + (P.stars[i] ? '<span class="teen-ok">✔</span>' : "") + "</button>";
       }).join("") + "</div>" +
-      (any ? '<div class="row mt"><button class="btn pink" id="sumBtn">📋 הסיכום שלי</button></div>' : "") + "</div>";
+      (any ? '<div class="row mt"><button class="btn pink" id="sumBtn">📋 הכרטיס המלא להדפסה</button></div>' : "") + "</div>";
     $$(".act").forEach(function (b) { b.onclick = function () { FUN.sfx("pop"); runSt(+b.dataset.i); }; });
     if ($("#sumBtn")) $("#sumBtn").onclick = finale;
+    if (justDone != null) later(function () { FUN.sfx("unlock"); FUN.bigBanner("🏅 הישג חדש: " + BADGE[justDone][1]); }, 300);
     top();
   }
   function map(justDone) {
     gen++; hud(true); combo = 0;
-    if (TEEN) return mapTeen();
+    if (TEEN) return mapTeen(justDone);
     var filled = ST.map(function (_, i) { return !!P.stars[i]; });
     var showFill = filled.slice(); if (justDone != null) showFill[justDone] = false;
     var count = filled.filter(Boolean).length, all = count === ST.length;
@@ -592,7 +612,7 @@
     gen++; hud(true);
     var name = ""; /* השם לא נשמר בין משחקים */
     app.innerHTML = '<div id="printArea"><div class="fun-cert" style="animation:funBounce .8s">' +
-      (TEEN ? '<div class="fun-cert-ribbon">📋 החוזקות שלי</div>' : '<img class="chest-pic small" src="kit/chest.webp" alt=""><div class="fun-cert-ribbon">👑 תיבת האוצר שלי 👑</div>') +
+      (TEEN ? '<div class="fun-cert-ribbon">🎮 כרטיס השחקן שלי</div>' : '<img class="chest-pic small" src="kit/chest.webp" alt=""><div class="fun-cert-ribbon">👑 תיבת האוצר שלי 👑</div>') +
       '<label class="fun-cert-name"><span>השם שלי:</span><input id="nm" autocomplete="off" maxlength="20" placeholder="כתבו כאן את השם" value="' + esc(name) + '"></label>' +
       (TEEN ? '<p class="fun-cert-line">יש לי את כל 24 החוזקות, ואפשר לחזק אותן כמו שריר.</p>' : "<p class=\"fun-cert-line\">אספן/ית חוזקות מוסמך/ת! גיליתי שיש לי את כל 24 החוזקות, ושאפשר לחזק אותן כמו שריר.</p>") +
       (P.top && P.top.length ? '<h3 class="sum-h">' + (TEEN ? "⭐" : "💎") + ' חוזקות שאני מזהה בי</h3><div class="treasure">' + P.top.map(function (s) { return card(s, { noLines: true }); }).join("") + "</div>" : "") +

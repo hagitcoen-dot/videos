@@ -344,3 +344,26 @@ textarea.free{width:100%;border:3px solid var(--line);border-radius:14px;padding
 .teen-acts .act-txt b{font-size:clamp(19px,4.4vw,22px)}
 .teen-acts .act-txt small{font-size:clamp(15px,3.6vw,17px)}
 .teen-ok{margin-inline-start:auto;font-size:24px;color:#2fa874;font-weight:900}
+
+/* כרטיס שחקן (חטיבה) */
+.pcard{background:linear-gradient(145deg,#231d45,#3d2f7a 60%,#5a3f9e);color:#fff;border-radius:26px;padding:16px;box-shadow:0 14px 34px rgba(40,20,90,.35);max-width:760px;margin:0 auto 14px;border:2px solid rgba(255,255,255,.15)}
+.pc-top{display:flex;align-items:center;gap:12px}
+.pc-av{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.12);padding:6px;border:3px solid #ffd166;flex:none}
+.pc-id{flex:1;min-width:0}.pc-id small{display:block;font-size:15px;opacity:.75;letter-spacing:.5px}
+.pc-id b{font-size:clamp(22px,5vw,28px)}
+.pc-xp{height:12px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin-top:6px}
+.pc-xp i{display:block;height:100%;background:linear-gradient(90deg,#5ee0c0,#ffd166);border-radius:99px;transition:width .8s}
+.pc-st{font-size:22px;font-weight:900;color:#ffd166}
+.pc-badges{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 10px}
+.pc-b{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.45}
+.pc-b i{font-style:normal;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.35)}
+.pc-b small{font-size:13px;font-weight:700;text-align:center}
+.pc-b.on{opacity:1}.pc-b.on i{background:linear-gradient(145deg,#ffd166,#ff8fb1);border:2px solid #fff}
+.pc-b.new i{animation:funBounce .9s .4s both}
+.pc-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.pc-slot{background:rgba(255,255,255,.1);border-radius:16px;padding:10px 12px}
+.pc-slot h4{margin:0 0 4px;font-size:clamp(17px,4vw,19px)}
+.pc-slot p{margin:0;font-size:clamp(16px,3.8vw,18px);line-height:1.4}
+.pc-slot.locked{opacity:.6}.pc-lock{font-size:15px!important}
+.pc-chips{display:flex;flex-wrap:wrap;gap:5px}.pc-chips span{background:var(--c);color:#2a2140;border-radius:99px;padding:3px 10px;font-weight:800;font-size:15px}
+@media (max-width:560px){.pc-b i{width:38px;height:38px;font-size:19px}.pc-b small{font-size:11px}}
