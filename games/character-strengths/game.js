@@ -298,7 +298,7 @@
 
   /* ---------- 3. בלשים ---------- */
   function stDetect(k) {
-    var list = shuffle(D.CASES).slice(0, 10), i = 0, right = 0;
+    var list = shuffle(D.CASES).slice(0, D.NDET || 10), i = 0, right = 0;
     function show() {
       var c = list[i], tried = false, opts = shuffle([c.ai].concat(c.xi));
       app.innerHTML = head("🔍 בלשי החוזקות", i, list.length) +
@@ -330,7 +330,7 @@
 
   /* ---------- 4. חוזקות לעזרה ---------- */
   function stHelp(k) {
-    var list = shuffle(D.HELP).slice(0, 6), i = 0, misses = 0;
+    var list = shuffle(D.HELP).slice(0, D.NHELP || 6), i = 0, misses = 0;
     function show() {
       var c = list[i], found = [], opts = shuffle(c.h.concat(c.x));
       app.innerHTML = head("🦸 חוזקות לעזרה", i, list.length) +
