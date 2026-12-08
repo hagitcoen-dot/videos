@@ -1,49 +1,52 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <script src="../../a11y.js?v=1"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>עמדות תקשורת: 4 העמדות של סאטיר ותקשורת תואמת · חלק 2</title>
-<meta name="description" content="משחק קליל לנוער: ריצוי, האשמה, שכלתנות והסחה מול תקשורת תואמת, וחמש החירויות של וירג׳יניה סאטיר. חלק 2 מתוך 2. חגית כהן CBT | טיפול חברתי.">
-<meta name="theme-color" content="#1a0d18">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מסכות הסערה</title>
+<meta name="claude:search" content="משחק קוסמים בעברית לנוער על עמדות התקשורת של וירג׳יניה סאטיר. השחקן מזהה ארבע מסכות שאנשים עוטים בלחץ, מדליק שלושה גבישים של תקשורת תואמת ופותח דלת עם חמישה מפתחות של חירויות. מגדל בסערה קסומה, מסכות מתעופפות, עוף חול מאש.">
+<meta name="description" content="משחק קוסמים לנוער: מזהים 4 מסכות שאנחנו עוטים בלחץ, מדליקים את גבישי התקשורת התואמת ופותחים את דלת חמש החירויות. חלק 2 מתוך 2. חגית כהן CBT | טיפול חברתי.">
 <meta property="og:image" content="https://hagitcoen-dot.github.io/videos/games/satir-stances/og.jpg">
 <meta property="og:url" content="https://hagitcoen-dot.github.io/videos/games/satir-stances/">
-<meta property="og:title" content="עמדות תקשורת 🎭 משחק לפי סאטיר">
-<meta property="og:description" content="משחק קליל לנוער: ריצוי, האשמה, שכלתנות והסחה מול תקשורת תואמת, וחמש החירויות של וירג׳יניה סאטיר. חלק 2 מתוך 2. חגית כהן CBT | טיפול חברתי.">
-<link rel="stylesheet" href="styles.css?v=4">
+<meta property="og:title" content="מסכות הסערה 🎭 עמדות תקשורת לפי סאטיר">
+<meta property="og:description" content="משחק קוסמים לנוער: מזהים 4 מסכות שאנחנו עוטים בלחץ, מדליקים את גבישי התקשורת התואמת ופותחים את דלת חמש החירויות. חלק 2 מתוך 2. חגית כהן CBT | טיפול חברתי.">
+<meta name="theme-color" content="#120e2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
 </head>
-<body class="theme-map">
-<div class="sky" aria-hidden="true"><div class="dots"></div><div class="lines"></div></div>
+<body>
+<div class="sky" aria-hidden="true"><div class="storm"></div><div class="stars s1"></div><div class="stars s2"></div><div class="moon"></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="floaters" aria-hidden="true"></div>
 <header class="topbar"><div class="topbar-in">
-  <button class="brand" id="brandBtn" type="button" aria-label="למפה"><span>🎭</span><b>עמדות תקשורת</b><small>UNDER PRESSURE</small></button>
+  <button class="brand" id="brandBtn" type="button" aria-label="למגדל"><span class="b-ic">🎭</span><b>מסכות הסערה</b></button>
   <div class="hud">
-    <span class="pill" id="hudStars">⭐ 0</span>
-    <span class="pill" id="hudStreak">🔥 0</span>
-    <span class="meter pill" id="potMeter" aria-label="תחנות שהושלמו"><span>🗺️</span><span class="m-bar"><span class="m-fill" id="mFill"></span></span><b id="mPct">0/3</b></span>
+    <span class="pill" id="hudStars" title="כוכבים">⭐ 0</span>
+    <span class="pill" id="hudStreak" title="רצף">🔥 0</span>
+    <span class="pill shelf-mini" id="hudIng" title="מרכיבים שנאספו"></span>
   </div>
   <button class="icon-btn" id="soundBtn" type="button">🔊</button>
 </div></header>
-<main class="stage" id="stage" aria-live="polite" tabindex="0"></main>
+<main class="stage" id="stage" aria-live="polite" tabindex="-1"></main>
 <nav class="actbar" aria-label="פעולה">
-  <div class="act-in"><button class="btn ghost" id="go2" type="button" hidden></button><button class="btn primary big" id="go" type="button">טוען…</button></div>
-  <p class="credit">חגית כהן CBT | טיפול חברתי · בהשראת וירג׳יניה סאטיר (Virginia Satir) · חלק 2 מתוך 2</p>
+  <div class="act-in"><button class="btn ghost" id="go2" type="button" hidden></button><button class="btn primary" id="go" type="button">טוען…</button></div>
+  <p class="credit">חגית כהן CBT | טיפול חברתי · בהשראת וירג׳יניה סאטיר · חלק 2 מתוך 2</p>
 </nav>
 <div class="secret" id="secret" hidden role="dialog" aria-modal="true" aria-labelledby="secretTitle">
   <div class="secret-box">
     <div id="secretArt"></div>
-    <p class="kicker">SECRET UNLOCKED</p>
-    <h2 id="secretTitle"></h2>
-    <p id="secretText"></p>
+    <h2 id="secretTitle">גיליתם את הסוד!</h2>
+    <p>אמבר הסיר את המסכה האחרונה.<br>הסוד של סאטיר: מאחורי כל מסכה יש אדם עם רגשות וצרכים. <b>כשמדברים תואם, יש מקום גם לי וגם לאחר.</b></p>
     <p>🤫 תג חדש: <b>מגלה סודות</b></p>
-    <button class="btn primary" id="secretClose" type="button">וואו, תודה 🔥</button>
+    <button class="btn primary" id="secretClose" type="button">וואו, תודה ✨</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="data.js?v=4"></script>
-<script src="engine.js?v=20261123"></script>
-<script src="../brand.js" defer></script>
+<script src="data.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="../back.js" data-pos="below" defer></script>
 </body>
 </html>
