@@ -1,186 +1,277 @@
-/* ===== Teen look (2026-12): dark, clean, large type, no mascot ===== */
+/* ===== Teen look v2 (2026-12): dark notebook + stickers + bold "neo-brutal" cards, no mascot ===== */
+@font-face{font-family:'Secular One';font-display:swap;src:url('fonts/secular-one.woff2') format('woff2')}
+html:has(body.teen){background:#121230}
 body.teen{
-  --ink:#eef1ff; --ink-soft:#aab3d6; --card:rgba(255,255,255,.065); --line:rgba(255,255,255,.13);
-  --em:#ff5c8a; --re:#4da3ff; --wi:#ffc83d; --ok:#3ddc97; --bg1:#0b1020; --bg2:#151b36;
-  --radius:22px; --shadow:0 14px 40px rgba(0,0,0,.45);
-  color:var(--ink); background:radial-gradient(1200px 700px at 85% -10%,rgba(255,92,138,.16),transparent 60%),radial-gradient(1100px 700px at 10% 110%,rgba(77,163,255,.16),transparent 60%),linear-gradient(170deg,var(--bg1),var(--bg2)); background-attachment:fixed;
+  --ink:#f4f3ff; --ink-soft:#b9b8dc; --panel:#1f1e45; --panel2:#29285a; --line:#0a0a1f;
+  --em:#ff4f8b; --re:#3d8bff; --wi:#ffd23f; --ok:#b6f24a; --vi:#8b5cf6; --paper:#fffbea; --pen:#1d1b3a;
+  --hard:5px 5px 0 var(--line); --radius:20px;
+  --disp:'Secular One','Rubik',system-ui,sans-serif; --hand:'Secular One','Rubik',system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle,rgba(255,255,255,.09) 1.3px,transparent 1.6px) 0 0/26px 26px,
+    radial-gradient(900px 600px at 90% -5%,rgba(255,79,139,.28),transparent 60%),
+    radial-gradient(900px 600px at 0% 105%,rgba(61,139,255,.26),transparent 60%),
+    radial-gradient(600px 400px at 50% 50%,rgba(139,92,246,.14),transparent 70%),
+    #121230;
+  background-attachment:fixed;
 }
 body.teen .stars, body.teen .glow, body.teen .speed, body.teen .burst{display:none}
-body.teen .topbar{background:rgba(11,16,32,.72); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
-body.teen .brand{font-size:20px}
-body.teen .pill{background:rgba(255,255,255,.08); border-color:var(--line); font-size:17px}
-body.teen .pill.streak{background:linear-gradient(90deg,#ff5c8a,#ff9f43); border-color:transparent}
-body.teen .icon-btn{background:rgba(255,255,255,.08); border-color:var(--line)}
-body.teen main{max-width:640px}
+body.teen main{max-width:660px}
 
-/* cards = dark glass */
-body.teen .card, body.teen .learn-card, body.teen .sit-card, body.teen .stage-node{background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:var(--shadow); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px)}
-body.teen .sit-card::before, body.teen .thought-card::after{display:none}
-body.teen h1{font-size:44px; letter-spacing:-.01em}
-body.teen h2{font-size:30px}
+/* floating doodles & stickers (decor only) */
+.doodles{display:none}
+body.teen .doodles{display:block; position:absolute; inset:0}
+body.teen .dd{position:absolute; font-size:46px; line-height:1; opacity:.85;
+  filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(4px 5px 0 rgba(0,0,0,.35));
+  animation:float 7s ease-in-out infinite}
+body.teen .d1{top:12%; right:6%; transform:rotate(12deg)} body.teen .d2{top:34%; left:5%; animation-delay:-2s}
+body.teen .d3{bottom:16%; right:8%; animation-delay:-4s} body.teen .d4{top:68%; left:10%; font-size:38px; animation-delay:-1s}
+body.teen .d5{top:52%; right:3%; font-size:40px; animation-delay:-3s} body.teen .d6{top:8%; left:12%; font-size:36px; animation-delay:-5s}
+body.teen .d7{bottom:6%; left:3%; animation-delay:-6s} body.teen .d8{top:85%; right:22%; font-size:34px; animation-delay:-2.5s}
+body.teen .sq{position:absolute; opacity:.75}
+body.teen .s1{width:120px; top:24%; right:12%; color:var(--em); transform:rotate(-12deg)}
+body.teen .s2{width:58px; bottom:28%; left:16%; color:var(--wi); transform:rotate(14deg)}
+body.teen .s3{width:80px; top:46%; left:20%; color:var(--re)}
+@keyframes float{50%{translate:0 -10px; rotate:6deg}}
+@media (max-width:760px){
+  body.teen .dd{font-size:30px; opacity:.55} body.teen .sq{opacity:.35}
+  body.teen .d2,body.teen .d4,body.teen .d5,body.teen .s3{display:none}
+}
+
+/* top bar */
+body.teen .topbar{background:rgba(18,18,48,.85); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:2px solid var(--line)}
+body.teen .brand{font-family:var(--disp); font-weight:400; font-size:23px}
+body.teen .pill{background:var(--panel2); border:2px solid var(--line); box-shadow:3px 3px 0 var(--line); font-size:17px; font-weight:800}
+body.teen .pill.streak{background:var(--em); color:#fff}
+body.teen .icon-btn{background:var(--panel2); border:2px solid var(--line); box-shadow:3px 3px 0 var(--line)}
+
+/* type */
+body.teen h1, body.teen h2, body.teen .learn-title, body.teen .map-head h2, body.teen .cert h2, body.teen #doneTitle{font-family:var(--disp); font-weight:400; letter-spacing:0}
+body.teen h1{font-size:58px; line-height:1.05}
+body.teen h2{font-size:34px}
 body.teen p{font-size:21px}
 body.teen .soft{color:var(--ink-soft)}
-body.teen .kicker{color:var(--wi); font-size:16px; letter-spacing:.06em}
-body.teen .credit{color:#7f88ad; font-size:14px}
-body.teen .en{color:var(--ink-soft)}
+body.teen .kicker{font-family:var(--hand); color:var(--wi); font-size:18px; letter-spacing:.02em}
+body.teen .credit{color:#8584b0; font-size:14px}
+body.teen .en{color:var(--ink-soft); font-family:'Rubik',sans-serif}
+body.teen mark{background:linear-gradient(transparent 55%,var(--em) 55% 90%,transparent 90%); color:inherit; padding:0 4px}
 body.teen .c-e{color:var(--em)} body.teen .c-r{color:var(--re)} body.teen .c-w{color:var(--wi)}
 
+/* panels: bold border + hard offset shadow */
+body.teen .card, body.teen .learn-card, body.teen .sit-card{background:var(--panel); color:var(--ink); border:2.5px solid var(--line); box-shadow:var(--hard),0 0 0 1px rgba(255,255,255,.06) inset; border-radius:var(--radius)}
+body.teen .sit-card::before, body.teen .thought-card::after{display:none}
+
 /* buttons */
-body.teen .btn{font-size:20px; min-height:54px}
-body.teen .btn.primary{background:var(--wi); color:#1a1300; box-shadow:0 8px 24px rgba(255,200,61,.25)}
-body.teen .btn.primary:active{box-shadow:none; transform:scale(.97)}
-body.teen .btn.ghost{background:rgba(255,255,255,.08); color:var(--ink); border:1px solid var(--line)}
-body.teen .btn.big{font-size:21px; padding:16px}
-body.teen .btn.small{font-size:18px; min-height:46px}
+body.teen .btn{font-size:20px; min-height:56px; border:2.5px solid var(--line); font-weight:800}
+body.teen .btn.primary{background:var(--wi); color:var(--pen); box-shadow:var(--hard)}
+body.teen .btn.primary:hover{transform:translate(-1px,-1px); box-shadow:7px 7px 0 var(--line)}
+body.teen .btn.primary:active{transform:translate(4px,4px); box-shadow:1px 1px 0 var(--line)}
+body.teen .btn.ghost{background:var(--panel2); color:var(--ink); box-shadow:4px 4px 0 var(--line)}
+body.teen .btn.big{font-size:22px; padding:16px}
+body.teen .btn.small{font-size:18px; min-height:48px}
+
+/* sticker tag + tape */
+body.teen .tag{position:relative; display:inline-block; background:#fff; color:var(--pen); font-weight:800; font-size:17px; padding:4px 14px; border-radius:8px; border:2px solid var(--line); box-shadow:3px 3px 0 var(--line); transform:rotate(-3deg); margin:-28px 0 8px}
+body.teen .tag::after{content:""; position:absolute; top:-9px; left:50%; width:44px; height:16px; translate:-50% 0; rotate:4deg; background:rgba(255,210,63,.75); border-radius:2px}
 
 /* intro */
-body.teen .slides{min-height:380px}
+body.teen .intro-card{padding-top:22px}
+body.teen .slides{min-height:410px}
 body.teen .slide p{font-size:22px}
-body.teen .hero-venn{margin-top:6px}
+body.teen .chat-demo{max-width:420px; margin:0 auto 10px; background:#0f0f2a; border:2.5px solid var(--line); border-radius:22px; box-shadow:var(--hard); padding:0 12px 12px; text-align:start; overflow:hidden}
+body.teen .cd-head{display:flex; align-items:center; gap:10px; margin:0 -12px 10px; padding:10px 14px; background:var(--panel2); border-bottom:2px solid var(--line)}
+body.teen .cd-av{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:var(--vi); font-size:22px; border:2px solid var(--line)}
+body.teen .cd-head b{display:block; font-size:18px} body.teen .cd-head small{display:block; font-size:13px; color:var(--ink-soft)}
+body.teen .msg{width:fit-content; max-width:88%; margin:7px 0; padding:8px 13px; border-radius:18px; font-size:19px; font-weight:600; border:2px solid var(--line); opacity:0; animation:msgIn .4s cubic-bezier(.3,1.5,.5,1) forwards}
+body.teen .msg i{display:block; font-style:normal; font-family:var(--hand); font-size:14px; opacity:.9}
+body.teen .m-e{background:var(--em); color:#fff; border-end-start-radius:4px; animation-delay:.3s}
+body.teen .m-r{background:var(--re); color:#fff; margin-inline-start:auto; border-end-end-radius:4px; animation-delay:1.3s}
+body.teen .m-w{background:var(--wi); color:var(--pen); border-end-start-radius:4px; animation-delay:3.1s}
+body.teen .sys{text-align:center; font-size:14px; color:var(--ink-soft); margin:8px 0; opacity:0; animation:msgIn .4s 2.4s forwards}
+@keyframes msgIn{from{opacity:0; transform:translateY(10px) scale(.9)} to{opacity:1; transform:none}}
 body.teen .duo{gap:14px; margin:8px 0 6px}
-body.teen .duo .vs{background:transparent; color:var(--ink-soft); box-shadow:none; font-size:22px; transform:none}
-body.teen .voices{display:grid; gap:10px; margin:10px auto; max-width:380px}
-body.teen .voice{margin:0; padding:12px 16px; border-radius:18px; font-weight:700; font-size:22px; text-align:start}
-body.teen .v-em{background:rgba(255,92,138,.18); border:1px solid rgba(255,92,138,.5); border-end-start-radius:4px}
-body.teen .v-re{background:rgba(77,163,255,.18); border:1px solid rgba(77,163,255,.5); border-end-end-radius:4px; text-align:end}
-body.teen .minds3{list-style:none; padding:0; margin:14px 0 0; display:grid; gap:10px; text-align:start}
-body.teen .minds3 li{display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:18px; background:rgba(255,255,255,.05); border:1px solid var(--line); font-size:22px}
-body.teen .minds3 li .en{margin-inline-start:auto; font-size:16px}
-body.teen .minds3 .m-e{border-inline-start:5px solid var(--em)} body.teen .minds3 .m-r{border-inline-start:5px solid var(--re)} body.teen .minds3 .m-w{border-inline-start:5px solid var(--wi)}
-body.teen .steps3 li, body.teen .how-list li{background:rgba(255,255,255,.06); border:1px solid var(--line); font-size:21px; color:var(--ink)}
-body.teen .how-list li::before{background:var(--wi); color:#1a1300}
-body.teen .dots span{background:rgba(255,255,255,.2)} body.teen .dots span.on{background:var(--wi)}
+body.teen .duo img{border-radius:50%; border:2.5px solid var(--line); box-shadow:4px 4px 0 var(--line)}
+body.teen .duo .vs{background:#fff; color:var(--pen); font-family:var(--disp); font-size:24px; border:2px solid var(--line); box-shadow:3px 3px 0 var(--line); transform:rotate(-8deg)}
+body.teen .voices{display:grid; gap:12px; margin:12px auto; max-width:400px}
+body.teen .voice{margin:0; padding:12px 16px; border-radius:18px; font-weight:800; font-size:23px; text-align:start; border:2.5px solid var(--line); box-shadow:4px 4px 0 var(--line)}
+body.teen .v-em{background:var(--em); color:#fff; border-end-start-radius:4px; transform:rotate(-1.5deg)}
+body.teen .v-re{background:var(--re); color:#fff; border-end-end-radius:4px; text-align:end; transform:rotate(1.5deg)}
+body.teen .minds3{list-style:none; padding:0; margin:14px 0 0; display:grid; gap:12px; text-align:start}
+body.teen .minds3 li{display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:18px; border:2.5px solid var(--line); box-shadow:4px 4px 0 var(--line); font-size:23px}
+body.teen .minds3 li img{border-radius:50%; border:2px solid var(--line); background:#fff}
+body.teen .minds3 li .en{margin-inline-start:auto; font-size:16px; color:inherit; opacity:.8}
+body.teen .minds3 .m-e{background:var(--em); color:#fff; transform:rotate(-1deg)} body.teen .minds3 .m-r{background:var(--re); color:#fff; transform:rotate(1deg)} body.teen .minds3 .m-w{background:var(--wi); color:var(--pen); transform:rotate(-.5deg)}
+body.teen .steps3 li, body.teen .how-list li{background:var(--panel2); border:2px solid var(--line); box-shadow:3px 3px 0 var(--line); font-size:21px; color:var(--ink)}
+body.teen .how-list li::before{background:var(--wi); color:var(--pen); border:2px solid var(--line)}
+body.teen .steps3 li:nth-child(1){border-inline-start:8px solid var(--em)} body.teen .steps3 li:nth-child(2){border-inline-start:8px solid var(--re)} body.teen .steps3 li:nth-child(3){border-inline-start:8px solid var(--wi)}
+body.teen .dots span{background:rgba(255,255,255,.25)} body.teen .dots span.on{background:var(--wi)}
 
-/* map */
-body.teen .map-head h2{font-size:34px}
-body.teen .map-stars{background:rgba(255,255,255,.08); border:1px solid var(--line); font-size:18px}
-body.teen .stage-path::before{border-right:2px solid var(--line)}
-body.teen .sn-icon{background:rgba(255,255,255,.08); box-shadow:none; font-size:28px}
-body.teen .stage-node.current .sn-icon{background:rgba(255,200,61,.18)}
-body.teen .sn-text small{color:var(--ink-soft); font-size:15px}
-body.teen .sn-text b{font-size:23px}
-body.teen .sn-stars{color:rgba(255,255,255,.18)}
-body.teen .sn-stars .on{color:var(--wi); text-shadow:none}
-body.teen .stage-node.done .sn-go{background:var(--ok); color:#06281a}
-body.teen .stage-node.current .sn-go{background:var(--wi); color:#1a1300; box-shadow:none}
-body.teen .stage-node.current{box-shadow:0 0 0 2px var(--wi),var(--shadow)}
-body.teen .stage-node.locked{background:rgba(255,255,255,.03); color:#7f88ad}
-body.teen .final-node .sn-icon{background:rgba(255,200,61,.14)}
-@keyframes nodeGlow{50%{box-shadow:0 0 0 5px rgba(255,200,61,.35),var(--shadow)}}
+/* map: sticker cards */
+body.teen .map-head h2{font-size:42px}
+body.teen .map-head .soft{font-family:var(--hand); color:var(--wi); font-size:20px}
+body.teen .map-stars{background:#fff; color:var(--pen); border:2px solid var(--line); box-shadow:3px 3px 0 var(--line); font-size:18px}
+body.teen .stage-path{gap:20px}
+body.teen .stage-path::before{border-right:3px dashed rgba(255,255,255,.25)}
+body.teen .stage-node{color:#fff; border:2.5px solid var(--line); box-shadow:var(--hard); border-radius:22px; -webkit-backdrop-filter:none; backdrop-filter:none}
+body.teen .stage-node:nth-child(1){background:var(--em); transform:rotate(-1deg)}
+body.teen .stage-node:nth-child(2){background:var(--re); transform:rotate(.8deg)}
+body.teen .stage-node:nth-child(3){background:var(--vi); transform:rotate(-.6deg)}
+body.teen .final-node{background:var(--wi)!important; color:var(--pen)!important; transform:rotate(.6deg)}
+body.teen .sn-icon{background:#fff; border:2px solid var(--line); box-shadow:3px 3px 0 var(--line); font-size:30px}
+body.teen .sn-text small{color:inherit; opacity:.85; font-size:15px; font-family:var(--hand)}
+body.teen .sn-text b{font-family:var(--disp); font-weight:400; font-size:25px}
+body.teen .sn-stars{color:rgba(0,0,0,.25)}
+body.teen .sn-stars .on{color:#fff; text-shadow:2px 2px 0 var(--line)}
+body.teen .final-node .sn-stars .on{color:var(--pen)}
+body.teen .sn-go{border:2px solid var(--line)}
+body.teen .stage-node.done .sn-go{background:var(--ok); color:var(--pen)}
+body.teen .stage-node.current .sn-go{background:#fff; color:var(--pen); box-shadow:none}
+body.teen .stage-node.current{box-shadow:var(--hard),0 0 0 4px #fff}
+body.teen .stage-node.current .sn-icon{background:#fff}
+body.teen .stage-node.locked{opacity:.6}
+body.teen .stage-node.locked .sn-icon{background:#fff; filter:none}
+@keyframes nodeGlow{50%{box-shadow:var(--hard),0 0 0 7px rgba(255,255,255,.55)}}
 
 /* how */
-body.teen .how-icon{font-size:52px}
-body.teen .bubble{background:rgba(255,200,61,.12); color:var(--wi); border:1px solid rgba(255,200,61,.35); font-size:20px; margin:10px 0 16px}
+body.teen .how-icon{font-size:56px}
+body.teen .bubble{background:var(--wi); color:var(--pen); border:2px solid var(--line); box-shadow:3px 3px 0 var(--line); font-family:var(--hand); font-size:20px; margin:12px 0 18px; transform:rotate(-1deg)}
 
 /* play */
+body.teen .play-top{margin:6px 0 22px}
 body.teen .lvl, body.teen .count{font-size:16px}
-body.teen .lvl{background:rgba(255,255,255,.08)}
-body.teen .progress{background:rgba(255,255,255,.1); height:8px}
-body.teen .progress i{background:linear-gradient(90deg,var(--em),var(--re)); box-shadow:none}
-body.teen .tag{background:rgba(255,255,255,.1); color:var(--ink-soft); font-size:16px}
+body.teen .lvl{background:#fff; color:var(--pen); border:2px solid var(--line); box-shadow:2px 2px 0 var(--line)}
+body.teen .progress{background:var(--panel2); height:14px; border:2px solid var(--line); border-radius:9px}
+body.teen .progress i{background:repeating-linear-gradient(-45deg,var(--em) 0 10px,#ff77a6 10px 20px); box-shadow:none; border-radius:6px}
+body.teen .sit-card{padding-top:20px}
 body.teen .sit{font-size:24px; line-height:1.5}
-/* thought = chat bubble */
-body.teen .thought-card{border-radius:26px 26px 26px 6px; background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.05))}
-body.teen .ask{font-size:23px; margin:20px 2px 12px}
-body.teen .opt{background:rgba(255,255,255,.07); color:var(--ink); border:1px solid var(--line); box-shadow:none; font-size:21px; padding:15px 18px; border-radius:18px; min-height:62px}
-body.teen .opt:hover{background:rgba(255,255,255,.12)}
-body.teen .opt:active{transform:scale(.98); box-shadow:none}
-body.teen .opt.wrong, body.teen .mind-tile.wrong{background:rgba(255,255,255,.03); color:#6d7598; border-color:transparent}
-body.teen .opt.right, body.teen .mind-tile.right{background:rgba(61,220,151,.16); color:#fff; border:2px solid var(--ok); box-shadow:none}
-body.teen .mind-tile{background:rgba(255,255,255,.07); color:var(--ink); border:1px solid var(--line); box-shadow:none; min-height:140px}
-body.teen .mind-tile b{font-size:21px}
-body.teen .mind-tile small{color:var(--ink-soft); font-size:14px}
-body.teen .mind-tile .mt-icon{font-size:40px}
-body.teen .mind-grid.two .mind-tile small{font-size:17px; direction:rtl}
-body.teen .from-e{background:var(--em)} body.teen .from-r{background:var(--re)} body.teen .from-w{background:var(--wi); color:#1a1300}
-body.teen .from-chip{font-size:15px}
-body.teen .fix-src.fixed > .thought:not(.new-thought){font-size:18px}
-body.teen .new-thought{background:rgba(255,200,61,.1); border:2px solid var(--wi)}
+/* thought = chat message */
+body.teen .th-head{display:flex; align-items:center; gap:10px; margin:0 0 6px}
+body.teen .th-av{width:38px; height:38px; flex:none; border-radius:50%; display:grid; place-items:center; font-size:20px; background:var(--vi); border:2px solid var(--line)}
+body.teen .th-head b{font-size:17px} body.teen .th-head small{font-size:14px; color:var(--ink-soft)}
+body.teen .thought-card .sit.thought{background:#fff; color:var(--pen); border:2px solid var(--line); border-radius:20px 20px 20px 4px; padding:12px 16px; box-shadow:3px 3px 0 var(--line); font-weight:700}
+body.teen .ask{font-family:var(--disp); font-weight:400; font-size:27px; margin:24px 2px 14px}
+/* answer options with א/ב/ג sticker letters */
+body.teen .options{counter-reset:o}
+body.teen .opt{counter-increment:o; position:relative; display:flex; align-items:center; gap:12px; background:var(--panel2); color:var(--ink); border:2.5px solid var(--line); box-shadow:4px 4px 0 var(--line); font-size:21px; padding:14px 16px; border-radius:18px; min-height:66px}
+body.teen .opt::before{content:counter(o,hebrew); flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:var(--wi); color:var(--pen); font-family:var(--disp); font-size:20px; border:2px solid var(--line)}
+body.teen .opt:nth-child(2)::before{background:var(--re); color:#fff} body.teen .opt:nth-child(3)::before{background:var(--em); color:#fff}
+body.teen .opt:hover{transform:translate(-1px,-1px); box-shadow:6px 6px 0 var(--line)}
+body.teen .opt:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--line)}
+body.teen .opt.wrong, body.teen .mind-tile.wrong{background:#2a2944; color:#7e7da3; box-shadow:none; transform:none; filter:none}
+body.teen .opt.wrong{text-decoration:line-through}
+body.teen .opt.right{background:var(--ok); color:var(--pen); box-shadow:var(--hard)}
+body.teen .opt.right::before{content:"✓"; background:#fff; color:var(--pen)}
+/* mind tiles = colored stickers */
+body.teen .mind-grid{gap:12px}
+body.teen .mind-tile{border:2.5px solid var(--line); box-shadow:var(--hard); min-height:150px; color:#fff}
+body.teen .mind-tile:nth-child(1){background:var(--em); transform:rotate(-1.5deg)}
+body.teen .mind-tile:nth-child(2){background:var(--re); transform:rotate(1deg)}
+body.teen .mind-tile:nth-child(3){background:var(--wi); color:var(--pen); transform:rotate(-.8deg)}
+body.teen .mind-grid.two .mind-tile:nth-child(1){background:var(--vi)}
+body.teen .mind-grid.two .mind-tile:nth-child(2){background:var(--re)}
+body.teen .mind-tile:hover{translate:-1px -1px}
+body.teen .mind-tile img{border-radius:50%; border:2px solid var(--line); background:#fff}
+body.teen .mind-tile b{font-family:var(--disp); font-weight:400; font-size:23px}
+body.teen .mind-tile small{color:inherit; opacity:.85; font-size:14px}
+body.teen .mind-tile .mt-icon{font-size:42px}
+body.teen .mind-grid.two .mind-tile small{font-size:18px; direction:rtl; font-family:var(--hand)}
+body.teen .mind-tile.right{background:var(--ok)!important; color:var(--pen); transform:none}
+body.teen .from-chip{font-size:15px; border:2px solid var(--line)}
+body.teen .from-e{background:var(--em)} body.teen .from-r{background:var(--re)} body.teen .from-w{background:var(--wi); color:var(--pen)}
+body.teen .fix-src.fixed > .thought:not(.new-thought){font-size:18px; opacity:.45}
+body.teen .new-thought{background:var(--wi)!important; border:2px solid var(--line)!important}
 
-/* guide line (no mascot) */
-body.teen .guide-bar p{background:rgba(255,255,255,.06); color:var(--ink); border:1px solid var(--line); box-shadow:none; font-size:19px}
-body.teen .guide-bar.oops p{background:rgba(255,92,138,.12); border-color:rgba(255,92,138,.4)}
-body.teen .guide-bar.good p{background:rgba(61,220,151,.12)}
+/* hint line */
+body.teen .guide-bar img{border-radius:50%}
+body.teen .guide-bar p{background:transparent; color:var(--ink-soft); border:2px dashed rgba(255,255,255,.25); box-shadow:none; font-family:var(--hand); font-size:19px}
+body.teen .guide-bar.oops p{background:rgba(255,79,139,.15); border:2px solid var(--em); color:var(--ink); font-family:'Rubik',sans-serif}
 
 /* learn */
-body.teen .learn-title{font-size:30px}
+body.teen .learn-card{padding-top:24px}
+body.teen .learn-title{font-size:36px}
 body.teen .learn-title .en{display:block; font-size:16px; font-weight:600; margin-top:2px}
 body.teen .learn-body{font-size:22px}
-body.teen .ex{background:rgba(255,255,255,.08); color:var(--ink); font-size:20px}
-body.teen .learn-icon{font-size:48px}
+body.teen .learn-body b{background:linear-gradient(transparent 60%,rgba(255,210,63,.45) 60%)}
+body.teen .ex{background:#fff; color:var(--pen); font-size:20px; font-weight:700; border:2px solid var(--line); border-radius:16px 16px 16px 4px; box-shadow:3px 3px 0 var(--line); padding:6px 12px; margin-top:10px}
+body.teen .learn-icon{font-size:52px}
+body.teen .learn-mind img{border-radius:50%; border:2.5px solid var(--line); box-shadow:4px 4px 0 var(--line)}
 
 /* venn */
-body.teen .venn .vc{border:2px solid rgba(255,255,255,.25)}
-body.teen .venn .v-e{background:rgba(255,92,138,.35)} body.teen .venn .v-r{background:rgba(77,163,255,.35)}
-body.teen .venn .vc b{font-size:17px; color:#fff} body.teen .venn small{color:var(--ink-soft)}
+body.teen .venn .vc{border:2.5px solid var(--line)}
+body.teen .venn .v-e{background:var(--em)} body.teen .venn .v-r{background:var(--re)}
+body.teen .venn .v-e, body.teen .venn .v-r{opacity:.92}
+body.teen .venn .vc img{border-radius:50%; border:2px solid var(--line); background:#fff}
+body.teen .venn .vc b{font-size:17px; color:#fff} body.teen .venn small{color:#fff; opacity:.8}
 body.teen .venn .v-w{top:70px}
-body.teen .venn .v-w b{background:var(--wi); color:#1a1300; box-shadow:none; font-size:16px}
+body.teen .venn .v-w b{background:var(--wi); color:var(--pen); border:2px solid var(--line); box-shadow:2px 2px 0 var(--line); font-size:16px}
 body.teen .venn .v-w small{color:#fff}
-body.teen .venn.mini .v-w{top:28px}
-body.teen .merge-btn{background:linear-gradient(90deg,var(--em),var(--re))}
+body.teen .merge-btn{background:var(--vi); color:#fff; box-shadow:4px 4px 0 var(--line)}
 
-/* explanation */
-body.teen .why-big{background:rgba(20,26,52,.92); border:2px solid var(--ok); box-shadow:0 14px 40px rgba(0,0,0,.45); color:var(--ink)}
-body.teen .why-cheer{color:var(--ok); text-shadow:none; font-style:normal; font-size:26px}
-body.teen .why-cheer.reveal{color:var(--wi)}
-body.teen .why-big h3{color:var(--ink-soft); font-size:18px}
-body.teen .why-yes{color:var(--ink); font-size:22px; font-weight:500}
-body.teen .why-yes b{color:#fff}
-body.teen .why-less{background:rgba(255,255,255,.05)}
-body.teen .why-less h4{color:var(--ink-soft); font-size:17px}
-body.teen .why-less p, body.teen .why-more p{color:var(--ink); font-size:19px; font-weight:500}
-body.teen .why-more summary{color:var(--ink-soft); font-size:17px}
+/* explanation = taped notebook page */
+body.teen .why-big{position:relative; background:repeating-linear-gradient(transparent 0 33px,#d9e4ff 33px 35px),var(--paper); background-position:0 52px; color:var(--pen); border:2.5px solid var(--line); box-shadow:var(--hard); border-radius:6px; padding-top:22px; transform:rotate(-.6deg)}
+body.teen .why-big::before{content:""; position:absolute; top:-12px; left:50%; width:110px; height:24px; translate:-50% 0; rotate:-3deg; background:rgba(255,79,139,.7); border-radius:2px}
+body.teen .why-cheer{font-family:var(--disp); font-weight:400; color:var(--pen); text-shadow:none; font-style:normal; font-size:30px}
+body.teen .why-cheer.reveal{color:var(--pen)}
+body.teen .why-big h3{font-family:var(--hand); color:#6c5d00; font-size:19px}
+body.teen .why-big h3 .bulb{display:none}
+body.teen .why-yes{color:var(--pen); font-size:22px; font-weight:500; line-height:1.6}
+body.teen .why-yes b{background:linear-gradient(transparent 55%,rgba(255,210,63,.8) 55%)}
+body.teen .why-less{background:rgba(255,79,139,.08); border:2px dashed rgba(29,27,58,.25)}
+body.teen .why-less h4{color:#9b1f4d; font-size:17px}
+body.teen .why-less p, body.teen .why-more p{color:var(--pen); font-size:19px; font-weight:500}
+body.teen .why-more summary{color:#6b6990; font-size:17px}
 
 /* pause */
-body.teen .breath-ring{background:radial-gradient(circle,rgba(77,163,255,.35),rgba(255,92,138,.2)); box-shadow:0 0 0 8px rgba(255,255,255,.05)}
+body.teen .breath-ring{background:radial-gradient(circle,#7fb4ff,#8b5cf6); border:2.5px solid var(--line); box-shadow:var(--hard)}
 body.teen .breath-txt{color:#fff; font-size:18px}
-body.teen .breath-btn{background:rgba(255,255,255,.1); color:#fff; border:1px solid var(--line)}
-body.teen .wise-q, body.teen .wq{color:var(--ink)}
-body.teen .wq{font-size:21px; font-weight:700}
-body.teen textarea{background:rgba(255,255,255,.06); color:var(--ink); border:1px solid var(--line); font-size:19px}
+body.teen .breath-btn{background:var(--re); color:#fff; box-shadow:4px 4px 0 var(--line)}
+body.teen .wise-q{background:var(--paper); color:var(--pen); border:2.5px solid var(--line); box-shadow:4px 4px 0 var(--line)}
+body.teen .wq{font-size:21px; font-weight:700; color:var(--pen); font-family:var(--hand)}
+body.teen .wq-field textarea{background:#fff; color:var(--pen); border:2px solid var(--line); font-size:19px}
 
 /* done / final */
+body.teen .done-card .char{border-radius:50%}
 body.teen .big-stars span{color:rgba(255,255,255,.15)}
-body.teen .big-stars span.on{color:var(--wi); text-shadow:0 0 20px rgba(255,200,61,.5)}
-body.teen .tally div{background:rgba(255,255,255,.06); border:1px solid var(--line)}
-body.teen .tally b{color:var(--wi)} body.teen .tally span{color:var(--ink-soft); font-size:15px}
-body.teen .stage-badge{background:rgba(255,200,61,.12); color:var(--ink); border:1px solid rgba(255,200,61,.35); font-size:19px}
-body.teen .cert{border:1px solid rgba(255,200,61,.45); background:linear-gradient(170deg,rgba(255,200,61,.08),rgba(255,255,255,.04))}
-body.teen .cert-ribbon{margin-top:-56px}
-body.teen .cert h2{color:#fff; font-size:34px}
-body.teen .name-field input{background:rgba(255,255,255,.06); color:#fff; border:1px solid var(--line); font-size:22px}
+body.teen .big-stars span.on{color:var(--wi); text-shadow:3px 3px 0 var(--line)}
+body.teen .tally div{background:var(--panel2); border:2px solid var(--line); box-shadow:3px 3px 0 var(--line)}
+body.teen .tally b{color:var(--wi); font-family:var(--disp); font-weight:400} body.teen .tally span{color:var(--ink-soft); font-size:15px}
+body.teen .stage-badge{background:#fff; color:var(--pen); border:2px solid var(--line); box-shadow:3px 3px 0 var(--line); font-size:19px; transform:rotate(-1.5deg)}
+body.teen .cert{border:2.5px solid var(--line); background:var(--panel)}
+body.teen .cert-ribbon{margin-top:-60px}
+body.teen .cert h2{color:#fff; font-size:40px}
+body.teen .name-field input{background:#fff; color:var(--pen); border:2.5px solid var(--line); box-shadow:3px 3px 0 var(--line); font-size:22px; font-family:var(--hand)}
 body.teen .fin-line{font-size:19px}
-body.teen .summary{background:rgba(255,255,255,.04); border:1px solid var(--line)}
-body.teen .sum-title{font-size:22px}
-body.teen .sum-block{background:rgba(255,255,255,.05); box-shadow:none}
+body.teen .summary{background:var(--paper); color:var(--pen); border:2.5px solid var(--line); box-shadow:4px 4px 0 var(--line)}
+body.teen .sum-title{font-family:var(--disp); font-weight:400; font-size:26px}
+body.teen .sum-block{background:#fff; box-shadow:none; border:2px solid var(--line)}
 body.teen .sum-block ul{font-size:19px}
-body.teen .sum-h{font-size:20px}
-body.teen .sum-note{color:var(--ink-soft); font-size:17px}
+body.teen .sum-h{font-size:20px; font-family:var(--hand)}
+body.teen .sum-note{color:#55537a; font-size:17px}
 body.teen .sum-minds{list-style:none; padding:0; margin:0; display:grid; gap:8px}
-body.teen .sum-minds li{display:flex; gap:10px; align-items:center; font-size:18px}
-body.teen .sum-minds li i{font-size:13px; color:var(--ink-soft); font-style:normal}
-body.teen .toast{background:#fff; color:#0b1020}
-body.teen .floater{text-shadow:0 0 12px rgba(255,200,61,.8)}
+body.teen .sum-minds li{display:flex; gap:10px; align-items:center; font-size:18px; color:#fff; border:2px solid var(--line); box-shadow:none}
+body.teen .sum-minds li img{border-radius:50%; border:2px solid var(--line); background:#fff}
+body.teen .sum-minds li i{font-size:13px; color:inherit; opacity:.8; font-style:normal; background:none}
+body.teen .sum-minds .sm-e{background:var(--em)} body.teen .sum-minds .sm-r{background:var(--re)} body.teen .sum-minds .sm-w{background:var(--wi); color:var(--pen)}
+body.teen .toast{background:#fff; color:var(--pen); border:2px solid var(--line); box-shadow:3px 3px 0 var(--line)}
+body.teen .floater{color:var(--wi); text-shadow:2px 2px 0 var(--line)}
+body.teen .hero-icon{display:block; margin:4px auto 0}
 
 /* og */
-body.teen .og{background:radial-gradient(800px 500px at 90% 0,rgba(255,92,138,.3),transparent 60%),radial-gradient(800px 500px at 0 100%,rgba(77,163,255,.3),transparent 60%),linear-gradient(160deg,#0b1020,#151b36)}
-body.teen .og h1{font-size:110px}
-body.teen .og-chips span{background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.25)}
+body.teen.og-mode main{max-width:none; padding:0}
+body.teen .og{background:radial-gradient(circle,rgba(255,255,255,.09) 1.3px,transparent 1.6px) 0 0/26px 26px,radial-gradient(800px 500px at 90% 0,rgba(255,79,139,.35),transparent 60%),radial-gradient(800px 500px at 0 100%,rgba(61,139,255,.35),transparent 60%),#121230}
+body.teen .og h1{font-family:var(--disp); font-weight:400; font-size:130px}
+body.teen .og-kicker{font-family:var(--hand)}
+body.teen .og-chips span{background:#fff; color:var(--pen); border:2.5px solid var(--line); box-shadow:4px 4px 0 var(--line)}
+body.teen .og-chips span:nth-child(1){background:var(--em); color:#fff} body.teen .og-chips span:nth-child(2){background:var(--re); color:#fff} body.teen .og-chips span:nth-child(3){background:var(--wi)}
+body.teen .og-art img{width:340px; height:340px}
 
 @media (max-width:480px){
-  body.teen h1{font-size:38px} body.teen h2{font-size:26px}
-  body.teen .sit{font-size:22px} body.teen .opt{font-size:19.5px} body.teen .ask{font-size:21px}
+  body.teen h1{font-size:48px} body.teen h2{font-size:28px}
+  body.teen .sit{font-size:21.5px} body.teen .opt{font-size:19px; gap:10px; padding:12px 13px} body.teen .opt::before{width:32px; height:32px; font-size:17px}
+  body.teen .ask{font-size:23px}
   body.teen .learn-body, body.teen .slide p{font-size:20px}
-  body.teen .mind-tile b{font-size:18px}
+  body.teen .msg{font-size:17px}
+  body.teen .mind-tile b{font-size:19px} body.teen .mind-grid:not(.two) .mind-tile small{display:none} body.teen .mind-tile{min-height:124px}
+  body.teen .learn-title{font-size:30px}
 }
-body.teen .hero-icon{display:block; margin:4px auto 0; filter:drop-shadow(0 10px 30px rgba(255,200,61,.25))}
-body.teen .slides{min-height:340px}
-html:has(body.teen){background:#0b1020}
-body.teen .stage-node.locked .sn-icon{background:rgba(255,255,255,.06); filter:grayscale(1) opacity(.6)}
-body.teen .sum-minds li{background:rgba(255,255,255,.06); box-shadow:none; color:var(--ink)}
-body.teen .sum-minds .sm-w{background:rgba(255,200,61,.1)}
-body.teen .wise-q{background:rgba(255,255,255,.05); border:1px dashed rgba(255,200,61,.5)}
-body.teen .wq-field textarea{background:rgba(255,255,255,.06); color:var(--ink); border-color:var(--line)}
-@media (max-width:480px){ body.teen .mind-grid:not(.two) .mind-tile small{display:none} body.teen .mind-tile{min-height:120px} }
-body.teen.og-mode main{max-width:none; padding:0}
-body.teen .og-art img{width:340px; height:340px}
+@media (prefers-reduced-motion:reduce){ body.teen .msg, body.teen .sys{opacity:1; animation:none} }

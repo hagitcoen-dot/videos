@@ -267,6 +267,7 @@
   function sitCard(c) {
     var box = el("div", "sit-card");
     if (c.tag) box.appendChild(el("span", "tag", c.tag));
+    box.appendChild(el("div", "th-head", '<span class="th-av">📍</span><b>מה קורה</b>'));
     box.appendChild(el("p", "sit", c.sit));
     return box;
   }
@@ -431,6 +432,7 @@
   function thoughtCard(c, label) {
     var box = el("div", "sit-card thought-card");
     if (c.tag) box.appendChild(el("span", "tag", c.tag));
+    box.appendChild(el("div", "th-head", '<span class="th-av">💭</span><b>מחשבה</b><small>עכשיו</small>'));
     if (label) box.appendChild(el("span", "from-chip from-" + label.k, label.icon + " " + label.he));
     box.appendChild(el("p", "sit thought", c.thought || c.src));
     return box;
