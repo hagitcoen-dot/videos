@@ -341,7 +341,6 @@ body.og-mode main{max-width:none; padding:0}
 .why-cheer{font-size:24px; color:#fff; -webkit-text-stroke:0; text-shadow:0 2px 0 #1b8e6f,2px 0 0 #1b8e6f,-2px 0 0 #1b8e6f,0 -2px 0 #1b8e6f,0 4px 8px rgba(0,0,0,.25); font-style:italic; letter-spacing:.01em; animation:mangaPop .6s cubic-bezier(.3,1.8,.5,1) both}
 .why-cheer img{filter:none}
 @keyframes mangaPop{0%{transform:scale(.3) rotate(-8deg); opacity:0}100%{transform:none; opacity:1}}
-.sit-card::before{content:""; position:absolute; top:-10px; inset-inline-end:14px; width:34px; height:34px; background:url(img/moli.svg) center/contain no-repeat; transform:rotate(8deg)}
 
 
 /* ===== Game 9: Wise Mind ===== */

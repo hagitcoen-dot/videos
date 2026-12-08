@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var SCREENS = ["screen-intro", "screen-map", "screen-howto", "screen-play", "screen-done", "screen-final", "screen-og"];
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var STORE = "wise-mind-v1";
+  var STORE = "wise-mind-v2";
 
   /* ---------- helpers ---------- */
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -186,7 +186,7 @@
   function renderSlide() {
     slides.forEach(function (s, i) { s.classList.toggle("active", i === slideIdx); });
     [].forEach.call($("dots").children, function (d, i) { d.classList.toggle("on", i === slideIdx); });
-    $("nextSlideBtn").textContent = slideIdx === slides.length - 1 ? "יוצאים לדרך! 🗺️" : "הבא";
+    $("nextSlideBtn").textContent = slideIdx === slides.length - 1 ? "מתחילים ▶" : "הבא";
   }
   $("nextSlideBtn").addEventListener("click", function () {
     SFX.tap();
@@ -197,7 +197,7 @@
 
   /* ---------- map ---------- */
   var justDone = -1;
-  function theme(t) { document.body.className = "theme-" + t; }
+  function theme(t) { document.body.className = "teen theme-" + t; }
   function openMap() {
     run = null; theme("map"); $("hud").hidden = false; updateHud();
     show("screen-map"); buildMap();
@@ -206,26 +206,26 @@
     var path = $("stagePath"); path.innerHTML = "";
     var open = doneCount();
     $("mapStars").textContent = totalStars();
-    $("mapSub").textContent = open >= N ? "עברתם את כל התחנות! 🏆" : open === 0 ? "מתחילים בתחנה הראשונה 👇" : "התחנה הבאה מחכה לכם 👇";
+    $("mapSub").textContent = open >= N ? "סיימתם את כל השלבים 🏆" : open === 0 ? "מתחילים בשלב הראשון" : "השלב הבא מחכה";
     D.STAGES.forEach(function (st, si) {
       var b = el("button", "stage-node"); b.type = "button";
       var stars = save.stars[si], state = si < open ? "done" : si === open ? "current" : "locked";
       b.classList.add(state); if (si === justDone + 1 && state === "current") b.classList.add("unlocking");
       var st3 = ""; for (var k = 0; k < 3; k++) st3 += '<span class="' + (k < stars ? "on" : "") + '">★</span>';
       b.innerHTML = '<span class="sn-icon">' + (state === "locked" ? "🔒" : st.icon) + '</span>' +
-        '<span class="sn-text"><small>תחנה ' + (si + 1) + " · " + st.place + "</small><b>" + st.name + "</b>" +
+        '<span class="sn-text"><small>שלב ' + (si + 1) + " · " + st.place + "</small><b>" + st.name + "</b>" +
         '<span class="sn-stars">' + st3 + "</span></span>" +
         '<span class="sn-go">' + (state === "done" ? "✓" : state === "current" ? "▶" : "") + "</span>";
-      b.setAttribute("aria-label", "תחנה " + (si + 1) + ": " + st.name + (state === "locked" ? " (נעולה)" : ""));
+      b.setAttribute("aria-label", "שלב " + (si + 1) + ": " + st.name + (state === "locked" ? " (נעולה)" : ""));
       b.addEventListener("click", function () {
-        if (state === "locked") { SFX.soft(); restart(b, "nope"); toast("קודם מסיימים את התחנה הקודמת 😉"); return; }
+        if (state === "locked") { SFX.soft(); restart(b, "nope"); toast("קודם מסיימים את השלב הקודם"); return; }
         SFX.tap(); openHow(si);
       });
       path.appendChild(b);
     });
     var fin = el("button", "stage-node final-node " + (open >= N ? "current" : "locked")); fin.type = "button";
-    fin.innerHTML = '<span class="sn-icon">' + (open >= N ? "🏆" : "🔒") + '</span><span class="sn-text"><small>הסוף</small><b>הכרטיס של מולי 💜</b></span><span class="sn-go">' + (open >= N ? "▶" : "") + "</span>";
-    fin.addEventListener("click", function () { if (open < N) { SFX.soft(); restart(fin, "nope"); toast("מגיעים לכאן בסוף המסלול 🏁"); return; } SFX.tap(); openFinal(); });
+    fin.innerHTML = '<span class="sn-icon">' + (open >= N ? "🏆" : "🔒") + '</span><span class="sn-text"><small>הסוף</small><b>הכרטיס שלי</b></span><span class="sn-go">' + (open >= N ? "▶" : "") + "</span>";
+    fin.addEventListener("click", function () { if (open < N) { SFX.soft(); restart(fin, "nope"); toast("נפתח בסוף כל השלבים"); return; } SFX.tap(); openFinal(); });
     path.appendChild(fin);
     justDone = -1;
   }
@@ -239,7 +239,7 @@
   var howStage = 0;
   function openHow(si) {
     howStage = si; var st = D.STAGES[si]; theme(st.theme);
-    $("howIcon").textContent = st.icon; $("howKicker").textContent = "תחנה " + (si + 1) + " מתוך " + N + " · " + st.place;
+    $("howIcon").textContent = st.icon; $("howKicker").textContent = "שלב " + (si + 1) + " מתוך " + N + " · " + st.place;
     $("howTitle").textContent = st.name;
     $("howList").innerHTML = st.how.map(function (h) { return "<li>" + h + "</li>"; }).join("");
     $("howSay").textContent = st.say;
@@ -272,7 +272,7 @@
   }
   function guideBar(text) {
     var g = el("div", "guide-bar"); g.id = "guideBar";
-    g.innerHTML = '<img src="img/moli.svg" alt="" width="40" height="44"><p id="guideSay">' + text + "</p>";
+    g.innerHTML = '<img src="img/wise.svg" alt="" width="34" height="34"><p id="guideSay">' + text + "</p>";
     return g;
   }
   function renderCard() {
@@ -287,7 +287,7 @@
     if (run.idx < run.stage.cards.length - 1) { run.idx++; renderCard(); }
     else finishStage();
   }
-  function nextLabel() { return run.idx < run.stage.cards.length - 1 ? "הבא ⬅" : "לסיום התחנה 🎉"; }
+  function nextLabel() { return run.idx < run.stage.cards.length - 1 ? "הבא ⬅" : "לסיום השלב"; }
 
   /* learn */
   function renderLearn(c, box) {
@@ -302,7 +302,7 @@
     if (c.extra === "merge") card.appendChild(mergeWidget());
     box.appendChild(card);
     box.appendChild(guideBar(c.tip));
-    var b = el("button", "btn primary big", "הבנתי! ✓"); b.type = "button";
+    var b = el("button", "btn primary big", "הבנתי ✓"); b.type = "button";
     b.addEventListener("click", function () {
       if (b.dataset.done) return; b.dataset.done = "1";
       SFX.learn(); addPts(b, 5); sparks(b, 16, { colors: ["#7fdcf2", "#ffffff", "#ffd75e"] });
@@ -312,9 +312,9 @@
     var row = el("div", "learn-actions"); row.appendChild(b); box.appendChild(row);
   }
   function vennDisplay() {
-    return el("div", "venn", '<div class="vc v-e"><img src="img/heart.svg" alt="" width="46" height="51"><b>מוח רגשי</b><small>Emotion Mind</small></div>' +
-      '<div class="vc v-r"><img src="img/brain.svg" alt="" width="46" height="51"><b>מוח שכלי</b><small>Reasonable Mind</small></div>' +
-      '<div class="v-w"><img src="img/moli.svg" alt="" width="50" height="56"><b>מוח חכם</b><small>Wise Mind</small></div>');
+    return el("div", "venn", '<div class="vc v-e"><img src="img/emotion.svg" alt="" width="40" height="40"><b>מוח רגשי</b><small>Emotion Mind</small></div>' +
+      '<div class="vc v-r"><img src="img/reason.svg" alt="" width="40" height="40"><b>מוח שכלי</b><small>Reasonable Mind</small></div>' +
+      '<div class="v-w"><b>מוח חכם</b><small>Wise Mind</small></div>');
   }
   function mergeAnim(stageEl, done) {
     stageEl.classList.remove("merged"); void stageEl.offsetWidth; stageEl.classList.add("merging");
@@ -327,15 +327,15 @@
     }, reduceMotion ? 60 : 900);
   }
   function mergeStage() {
-    return el("div", "merge-stage", '<img class="m-h" src="img/heart.svg" alt="" width="96" height="107"><img class="m-b" src="img/brain.svg" alt="" width="96" height="107"><img class="m-w" src="img/moli.svg" alt="מולי, שלם" width="150" height="167"><span class="m-flash"></span>');
+    return el("div", "merge-stage", '<img class="m-h" src="img/emotion.svg" alt="" width="90" height="90"><img class="m-b" src="img/reason.svg" alt="" width="90" height="90"><img class="m-w" src="img/wise.svg" alt="מוח חכם" width="130" height="130"><span class="m-flash"></span>');
   }
   function mergeWidget() {
     var w = el("div", "merge"), st = mergeStage();
-    var b = el("button", "btn small merge-btn", "💗 + 🧠 = ? חברו את מולי"); b.type = "button";
+    var b = el("button", "btn small merge-btn", "רגש + היגיון = ?"); b.type = "button";
     b.addEventListener("click", function () {
       if (st.classList.contains("merged")) { mergeAnim(st); return; }
       b.disabled = true;
-      mergeAnim(st, function () { b.disabled = false; b.textContent = "↻ עוד פעם"; toast("מולי שלם! 💜 זה מוח חכם"); confetti(false); });
+      mergeAnim(st, function () { b.disabled = false; b.textContent = "↻ עוד פעם"; toast("זה מוח חכם ✨"); confetti(false); });
     });
     w.appendChild(st); w.appendChild(b); return w;
   }
@@ -360,18 +360,17 @@
   /* shared answer flow */
   function wrongAnswer(btn, text) {
     btn.classList.add("wrong"); btn.disabled = true; restart(btn, "shake"); bad();
-    guide("🤔 " + text + " <b>נסו שוב 💪</b>", "oops");
+    guide(text + " <b>נסו שוב.</b>", "oops");
   }
   function solve(btn, yes, others, opts) {
     run.solved = true; opts = opts || {};
     if (btn) btn.classList.add("right");
-    good(btn || $("stage"));
-    SFX.solved();
+    if (!opts.reveal) { good(btn || $("stage")); SFX.solved(); }
     var g = $("guideBar"); if (g) g.hidden = true;
     var sc = document.querySelector("#stage .sit-card"); if (sc) restart(sc, "solved");
     if (opts.collapse) opts.collapse();
     var why = el("div", "why-big");
-    why.appendChild(el("p", "why-cheer", '<img src="img/moli.svg" alt="" width="34" height="37"> ' + pick(D.GOOD)));
+    why.appendChild(el("p", "why-cheer" + (opts.reveal ? " reveal" : ""), opts.reveal ? "התשובה: " + opts.reveal : pick(D.GOOD)));
     why.appendChild(el("h3", null, '<span class="bulb">💡</span> למה זה עוזר?'));
     why.appendChild(el("p", "why-yes", yes));
     if (others.length) {
@@ -426,7 +425,7 @@
       list.appendChild(b);
     });
     box.appendChild(list);
-    box.appendChild(guideBar("מה הייתם עושים? 🤔"));
+    box.appendChild(guideBar("מה הייתם עושים?"));
   }
 
   function thoughtCard(c, label) {
@@ -446,6 +445,12 @@
           var all = items.filter(function (x) { return x.k !== c.ans; }).map(function (x) { return { key: x.k, label: x.icon + " " + x.he, text: c.no[x.k] }; });
           [].forEach.call(grid.children, function (x) { x.disabled = true; });
           solve(b, c.yes, lessList(run.lastWrong, all), { collapse: collapseOthers(grid, b) });
+        } else if (items.length === 2) {
+          run.lastWrong = s.k; b.classList.add("wrong"); restart(b, "shake"); bad();
+          var right = [].filter.call(grid.children, function (x) { return x !== b; })[0];
+          var rs = items.filter(function (x) { return x.k === c.ans; })[0];
+          [].forEach.call(grid.children, function (x) { x.disabled = true; });
+          solve(right, c.yes, [], { reveal: rs.he, collapse: collapseOthers(grid, right) });
         } else { run.lastWrong = s.k; wrongAnswer(b, c.no[s.k]); }
       });
       grid.appendChild(b);
@@ -459,17 +464,17 @@
     box.appendChild(thoughtCard(c));
     box.appendChild(el("p", "ask", "מאיזה מוח המחשבה הזאת באה?"));
     tileGrid(c, box, D.MINDS, "mind-grid", "k", function (m) {
-      return '<img src="' + m.img + '" alt="" width="58" height="65"><b>' + m.he + '</b><small>' + m.en + '</small>';
-    }, "רגשי, שכלי או חכם? 🤔");
+      return '<img src="' + m.img + '" alt="" width="58" height="58"><b>' + m.he + '</b><small>' + m.en + '</small>';
+    }, "רגשי, שכלי או חכם?");
   }
 
   /* what's missing: the feeling or the facts */
   function renderMissing(c, box) {
     box.appendChild(thoughtCard(c));
-    box.appendChild(el("p", "ask", "המשפט הזה עוד לא מוח חכם. מה חסר בו?"));
+    box.appendChild(el("p", "ask", "מה חסר כאן?"));
     tileGrid(c, box, D.MISSING, "mind-grid two", "k", function (m) {
       return '<span class="mt-icon">' + m.icon + '</span><b>' + m.he + '</b><small>' + m.sub + '</small>';
-    }, "מה חסר כדי שזה יהיה שלם? 🧩");
+    }, "רגש או עובדות?");
   }
 
   /* turn an emotion-mind / cold-logic sentence into a wise one */
@@ -495,7 +500,7 @@
       list.appendChild(b);
     });
     box.appendChild(list);
-    box.appendChild(guideBar("מה נשמע גם עם לב וגם עם שכל? 💗🧠"));
+    box.appendChild(guideBar("גם רגש וגם עובדות."));
   }
 
   /* a short "find your wise mind" moment */
@@ -506,7 +511,7 @@
     card.appendChild(el("p", "learn-body", c.body));
     var br = breathWidget(); card.appendChild(br);
     var qb = el("div", "wise-q");
-    qb.appendChild(el("p", "wq", '<img src="img/moli.svg" alt="" width="40" height="45"> ' + c.q));
+    qb.appendChild(el("p", "wq", '<img src="img/wise.svg" alt="" width="36" height="36"> ' + c.q));
     var lab = el("label", "wq-field", '<span class="sr">' + c.q + '</span>');
     var ta = el("textarea"); ta.rows = 2; ta.maxLength = 160; ta.placeholder = "אפשר לכתוב כאן, או רק לחשוב. זה לא נשמר בשום מקום 🤫";
     lab.appendChild(ta); qb.appendChild(lab);
@@ -514,7 +519,7 @@
     box.appendChild(card);
     box.appendChild(guideBar(c.tip));
     br.onDone = function () { restart(qb, "glow"); };
-    var b = el("button", "btn primary big", "מצאתי רגע של מוח חכם 💜"); b.type = "button";
+    var b = el("button", "btn primary big", "מצאתי רגע של מוח חכם"); b.type = "button";
     b.addEventListener("click", function () {
       if (b.dataset.done) return; b.dataset.done = "1";
       if (br._stop) br._stop();
@@ -522,7 +527,7 @@
       SFX.solved(); addPts(b, 15); burst("שקט!"); confetti(false);
       sparks(b, 24, { colors: ["#c58cff", "#ffffff", "#ffd75e"] });
       sparks(b, 10, { glyphs: ["✨", "💜", "🪨"], size: 5, speed: 6, life: 60, g: 0.05 });
-      restart(card, "solved"); toast("רגע של שקט זה גם הצלחה 💜");
+      restart(card, "solved"); toast("רגע של שקט זה גם הצלחה");
       setTimeout(nextCard, reduceMotion ? 150 : 1100);
     });
     var row = el("div", "learn-actions"); row.appendChild(b); box.appendChild(row);
@@ -539,11 +544,11 @@
     if (firstTime) justDone = si;
     $("playBar").style.width = "100%";
     var last = si === N - 1;
-    $("doneTitle").textContent = stars === 3 ? "מושלם! 🤩" : stars === 2 ? "כל הכבוד! 🎉" : "עשיתם את זה! 💪";
-    $("doneSub").textContent = "סיימתם את " + run.stage.name + ". " + (stars === 3 ? "שלושה כוכבים!" : "אפשר תמיד לחזור ולשפר כוכבים ⭐");
+    $("doneTitle").textContent = stars === 3 ? "מושלם" : stars === 2 ? "כל הכבוד" : "עברתם את השלב";
+    $("doneSub").textContent = "סיימתם את " + run.stage.name + ". " + (stars === 3 ? "שלושה כוכבים." : "אפשר לחזור ולשפר.");
     $("doneScore").textContent = run.score; $("doneStreak").textContent = run.bestStreak;
-    $("stageBadge").innerHTML = "🎁 קיבלתם: <b>" + run.stage.badge + "</b>";
-    $("doneBtn").textContent = last ? "לכרטיס הסיום 🏆" : "לתחנה הבאה ⬅";
+    $("stageBadge").innerHTML = "נפתח: <b>" + run.stage.badge + "</b>";
+    $("doneBtn").textContent = last ? "לכרטיס הסיום" : "לשלב הבא ⬅";
     var ss = $("bigStars").children; [].forEach.call(ss, function (s) { s.classList.remove("on"); });
     var score = run.score; run = null; updateHud();
     $("score").textContent = totalScore();
@@ -560,7 +565,7 @@
   function openFinal() {
     run = null; theme("final"); $("hud").hidden = false; updateHud(); show("screen-final");
     $("finScore").textContent = totalScore(); $("finStars").textContent = totalStars(); $("finStreak").textContent = save.best;
-    $("sumMinds").innerHTML = D.MINDS.map(function (m) { return '<li class="sm-' + m.k + '"><img src="' + m.img + '" alt="" width="38" height="42"><span><b>' + m.he + "</b> <i>" + m.en + "</i><br>" + m.line + "</span></li>"; }).join("");
+    $("sumMinds").innerHTML = D.MINDS.map(function (m) { return '<li class="sm-' + m.k + '"><img src="' + m.img + '" alt="" width="38" height="38"><span><b>' + m.he + "</b> <i>" + m.en + "</i><br>" + m.line + "</span></li>"; }).join("");
     $("sumQs").innerHTML = D.QUESTIONS.map(function (q) { return "<li><b>" + q.icon + " " + q.q + "</b></li>"; }).join("");
     setTimeout(function () { mergeAnim($("finalMerge")); }, 500);
     $("nameInput").value = save.name || "";

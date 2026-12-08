@@ -1,0 +1,186 @@
+/* ===== Teen look (2026-12): dark, clean, large type, no mascot ===== */
+body.teen{
+  --ink:#eef1ff; --ink-soft:#aab3d6; --card:rgba(255,255,255,.065); --line:rgba(255,255,255,.13);
+  --em:#ff5c8a; --re:#4da3ff; --wi:#ffc83d; --ok:#3ddc97; --bg1:#0b1020; --bg2:#151b36;
+  --radius:22px; --shadow:0 14px 40px rgba(0,0,0,.45);
+  color:var(--ink); background:radial-gradient(1200px 700px at 85% -10%,rgba(255,92,138,.16),transparent 60%),radial-gradient(1100px 700px at 10% 110%,rgba(77,163,255,.16),transparent 60%),linear-gradient(170deg,var(--bg1),var(--bg2)); background-attachment:fixed;
+}
+body.teen .stars, body.teen .glow, body.teen .speed, body.teen .burst{display:none}
+body.teen .topbar{background:rgba(11,16,32,.72); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+body.teen .brand{font-size:20px}
+body.teen .pill{background:rgba(255,255,255,.08); border-color:var(--line); font-size:17px}
+body.teen .pill.streak{background:linear-gradient(90deg,#ff5c8a,#ff9f43); border-color:transparent}
+body.teen .icon-btn{background:rgba(255,255,255,.08); border-color:var(--line)}
+body.teen main{max-width:640px}
+
+/* cards = dark glass */
+body.teen .card, body.teen .learn-card, body.teen .sit-card, body.teen .stage-node{background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:var(--shadow); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px)}
+body.teen .sit-card::before, body.teen .thought-card::after{display:none}
+body.teen h1{font-size:44px; letter-spacing:-.01em}
+body.teen h2{font-size:30px}
+body.teen p{font-size:21px}
+body.teen .soft{color:var(--ink-soft)}
+body.teen .kicker{color:var(--wi); font-size:16px; letter-spacing:.06em}
+body.teen .credit{color:#7f88ad; font-size:14px}
+body.teen .en{color:var(--ink-soft)}
+body.teen .c-e{color:var(--em)} body.teen .c-r{color:var(--re)} body.teen .c-w{color:var(--wi)}
+
+/* buttons */
+body.teen .btn{font-size:20px; min-height:54px}
+body.teen .btn.primary{background:var(--wi); color:#1a1300; box-shadow:0 8px 24px rgba(255,200,61,.25)}
+body.teen .btn.primary:active{box-shadow:none; transform:scale(.97)}
+body.teen .btn.ghost{background:rgba(255,255,255,.08); color:var(--ink); border:1px solid var(--line)}
+body.teen .btn.big{font-size:21px; padding:16px}
+body.teen .btn.small{font-size:18px; min-height:46px}
+
+/* intro */
+body.teen .slides{min-height:380px}
+body.teen .slide p{font-size:22px}
+body.teen .hero-venn{margin-top:6px}
+body.teen .duo{gap:14px; margin:8px 0 6px}
+body.teen .duo .vs{background:transparent; color:var(--ink-soft); box-shadow:none; font-size:22px; transform:none}
+body.teen .voices{display:grid; gap:10px; margin:10px auto; max-width:380px}
+body.teen .voice{margin:0; padding:12px 16px; border-radius:18px; font-weight:700; font-size:22px; text-align:start}
+body.teen .v-em{background:rgba(255,92,138,.18); border:1px solid rgba(255,92,138,.5); border-end-start-radius:4px}
+body.teen .v-re{background:rgba(77,163,255,.18); border:1px solid rgba(77,163,255,.5); border-end-end-radius:4px; text-align:end}
+body.teen .minds3{list-style:none; padding:0; margin:14px 0 0; display:grid; gap:10px; text-align:start}
+body.teen .minds3 li{display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:18px; background:rgba(255,255,255,.05); border:1px solid var(--line); font-size:22px}
+body.teen .minds3 li .en{margin-inline-start:auto; font-size:16px}
+body.teen .minds3 .m-e{border-inline-start:5px solid var(--em)} body.teen .minds3 .m-r{border-inline-start:5px solid var(--re)} body.teen .minds3 .m-w{border-inline-start:5px solid var(--wi)}
+body.teen .steps3 li, body.teen .how-list li{background:rgba(255,255,255,.06); border:1px solid var(--line); font-size:21px; color:var(--ink)}
+body.teen .how-list li::before{background:var(--wi); color:#1a1300}
+body.teen .dots span{background:rgba(255,255,255,.2)} body.teen .dots span.on{background:var(--wi)}
+
+/* map */
+body.teen .map-head h2{font-size:34px}
+body.teen .map-stars{background:rgba(255,255,255,.08); border:1px solid var(--line); font-size:18px}
+body.teen .stage-path::before{border-right:2px solid var(--line)}
+body.teen .sn-icon{background:rgba(255,255,255,.08); box-shadow:none; font-size:28px}
+body.teen .stage-node.current .sn-icon{background:rgba(255,200,61,.18)}
+body.teen .sn-text small{color:var(--ink-soft); font-size:15px}
+body.teen .sn-text b{font-size:23px}
+body.teen .sn-stars{color:rgba(255,255,255,.18)}
+body.teen .sn-stars .on{color:var(--wi); text-shadow:none}
+body.teen .stage-node.done .sn-go{background:var(--ok); color:#06281a}
+body.teen .stage-node.current .sn-go{background:var(--wi); color:#1a1300; box-shadow:none}
+body.teen .stage-node.current{box-shadow:0 0 0 2px var(--wi),var(--shadow)}
+body.teen .stage-node.locked{background:rgba(255,255,255,.03); color:#7f88ad}
+body.teen .final-node .sn-icon{background:rgba(255,200,61,.14)}
+@keyframes nodeGlow{50%{box-shadow:0 0 0 5px rgba(255,200,61,.35),var(--shadow)}}
+
+/* how */
+body.teen .how-icon{font-size:52px}
+body.teen .bubble{background:rgba(255,200,61,.12); color:var(--wi); border:1px solid rgba(255,200,61,.35); font-size:20px; margin:10px 0 16px}
+
+/* play */
+body.teen .lvl, body.teen .count{font-size:16px}
+body.teen .lvl{background:rgba(255,255,255,.08)}
+body.teen .progress{background:rgba(255,255,255,.1); height:8px}
+body.teen .progress i{background:linear-gradient(90deg,var(--em),var(--re)); box-shadow:none}
+body.teen .tag{background:rgba(255,255,255,.1); color:var(--ink-soft); font-size:16px}
+body.teen .sit{font-size:24px; line-height:1.5}
+/* thought = chat bubble */
+body.teen .thought-card{border-radius:26px 26px 26px 6px; background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.05))}
+body.teen .ask{font-size:23px; margin:20px 2px 12px}
+body.teen .opt{background:rgba(255,255,255,.07); color:var(--ink); border:1px solid var(--line); box-shadow:none; font-size:21px; padding:15px 18px; border-radius:18px; min-height:62px}
+body.teen .opt:hover{background:rgba(255,255,255,.12)}
+body.teen .opt:active{transform:scale(.98); box-shadow:none}
+body.teen .opt.wrong, body.teen .mind-tile.wrong{background:rgba(255,255,255,.03); color:#6d7598; border-color:transparent}
+body.teen .opt.right, body.teen .mind-tile.right{background:rgba(61,220,151,.16); color:#fff; border:2px solid var(--ok); box-shadow:none}
+body.teen .mind-tile{background:rgba(255,255,255,.07); color:var(--ink); border:1px solid var(--line); box-shadow:none; min-height:140px}
+body.teen .mind-tile b{font-size:21px}
+body.teen .mind-tile small{color:var(--ink-soft); font-size:14px}
+body.teen .mind-tile .mt-icon{font-size:40px}
+body.teen .mind-grid.two .mind-tile small{font-size:17px; direction:rtl}
+body.teen .from-e{background:var(--em)} body.teen .from-r{background:var(--re)} body.teen .from-w{background:var(--wi); color:#1a1300}
+body.teen .from-chip{font-size:15px}
+body.teen .fix-src.fixed > .thought:not(.new-thought){font-size:18px}
+body.teen .new-thought{background:rgba(255,200,61,.1); border:2px solid var(--wi)}
+
+/* guide line (no mascot) */
+body.teen .guide-bar p{background:rgba(255,255,255,.06); color:var(--ink); border:1px solid var(--line); box-shadow:none; font-size:19px}
+body.teen .guide-bar.oops p{background:rgba(255,92,138,.12); border-color:rgba(255,92,138,.4)}
+body.teen .guide-bar.good p{background:rgba(61,220,151,.12)}
+
+/* learn */
+body.teen .learn-title{font-size:30px}
+body.teen .learn-title .en{display:block; font-size:16px; font-weight:600; margin-top:2px}
+body.teen .learn-body{font-size:22px}
+body.teen .ex{background:rgba(255,255,255,.08); color:var(--ink); font-size:20px}
+body.teen .learn-icon{font-size:48px}
+
+/* venn */
+body.teen .venn .vc{border:2px solid rgba(255,255,255,.25)}
+body.teen .venn .v-e{background:rgba(255,92,138,.35)} body.teen .venn .v-r{background:rgba(77,163,255,.35)}
+body.teen .venn .vc b{font-size:17px; color:#fff} body.teen .venn small{color:var(--ink-soft)}
+body.teen .venn .v-w{top:70px}
+body.teen .venn .v-w b{background:var(--wi); color:#1a1300; box-shadow:none; font-size:16px}
+body.teen .venn .v-w small{color:#fff}
+body.teen .venn.mini .v-w{top:28px}
+body.teen .merge-btn{background:linear-gradient(90deg,var(--em),var(--re))}
+
+/* explanation */
+body.teen .why-big{background:rgba(20,26,52,.92); border:2px solid var(--ok); box-shadow:0 14px 40px rgba(0,0,0,.45); color:var(--ink)}
+body.teen .why-cheer{color:var(--ok); text-shadow:none; font-style:normal; font-size:26px}
+body.teen .why-cheer.reveal{color:var(--wi)}
+body.teen .why-big h3{color:var(--ink-soft); font-size:18px}
+body.teen .why-yes{color:var(--ink); font-size:22px; font-weight:500}
+body.teen .why-yes b{color:#fff}
+body.teen .why-less{background:rgba(255,255,255,.05)}
+body.teen .why-less h4{color:var(--ink-soft); font-size:17px}
+body.teen .why-less p, body.teen .why-more p{color:var(--ink); font-size:19px; font-weight:500}
+body.teen .why-more summary{color:var(--ink-soft); font-size:17px}
+
+/* pause */
+body.teen .breath-ring{background:radial-gradient(circle,rgba(77,163,255,.35),rgba(255,92,138,.2)); box-shadow:0 0 0 8px rgba(255,255,255,.05)}
+body.teen .breath-txt{color:#fff; font-size:18px}
+body.teen .breath-btn{background:rgba(255,255,255,.1); color:#fff; border:1px solid var(--line)}
+body.teen .wise-q, body.teen .wq{color:var(--ink)}
+body.teen .wq{font-size:21px; font-weight:700}
+body.teen textarea{background:rgba(255,255,255,.06); color:var(--ink); border:1px solid var(--line); font-size:19px}
+
+/* done / final */
+body.teen .big-stars span{color:rgba(255,255,255,.15)}
+body.teen .big-stars span.on{color:var(--wi); text-shadow:0 0 20px rgba(255,200,61,.5)}
+body.teen .tally div{background:rgba(255,255,255,.06); border:1px solid var(--line)}
+body.teen .tally b{color:var(--wi)} body.teen .tally span{color:var(--ink-soft); font-size:15px}
+body.teen .stage-badge{background:rgba(255,200,61,.12); color:var(--ink); border:1px solid rgba(255,200,61,.35); font-size:19px}
+body.teen .cert{border:1px solid rgba(255,200,61,.45); background:linear-gradient(170deg,rgba(255,200,61,.08),rgba(255,255,255,.04))}
+body.teen .cert-ribbon{margin-top:-56px}
+body.teen .cert h2{color:#fff; font-size:34px}
+body.teen .name-field input{background:rgba(255,255,255,.06); color:#fff; border:1px solid var(--line); font-size:22px}
+body.teen .fin-line{font-size:19px}
+body.teen .summary{background:rgba(255,255,255,.04); border:1px solid var(--line)}
+body.teen .sum-title{font-size:22px}
+body.teen .sum-block{background:rgba(255,255,255,.05); box-shadow:none}
+body.teen .sum-block ul{font-size:19px}
+body.teen .sum-h{font-size:20px}
+body.teen .sum-note{color:var(--ink-soft); font-size:17px}
+body.teen .sum-minds{list-style:none; padding:0; margin:0; display:grid; gap:8px}
+body.teen .sum-minds li{display:flex; gap:10px; align-items:center; font-size:18px}
+body.teen .sum-minds li i{font-size:13px; color:var(--ink-soft); font-style:normal}
+body.teen .toast{background:#fff; color:#0b1020}
+body.teen .floater{text-shadow:0 0 12px rgba(255,200,61,.8)}
+
+/* og */
+body.teen .og{background:radial-gradient(800px 500px at 90% 0,rgba(255,92,138,.3),transparent 60%),radial-gradient(800px 500px at 0 100%,rgba(77,163,255,.3),transparent 60%),linear-gradient(160deg,#0b1020,#151b36)}
+body.teen .og h1{font-size:110px}
+body.teen .og-chips span{background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.25)}
+
+@media (max-width:480px){
+  body.teen h1{font-size:38px} body.teen h2{font-size:26px}
+  body.teen .sit{font-size:22px} body.teen .opt{font-size:19.5px} body.teen .ask{font-size:21px}
+  body.teen .learn-body, body.teen .slide p{font-size:20px}
+  body.teen .mind-tile b{font-size:18px}
+}
+body.teen .hero-icon{display:block; margin:4px auto 0; filter:drop-shadow(0 10px 30px rgba(255,200,61,.25))}
+body.teen .slides{min-height:340px}
+html:has(body.teen){background:#0b1020}
+body.teen .stage-node.locked .sn-icon{background:rgba(255,255,255,.06); filter:grayscale(1) opacity(.6)}
+body.teen .sum-minds li{background:rgba(255,255,255,.06); box-shadow:none; color:var(--ink)}
+body.teen .sum-minds .sm-w{background:rgba(255,200,61,.1)}
+body.teen .wise-q{background:rgba(255,255,255,.05); border:1px dashed rgba(255,200,61,.5)}
+body.teen .wq-field textarea{background:rgba(255,255,255,.06); color:var(--ink); border-color:var(--line)}
+@media (max-width:480px){ body.teen .mind-grid:not(.two) .mind-tile small{display:none} body.teen .mind-tile{min-height:120px} }
+body.teen.og-mode main{max-width:none; padding:0}
+body.teen .og-art img{width:340px; height:340px}
