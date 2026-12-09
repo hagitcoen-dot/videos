@@ -4,165 +4,143 @@
 <meta charset="utf-8">
 <script src="../../a11y.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>עוצרים את הסערה: משחק STOP ו-TIPP לוויסות רגשי | טיפי</title>
-<meta name="description" content="משחק קצר ומשמח לנוער על ויסות רגשי ברגע סוער: לומדים STOP ו-TIPP, בודקים את מד הרגש ובוחרים את הצעד הבא במצבים מהחיים. מאת חגית כהן CBT | טיפול חברתי.">
-<meta name="theme-color" content="#0f2b4f">
-<meta property="og:title" content="עוצרים את הסערה 🛑🧊 משחק STOP ו-TIPP עם טיפי">
-<meta property="og:description" content="מד הרגש, STOP ו-TIPP: מה עושים כשהרגש רותח? משחק 8 בסדרה 🌡️ חגית כהן CBT | טיפול חברתי">
-<meta property="og:image" content="https://hagitcoen-dot.github.io/videos/games/stop-tipp/og.jpg">
+<title>עוצרים את הסערה · מסע המגדלור | STOP ו-TIPP</title>
+<meta name="description" content="משחק DBT לבני נוער: מפליגים אל המגדלור, אוספים עוגן, מפרש ומצפן, ולומדים STOP ו-TIPP ומד סערה לרגעים סוערים. חגית כהן CBT | טיפול חברתי.">
+<meta name="theme-color" content="#0b1f3a">
+<meta property="og:title" content="עוצרים את הסערה ⛵ מסע המגדלור: STOP ו-TIPP">
+<meta property="og:description" content="משחק DBT לנוער: מפליגים מסירה קטנה לספינה גדולה, לומדים STOP ו-TIPP ומדליקים את המגדלור. חגית כהן CBT | טיפול חברתי">
+<meta property="og:image" content="https://hagitcbt.co.il/games/stop-tipp/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/tipi.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
-<body class="theme-stop">
-<div class="sky" aria-hidden="true"><div class="stars"></div><div class="glow g1"></div><div class="glow g2"></div><div class="rain"></div></div>
+<body class="t-intro">
+<div id="sea" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="floaters" aria-hidden="true"></div>
-<div class="speed" id="speed" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
 
 <header class="topbar">
-  <button class="brand" id="brandBtn" type="button" aria-label="למפה"><img src="img/tipi.svg" alt="" width="30" height="33"><span>עוצרים את הסערה</span></button>
+  <button class="brand" id="brandBtn" type="button" aria-label="למפה">🗼 <span>עוצרים את הסערה</span></button>
   <div class="hud" id="hud" hidden>
     <span class="pill" id="scorePill" aria-label="נקודות">⭐ <b id="score">0</b></span>
     <span class="pill streak" id="streakPill" hidden aria-label="רצף">🔥 <b id="streak">0</b></span>
+    <span class="pill tools" id="toolsPill" aria-label="כלים שנאספו"></span>
   </div>
   <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="השתקת צלילים">🔊</button>
 </header>
 
 <main id="app">
-  <!-- פתיחה -->
-  <section class="screen" id="screen-intro" aria-labelledby="introTitle">
-    <div class="card intro-card">
-      <div class="slides">
-        <div class="slide active">
-          <div class="chars"><img class="char bob" src="img/tipi.svg" alt="טיפי, המדריך הרגוע" width="140" height="154"></div>
-          <h1 id="introTitle">היי, אני טיפי! 💧</h1>
-          <p>אני טיפה רגועה במיוחד. התפקיד שלי: לעזור לכם <strong>לעבור רגע סוער</strong> בלי לעשות משהו שתצטערו עליו.</p>
-          <p class="soft">אני אהיה איתכם לאורך כל הדרך 😊</p>
-        </div>
-        <div class="slide">
-          <div class="storm-demo" aria-hidden="true"><span>⛈️</span><span class="arrow">←</span><span>🌤️</span></div>
-          <h2>מכירים את הרגע הזה? ⚡</h2>
-          <p>הודעה מעליבה בקבוצה. ציון מבאס. ריב עם אח. פתאום הלב דוהר, ובא <strong>להגיב עכשיו</strong>.</p>
-          <p class="soft">זה קורה לכולם. השאלה היא מה עושים בשנייה הבאה.</p>
-        </div>
-        <div class="slide">
-          <div class="mini-thermo" aria-hidden="true"><i></i></div>
-          <h2>שני כלים, ומד אחד 🌡️</h2>
-          <p><strong>✋ STOP</strong> עוזר לעצור ולבחור.<br><strong>🧊 TIPP</strong> מוריד את החום בגוף כשהרגש רותח.<br><strong>🌡️ מד הרגש</strong> אומר מתי צריך מה.</p>
-        </div>
-        <div class="slide">
-          <div class="chars"><img class="char bob" src="img/tipi.svg" alt="" width="120" height="132"></div>
-          <h2>איך זה עובד? 🎮</h2>
-          <ol class="steps3"><li>✋ לומדים STOP</li><li>🧊 לומדים TIPP</li><li>🏆 מצבים מהחיים</li></ol>
-          <p class="soft">על כל תשובה נכונה: נקודות, כוכבים ורצף 🔥</p>
-        </div>
-      </div>
-      <div class="dots" id="dots" aria-hidden="true"></div>
-      <div class="row-actions">
-        <button class="btn ghost" id="skipBtn" type="button">דלגו למפה</button>
-        <button class="btn primary" id="nextSlideBtn" type="button">הבא</button>
-      </div>
-      <p class="credit">חגית כהן CBT | טיפול חברתי</p>
+  <section class="screen" id="screen-intro">
+    <div class="hero">
+      <p class="kicker">משחק DBT לנוער · STOP ו-TIPP</p>
+      <h1 class="logo">עוצרים את <span>הסערה</span></h1>
+      <p class="sub">מסע המגדלור 🗼</p>
+      <div class="hero-art" id="heroArt"></div>
+      <button class="btn primary big" id="startBtn" type="button">יוצאים לים ⛵</button>
+      <button class="btn ghost small" id="continueBtn" type="button" hidden>ממשיכים מאיפה שעצרנו ▶</button>
+      <p class="credit"><img src="hagit-logo-sm.png" alt="" width="22" height="22"> חגית כהן CBT | טיפול חברתי</p>
     </div>
   </section>
 
-  <!-- מפה -->
-  <section class="screen" id="screen-map" hidden aria-labelledby="mapTitle">
-    <div class="map-head">
-      <h2 id="mapTitle">המסלול של טיפי 🗺️</h2>
-      <p class="soft" id="mapSub">בחרו את התחנה הבאה</p>
-      <div class="map-stars"><span id="mapStars">0</span> / 9 ⭐</div>
+  <section class="screen" id="screen-setup" hidden>
+    <div class="card setup-card">
+      <h2>הסירה שלך ⛵</h2>
+      <div class="boat-preview" id="boatPreview"></div>
+      <p class="label">מי מנווט/ת?</p>
+      <div class="seg" id="genderSeg">
+        <button type="button" data-g="f">קברניטית</button>
+        <button type="button" data-g="m">קברניט</button>
+      </div>
+      <p class="label">צבע הסירה</p>
+      <div class="swatches" id="swatches"></div>
+      <label class="label" for="boatName">שם לסירה (לא חובה)</label>
+      <input id="boatName" type="text" maxlength="12" placeholder="למשל: אומץ" autocomplete="off">
+      <p class="tiny">השם נשאר רק במכשיר הזה.</p>
+      <button class="btn primary big" id="setupGo" type="button" disabled>מפליגים! 🌊</button>
     </div>
-    <div class="stage-path" id="stagePath"></div>
+  </section>
+
+  <section class="screen" id="screen-story" hidden>
+    <div class="card story-card">
+      <div class="story-art" id="storyArt"></div>
+      <div id="storyText"></div>
+      <div class="dots" id="storyDots"></div>
+      <div class="row-actions">
+        <button class="btn ghost" id="storySkip" type="button">דלגו למפה</button>
+        <button class="btn primary" id="storyNext" type="button">הבא</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-map" hidden>
+    <div class="map-head">
+      <h2>המסע אל החוף ⛵</h2>
+      <p class="soft" id="mapSub"></p>
+    </div>
+    <div class="voyage" id="voyage"></div>
+    <button class="btn primary big" id="mapGo" type="button"></button>
+    <p class="fleet-title">הצי שלי: מסירה קטנה לספינה גדולה</p>
+    <div class="fleet" id="fleet"></div>
     <div class="map-foot">
+      <span class="map-stars">⭐ <b id="mapStars">0</b> / 9</span>
       <button class="btn ghost small" id="resetBtn" type="button">התחלה מחדש</button>
     </div>
   </section>
 
-  <!-- הסבר שלב -->
-  <section class="screen" id="screen-howto" hidden aria-labelledby="howTitle">
+  <section class="screen" id="screen-howto" hidden>
     <div class="card how-card">
-      <div class="how-icon" id="howIcon">✋</div>
-      <p class="kicker" id="howKicker">שלב 1</p>
+      <div class="how-icon" id="howIcon"></div>
+      <p class="kicker" id="howKicker"></p>
       <h2 id="howTitle"></h2>
       <ol class="how-list" id="howList"></ol>
-      <div class="guide"><img src="img/tipi.svg" alt="" width="54" height="60"><p class="bubble" id="howSay"></p></div>
-      <button class="btn primary big" id="howGo" type="button">יאללה! ▶</button>
+      <div class="guide"><span class="guide-bird" id="howBird"></span><p class="bubble" id="howSay"></p></div>
+      <button class="btn primary big" id="howGo" type="button">מפליגים! ▶</button>
     </div>
   </section>
 
-  <!-- משחק -->
-  <section class="screen play" id="screen-play" hidden aria-labelledby="playTitle">
+  <section class="screen play" id="screen-play" hidden>
+    <div class="sea-strip" id="seaStrip"></div>
     <div class="play-top">
       <span class="lvl" id="playLvl"></span>
       <div class="progress" aria-hidden="true"><i id="playBar"></i></div>
       <span class="count" id="playCount"></span>
     </div>
-    <h2 class="sr" id="playTitle">משחק</h2>
     <div id="stage"></div>
   </section>
 
-  <!-- שלב הושלם -->
-  <section class="screen" id="screen-done" hidden aria-labelledby="doneTitle">
+  <section class="screen" id="screen-ritual" hidden>
+    <div class="card ritual-card" id="ritual"></div>
+  </section>
+
+  <section class="screen" id="screen-done" hidden>
     <div class="card done-card">
-      <img class="char jump" src="img/tipi.svg" alt="" width="110" height="121">
-      <h2 id="doneTitle">כל הכבוד!</h2>
-      <p class="soft" id="doneSub"></p>
+      <p class="kicker" id="doneKicker"></p>
+      <h2 id="doneTitle"></h2>
+      <div class="reward" id="reward"></div>
+      <p class="reward-line" id="rewardLine"></p>
       <div class="big-stars" id="bigStars"><span>★</span><span>★</span><span>★</span></div>
-      <div class="tally"><div><b id="doneScore">0</b><span>נקודות בשלב</span></div><div><b id="doneStreak">0</b><span>רצף הכי ארוך</span></div></div>
-      <p class="stage-badge" id="stageBadge"></p>
-      <button class="btn primary big" id="doneBtn" type="button">הלאה ⬅</button>
+      <div class="tally"><div><b id="doneScore">0</b><span>נקודות בתחנה</span></div><div><b id="doneStreak">0</b><span>רצף הכי ארוך</span></div></div>
+      <button class="btn primary big" id="doneBtn" type="button">חזרה למפה ⬅</button>
     </div>
   </section>
 
-  <!-- חגיגת סיום + כרטיס סיכום -->
-  <section class="screen" id="screen-final" hidden aria-labelledby="finalTitle">
-    <div class="card cert" id="cert">
-      <div class="cert-ribbon">🏆</div>
-      <p class="kicker">עברתם את כל המסלול!</p>
-      <h2 id="finalTitle">עוצרים את הסערה</h2>
-      <label class="name-field"><span class="sr">השם שלך</span><input id="nameInput" type="text" maxlength="24" placeholder="כתבו כאן את השם ✍️" autocomplete="off"></label>
-      <p class="fin-line">צברתם <b id="finScore">0</b> נקודות, <b id="finStars">0</b> כוכבים מתוך 9, ורצף שיא של <b id="finStreak">0</b> 🔥</p>
-      <div class="summary">
-        <p class="sum-title">כרטיס הכלים שלי 🧰</p>
-        <div class="sum-block thermo-sum"><p class="sum-h">🌡️ מד הרגש</p><ul id="sumZones"></ul></div>
-        <div class="sum-block"><p class="sum-h">✋ STOP <small>בכל עוצמה</small></p><ul id="sumStop"></ul></div>
-        <div class="sum-block"><p class="sum-h">🧊 TIPP <small>כשקשה לחשוב</small></p><ul id="sumTipp"></ul></div>
-        <p class="sum-note">זה לא עובד מושלם בכל פעם, וזה בסדר. כל ניסיון הוא אימון 💪</p>
-      </div>
-      <p class="soft shot-tip">📸 צלמו מסך, או <button type="button" class="linkbtn" id="printBtn" onclick="window.print()">🖨️ הדפיסו או שמרו כ-PDF</button></p>
-      <div class="cert-sign"><img src="img/tipi.svg" alt="" width="46" height="51"><span>חתום: טיפי, המדריך הרגוע</span></div>
-      <div class="row-actions">
-        <button class="btn ghost" id="mapAgainBtn" type="button">למפה</button>
-        <button class="btn primary" id="againBtn" type="button">משחק חדש 🔄</button>
-      </div>
-      <p class="credit">חגית כהן CBT | טיפול חברתי</p>
-    </div>
+  <section class="screen" id="screen-plan" hidden>
+    <div class="card plan-card" id="plan"></div>
   </section>
 
-  <!-- תמונת שיתוף -->
-  <section class="screen" id="screen-og" hidden>
-    <div class="og">
-      <div class="og-text">
-        <p class="og-kicker">משחק 8 · חגית כהן CBT | טיפול חברתי</p>
-        <h1>עוצרים את<br>הסערה 🛑</h1>
-        <p class="og-sub">מד הרגש, STOP ו-TIPP:<br>מה עושים כשהרגש רותח?</p>
-        <div class="og-chips"><span>✋ STOP</span><span>🧊 TIPP</span><span>🌡️ מד הרגש</span></div>
-      </div>
-      <div class="og-art"><div class="og-thermo"><i></i></div><img src="img/tipi.svg" alt="" width="250" height="275"></div>
-    </div>
+  <section class="screen" id="screen-final" hidden>
+    <div class="card cert" id="cert"></div>
   </section>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=2"></script>
-<script src="script.js?v=2"></script>
-<script src="../brand.js" defer></script>
+<script src="data.js?v=3"></script>
+<script src="game.js?v=3"></script>
+<script src="../back.js" data-pos="below" defer></script>
 <script src="../more-videos.js?v=1" data-game="stop-tipp" data-in="#screen-final" defer></script>
 </body>
 </html>
