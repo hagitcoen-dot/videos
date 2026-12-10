@@ -422,7 +422,7 @@
     }
     const gw = $("pGames"); gw.textContent = "";
     const gs = gamesFor(id);
-    if (gs.length) { const box = document.createElement("div"); box.className = "materials"; const h = document.createElement("h3"); h.textContent = "משחק מתאים"; box.append(h); gs.forEach((g) => box.append(gameCard(g, true))); gw.append(box); }
+    if (gs.length) { const box = document.createElement("div"); box.className = "materials"; const h = document.createElement("h3"); h.textContent = gs.length > 1 ? "משחקים מתאימים" : "משחק מתאים"; box.append(h); gs.forEach((g) => box.append(gameCard(g, true))); gw.append(box); }
     $("pDesc").textContent = v.description || ""; $("pDescWrap").hidden = !v.description;
     $("pYT").href = `https://www.youtube.com/watch?v=${id}`;
     if (push && location.hash !== "#v-" + id) history.pushState(null, "", "#v-" + id);
