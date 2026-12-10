@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="../../a11y.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סולם האומץ</title>
+<meta name="description" content="סולם האומץ: משחק CBT לכיתות ב׳ עד ו׳ על דאגה, חשיפה הדרגתית וזמן דאגה. חגית כהן CBT | טיפול חברתי.">
+<meta name="theme-color" content="#ffb36b">
+<meta property="og:title" content="סולם האומץ 🪜 משחק על דאגה ופחד">
+<meta property="og:description" content="מטפסים על הר הצעדים הקטנים עם יעלי היעלה, פוגשים את דאגוני ובונים סולם אומץ אישי. חגית כהן CBT | טיפול חברתי">
+<meta property="og:image" content="https://hagitcbt.co.il/games/courage-ladder-v1.jpg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div id="sky" aria-hidden="true"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="hills"></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="floaters" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="brand" id="brandBtn" type="button" aria-label="למפה">🪜 <span>סולם האומץ</span></button>
+  <div class="hud" id="hud" hidden>
+    <span class="pill" aria-label="נקודות אומץ">💪 <b id="score">0</b></span>
+    <span class="pill gear" id="gearPill" aria-label="ציוד שנאסף"></span>
+  </div>
+  <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="השתקת צלילים">🔊</button>
+</header>
+
+<main id="app">
+  <section class="screen" id="screen-intro">
+    <div class="hero">
+      <p class="kicker">משחק על דאגה ואומץ · כיתות ב׳–ו׳</p>
+      <h1 class="logo">סולם <span>האומץ</span></h1>
+      <div class="hero-art" id="heroArt"></div>
+      <p class="core" id="heroCore"></p>
+      <button class="btn primary big" id="startBtn" type="button">יוצאים לטיפוס 🧗</button>
+      <button class="btn ghost" id="continueBtn" type="button" hidden>ממשיכים מאיפה שעצרנו ▶</button>
+      <p class="credit"><img src="hagit-logo-sm.png" alt="" width="22" height="22"> חגית כהן CBT | טיפול חברתי</p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-setup" hidden>
+    <div class="card setup">
+      <h2>המטפס או המטפסת שלך</h2>
+      <div class="setup-grid">
+        <div class="preview" id="climberPreview"></div>
+        <div class="setup-opts">
+          <p class="label">מי מטפס?</p>
+          <div class="seg" id="genderSeg">
+            <button type="button" data-g="f">מטפסת</button>
+            <button type="button" data-g="m">מטפס</button>
+          </div>
+          <p class="label">צבע התרמיל</p>
+          <div class="swatches" id="packRow"></div>
+          <p class="label">הסמל על הדגלון</p>
+          <div class="flags" id="flagRow"></div>
+        </div>
+      </div>
+      <button class="btn primary" id="setupNext" type="button" disabled>הלאה ▶</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-path" hidden>
+    <div class="card">
+      <h2>איזה מסלול נטפס היום?</h2>
+      <p class="lead">לכל אחד יש משהו שדאגוני אוהב לצעוק עליו. בחרו מסלול אחד. אפשר לחזור ולנסות מסלול אחר אחר כך.</p>
+      <div class="paths" id="pathList"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-story" hidden>
+    <div class="card story">
+      <div class="story-art" id="storyArt"></div>
+      <p class="story-text" id="storyText"></p>
+      <div class="dots" id="storyDots"></div>
+      <div class="row">
+        <button class="btn ghost" id="storySkip" type="button">דלגו</button>
+        <button class="btn primary" id="storyNext" type="button">הלאה ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-map" hidden>
+    <div class="map-wrap">
+      <div class="map-head">
+        <h2>הר הצעדים הקטנים</h2>
+        <p id="mapSub"></p>
+      </div>
+      <div class="map" id="map"></div>
+      <div class="map-list" id="mapList"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-play" hidden>
+    <div class="play-head">
+      <button class="btn ghost small" id="backMap" type="button">← למפה</button>
+      <h2 id="playTitle"></h2>
+      <div class="pdots" id="playDots"></div>
+    </div>
+    <div id="play"></div>
+  </section>
+
+  <section class="screen" id="screen-cert" hidden>
+    <div id="cert"></div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="../back.js" data-pos="below" defer></script>
+<script src="../more-videos.js?v=1" data-game="courage-ladder" data-in="#screen-cert" defer></script>
+</body>
+</html>
