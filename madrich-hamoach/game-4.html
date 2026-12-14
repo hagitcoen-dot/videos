@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>מבצע המנהל · סיבוב 2</title>
+<meta name="claude:search" content="משחק חיפוש חזותי מדורג בעברית לילדים ונוער, בחמישה שלבים: מציאת סימן שונה, אותיות דומות, חיצים שמשנים חוק, זיכרון סימנים ומציאת הבדלים בין שני לוחות. שלוש רמות קושי (חוקר, מומחה, אלוף), כפתור "מתחילים מחדש" בכל שלב, כוכבים לפי זמן, רמזים במקום עונש, ובסוף שאלה: מה הדליק את המנוע?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1E2A4A;--ink:#2A3A63;--cream:#FFF8EC;--amber:#F5B83D;--blue:#3B6FD8;--purple:#8A4FD3;--orange:#F08A24;--soft:#EEF1FA}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--cream);font-family:Assistant,Arial,sans-serif;direction:rtl;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:56px}
+header .t{font-family:'Secular One',Assistant,sans-serif;font-size:22px;flex:1}
+.icon-btn{background:rgba(255,255,255,.12);color:var(--cream);border-radius:12px;width:44px;height:44px;font-size:22px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 14px 16px;overflow:auto}
+h1{font-family:'Secular One',Assistant,sans-serif;font-weight:400;font-size:clamp(30px,6vw,54px);margin:6px 0;text-align:center}
+h2{font-family:'Secular One',Assistant,sans-serif;font-weight:400;font-size:clamp(22px,4vw,34px);margin:4px 0;text-align:center}
+p.lead{font-size:clamp(17px,2.6vw,22px);max-width:640px;text-align:center;line-height:1.5;margin:8px 0}
+.big{background:var(--amber);color:var(--navy);font-weight:800;font-size:22px;border-radius:16px;padding:14px 30px;margin:8px;box-shadow:0 4px 0 #b9842a}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #b9842a}
+.ghost{background:rgba(255,255,255,.12);color:var(--cream);font-weight:700;font-size:18px;border-radius:14px;padding:12px 22px;margin:6px}
+.modes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.mode{background:var(--ink);color:var(--cream);border:3px solid transparent;border-radius:18px;padding:14px 20px;width:220px;text-align:center}
+.mode b{display:block;font-size:22px}.mode span{font-size:16px;opacity:.85}
+.mode.sel{border-color:var(--amber)}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:min(900px,100%);margin:10px 0}
+.lvl{background:var(--ink);color:var(--cream);border-radius:18px;padding:14px 10px;text-align:center;position:relative;min-height:150px}
+.lvl .e{font-size:44px;filter:grayscale(1);opacity:.55;transition:.4s}
+.lvl.done .e{filter:none;opacity:1}
+.lvl b{display:block;font-size:20px;margin-top:4px}
+.lvl small{display:block;font-size:15px;opacity:.85}
+.lvl .st{font-size:20px;letter-spacing:2px;margin-top:4px;color:var(--amber)}
+.lvl.locked{opacity:.4}
+.lvl .badge{position:absolute;top:8px;left:10px;font-size:20px}
+.hud{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:8px;font-size:19px}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px}
+.task{background:var(--cream);color:var(--navy);border-radius:16px;padding:8px 18px;font-size:clamp(18px,3vw,24px);font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:10px;text-align:center}
+.task .sym{font-size:1.6em;line-height:1}
+.grid{display:grid;gap:4px;background:rgba(255,255,255,.06);padding:8px;border-radius:16px;touch-action:manipulation}
+.cell{background:var(--cream);color:var(--navy);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;user-select:none;position:relative;transition:transform .12s}
+.cell:active{transform:scale(.92)}
+.cell.found{background:#FFE7A3;outline:4px solid var(--amber)}
+.cell.wrong{animation:shake .35s}
+.cell.hint{box-shadow:0 0 0 4px var(--purple) inset}
+.cell.found::after{content:'';position:absolute;inset:-3px;border:4px solid var(--purple);border-radius:50%}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.twin{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.twin .lab{text-align:center;font-weight:700;margin-bottom:4px;font-size:17px}
+.msg{min-height:34px;font-size:20px;font-weight:700;margin-top:10px;text-align:center}
+.peek{background:var(--purple);color:#fff;font-weight:800;font-size:18px;border-radius:14px;padding:10px 18px;margin-top:10px}
+.stars{font-size:54px;letter-spacing:6px;color:var(--amber);margin:6px 0}
+.choice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.choice button{background:var(--ink);color:var(--cream);border:3px solid transparent;border-radius:16px;padding:12px 16px;font-size:18px;font-weight:700;width:200px}
+.choice button.sel{border-color:var(--amber)}
+.cert{background:var(--cream);color:var(--navy);border-radius:24px;padding:20px 26px;max-width:640px;text-align:center;border:6px double var(--amber)}
+.badges{font-size:40px;letter-spacing:6px;margin:6px 0}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+.memo{display:flex;gap:16px;justify-content:center;margin:16px 0}
+.memo div{background:var(--cream);border-radius:18px;width:96px;height:96px;font-size:60px;display:flex;align-items:center;justify-content:center}
+.bar{height:10px;width:min(420px,80vw);background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden;margin:8px auto}
+.bar i{display:block;height:100%;background:var(--amber);width:100%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="icon-btn" id="homeBtn" title="למפה">🗺️</button>
+    <div class="t">מבצע המנהל · סיבוב 2</div>
+    <button class="icon-btn" id="muteBtn" title="קול">🔊</button>
+  </header>
+  <main id="main"></main>
+</div>
+<canvas id="confetti"></canvas>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const main=$('#main');
+let muted=false, mode='normal';
+const store={get(k,d){try{const v=localStorage.getItem('mivtza2_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mivtza2_'+k,JSON.stringify(v))}catch(e){}}};
+let progress=store.get('progress',{normal:{},expert:{},legend:{}});if(!progress.legend)progress.legend={};
+let restarts=store.get('restarts',0);let fuels=store.get('fuels',[]);let runId=0;
+const MODE_NAME={normal:'חוקר/ת',expert:'מומחה/ית',legend:'אלוף/ה'};
+
+
+/* ---------- sound ---------- */
+let ac=null;
+function tone(freq,dur,type,vol,delay){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+(delay||0);const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+const sfx={good(){tone(660,.12,'triangle',.18);tone(990,.18,'triangle',.15,.08)},bad(){tone(180,.15,'sine',.12)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.18,i*.12))}};
+$('#muteBtn').onclick=()=>{muted=!muted;$('#muteBtn').textContent=muted?'🔇':'🔊'};
+$('#homeBtn').onclick=()=>{runId++;stopTimer();showMap()};
+
+/* ---------- confetti (only at success) ---------- */
+function confetti(){const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#F5B83D','#8A4FD3','#3B6FD8','#F08A24','#FFF8EC'];const ps=Array.from({length:110},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:4+Math.random()*5,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6}));let n=0;(function f(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});if(++n<150)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+
+/* ---------- helpers ---------- */
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function sampleIdx(total,k){return shuffle([...Array(total).keys()]).slice(0,k)}
+function cellSize(cols,rows,twin){const w=Math.min(innerWidth-40,960)/(twin?2.15:1);const h=innerHeight-(twin?250:280);return Math.max(30,Math.min(78,Math.floor(Math.min((w-16)/cols,(h-16)/rows))-4))}
+function makeGrid(cols,rows,render,onTap,twin){const g=document.createElement('div');g.className='grid';const s=cellSize(cols,rows,twin);g.style.gridTemplateColumns=`repeat(${cols},${s}px)`;const cells=[];for(let i=0;i<cols*rows;i++){const d=document.createElement('div');d.className='cell';d.style.width=d.style.height=s+'px';d.style.fontSize=Math.round(s*.62)+'px';render(d,i,s);d.addEventListener('pointerdown',e=>{e.preventDefault();onTap(i,d)});g.appendChild(d);cells.push(d)}return {el:g,cells}}
+function arrowSVG(deg,color,s){return `<svg width="${s*.72}" height="${s*.72}" viewBox="0 0 100 100" style="transform:rotate(${deg}deg)"><path d="M12 42h50V22l30 28-30 28V58H12z" fill="${color}"/></svg>`}
+function shapeSVG(kind,color,s){const z=s*.66;const m={circle:'<circle cx="50" cy="50" r="38"/>',square:'<rect x="14" y="14" width="72" height="72" rx="8"/>',tri:'<path d="M50 10 92 88H8z"/>',star:'<path d="M50 6l12 30 32 2-25 20 9 32-28-18-28 18 9-32L6 38l32-2z"/>',drop:'<path d="M50 6C70 36 84 52 84 66a34 34 0 0 1-68 0c0-14 14-30 34-60z"/>',moon:'<path d="M64 8a42 42 0 1 0 28 66A34 34 0 0 1 64 8z"/>'};return `<svg width="${z}" height="${z}" viewBox="0 0 100 100" fill="${color}">${m[kind]}</svg>`}
+
+/* ---------- timer ---------- */
+let t0=0,timerInt=null,elapsed=0;
+function startTimer(el){t0=performance.now();elapsed=0;stopTimer();timerInt=setInterval(()=>{elapsed=(performance.now()-t0)/1000;if(el)el.textContent='⏱️ '+Math.floor(elapsed)+' שנ׳'},250)}
+function stopTimer(){if(timerInt){clearInterval(timerInt);timerInt=null}}
+
+/* ---------- levels ---------- */
+const LEVELS=[
+ {id:'flash',emoji:'🔦',name:'הפנס',tool:'קשב חזותי',intro:'בכל לוח מסתתר סימן אחד שונה מכל השאר. מצאו אותו!',t:{normal:[25,45],expert:[35,60],legend:[45,75]}},
+ {id:'brakes',emoji:'🛑',name:'הבלמים',tool:'עיכוב תגובה',intro:'מצאו את כל הסימנים שלמעלה. יש סימנים שמתחפשים אליהם, אז עוצרים רגע לפני שלוחצים.',t:{normal:[45,80],expert:[60,100],legend:[80,130]}},
+ {id:'flex',emoji:'🔀',name:'גמישות',tool:'מעברים',intro:'החוק משתנה בכל לוח: פעם מחפשים כיוון אחר, ופעם צבע אחר. קראו את החוק לפני שמתחילים.',t:{normal:[30,55],expert:[40,70],legend:[55,90]}},
+ {id:'tools',emoji:'🧰',name:'שורת הכלים',tool:'זיכרון עבודה',intro:'סימנים יופיעו לכמה שניות ואז ייעלמו. זכרו אותם ומצאו את כולם בלוח. מותר להציץ שוב: תזכורת זה כלי, לא רמאות.',t:{normal:[40,70],expert:[55,95],legend:[70,120]}},
+ {id:'mirror',emoji:'🪞',name:'המראה',tool:'ניטור ובדיקה',intro:'שלב הבוס! שני לוחות כמעט זהים. מצאו את כל ההבדלים ולחצו עליהם בלוח השמאלי. טיפ של חוקרים: בודקים שורה אחרי שורה.',t:{normal:[70,130],expert:[90,170],legend:[120,200]}}
+];
+const isUnlocked=i=>i===0||!!progress[mode][LEVELS[i-1].id];
+
+/* ---------- screens ---------- */
+function showStart(){main.innerHTML=`
+  <div style="font-size:70px">🧠</div>
+  <h1>מבצע המנהל</h1>
+  <p class="lead">סיבוב 2: מתחילים מההתחלה, ובוחרים כמה קשה. בכל שלב המנהל משתמש בכלי אחר: פנס, בלמים, גמישות, שורת הכלים ומראה.</p><p class="lead" style="font-size:18px;opacity:.9">🔄 מותר להתחיל שלב מחדש בכל רגע. חוקרים חוזרים על ניסוי, זה חלק מהעבודה.</p>
+  <div class="modes">
+    <button class="mode ${mode==='normal'?'sel':''}" data-m="normal"><b>🙂 חוקר/ת</b><span>לוחות בינוניים</span></button>
+    <button class="mode ${mode==='expert'?'sel':''}" data-m="expert"><b>😎 מומחה/ית</b><span>לוחות גדולים, סימנים דומים יותר</span></button>
+    <button class="mode ${mode==='legend'?'sel':''}" data-m="legend"><b>👑 אלוף/ה</b><span>הכי קשה: לוחות ענקיים, פחות זמן לזכור</span></button>
+  </div>
+  <button class="big" id="go">יוצאים למבצע ←</button>`;
+  main.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;showStart()});
+  $('#go').onclick=showMap}
+
+function showMap(){const pr=progress[mode];const total=LEVELS.reduce((s,l)=>s+(pr[l.id]?pr[l.id].stars:0),0);
+  main.innerHTML=`<h2>מפת המבצע · ${MODE_NAME[mode]}</h2>
+  <div class="hud"><span class="pill">⭐ ${total} מתוך 15</span>${restarts?`<span class="pill">🔄 ניסויים חוזרים: ${restarts}</span>`:''}<button class="ghost" id="chg">החלפת רמה</button></div>
+  <div class="map">${LEVELS.map((l,i)=>{const r=pr[l.id];const lock=!isUnlocked(i);return `<button class="lvl ${r?'done':''} ${lock?'locked':''}" data-i="${i}" ${lock?'disabled':''}>
+   ${r&&r.clean?'<span class="badge" title="בלי אף טעות">🎯</span>':''}<div class="e">${lock?'🔒':l.emoji}</div><b>${i+1}. ${l.name}</b><small>${l.tool}</small><div class="st">${r?'★'.repeat(r.stars)+'☆'.repeat(3-r.stars):'☆☆☆'}</div>${r?`<small>שיא: ${r.best} שנ׳</small>`:''}</button>`}).join('')}</div>
+  ${progress[mode].mirror?'<button class="big" id="cert">לסיום המבצע ←</button>':''}`;
+  main.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>showIntro(+b.dataset.i));
+  $('#chg').onclick=showStart; const c=$('#cert'); if(c)c.onclick=showCert}
+
+function showIntro(i){const l=LEVELS[i];main.innerHTML=`<div style="font-size:72px">${l.emoji}</div><h1>שלב ${i+1}: ${l.name}</h1><p class="lead">${l.intro}</p><p class="lead" style="opacity:.8;font-size:17px">טעות לא מורידה נקודות. אחרי כמה ניסיונות יופיע רמז. 🔄 רוצה להתחיל מחדש באמצע? יש כפתור.</p><button class="big" id="go">מוכנים ←</button>`;$('#go').onclick=()=>playLevel(i)}
+
+/* ---------- level engine ---------- */
+let wrongs=0;
+let tries={};
+function playLevel(i,isRestart){wrongs=0;const my=++runId;const l=LEVELS[i];const rounds=buildRounds(l.id);let r=0;
+  if(isRestart){restarts++;store.set('restarts',restarts);tries[l.id]=(tries[l.id]||1)+1}else if(!tries[l.id])tries[l.id]=1;
+  main.innerHTML=`<div class="hud"><span class="pill">${l.emoji} ${l.name}</span><span class="pill" id="rd"></span><span class="pill" id="tm">⏱️ 0 שנ׳</span>${tries[l.id]>1?`<span class="pill">ניסיון ${tries[l.id]}</span>`:''}<button class="ghost" id="rs" style="margin:0;padding:6px 14px;font-size:17px">🔄 מתחילים מחדש</button></div><div id="stage"></div><div class="msg" id="msg"></div>`;
+  $('#rs').onclick=()=>{stopTimer();playLevel(i,true)};
+  startTimer($('#tm'));
+  const next=()=>{if(my!==runId)return;if(r>=rounds.length){finish(i);return}$('#rd').textContent=`לוח ${r+1} מתוך ${rounds.length}`;$('#msg').textContent='';const round=rounds[r++];round.run($('#stage'),()=>setTimeout(next,450))};
+  next()}
+function say(t){const m=$('#msg');if(m)m.textContent=t}
+function miss(d,hintFn){wrongs++;sfx.bad();d.classList.remove('wrong');void d.offsetWidth;d.classList.add('wrong');if(hintFn)hintFn(wrongs)}
+
+function finish(i){stopTimer();const l=LEVELS[i];const sec=Math.round(elapsed);const [a,b]=l.t[mode];const stars=sec<=a?3:sec<=b?2:1;const prev=progress[mode][l.id];const clean=wrongs===0;
+  progress[mode][l.id]={stars:Math.max(stars,prev?prev.stars:0),best:prev?Math.min(prev.best,sec):sec,clean:clean||(prev&&prev.clean)};store.set('progress',progress);
+  sfx.win();confetti();
+  const newBest=prev&&sec<prev.best;const tr=tries[l.id]||1;tries[l.id]=0;
+  main.innerHTML=`<div style="font-size:64px">${l.emoji}</div><h1>${l.name}: עבר!</h1><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <p class="lead">${sec} שניות${newBest?' · שיא חדש! 🏅':''}${clean?' · 🎯 בלי אף טעות':''}</p>${tr>1?`<p class="lead" style="font-size:18px">🔄 הצלחת בניסיון ${tr}. התחלה מחדש היא לא כישלון, היא ניסוי חוזר.</p>`:''}
+  <p class="lead" style="font-size:17px;opacity:.85">⭐⭐⭐ מתחת ל-${a} שנ׳ · ⭐⭐ מתחת ל-${b} שנ׳</p>
+  <div><button class="ghost" id="again">שוב, לשבור שיא</button><button class="big" id="map">למפה ←</button></div>`;
+  $('#again').onclick=()=>playLevel(i,true);$('#map').onclick=showMap}
+
+/* ---------- round builders ---------- */
+function buildRounds(id){const L=mode==='legend';const E=mode==='expert'||L;
+ if(id==='flash'){const sets=L?[['ח','ה',10],['ז','ו',10],['ם','ס',10],['ך','ר',10]]:E?[['ד','ר',8],['ן','ו',9],['ח','ה',9]]:[['ם','ס',6],['ז','ו',7],['ת','ח',7]];
+   return sets.map(([t,d,n])=>({run:(st,done)=>oddOne(st,n,n,(c,i,isT)=>{c.textContent=isT?t:d},'מצאו את הסימן השונה',done)}))}
+ if(id==='flex'){const cols=['#3B6FD8','#8A4FD3','#F08A24'];const n=L?9:E?8:6;const step=E?45:90;
+   const R=[{rule:'dir',txt:'החוק: מצאו את החץ שפונה לכיוון אחר'},{rule:'col',txt:'החוק השתנה! מצאו את החץ בצבע אחר'},{rule:'dir',txt:'שוב מחליפים! מצאו את החץ שפונה לכיוון אחר'}];
+   if(E)R.push({rule:'col',txt:L?'החוק השתנה! מצאו את החץ בצבע אחר':'אחרון! מצאו את החץ בצבע אחר'});if(L)R.push({rule:'dir',txt:'אחרון! מצאו את החץ שפונה לכיוון אחר'});
+   return R.map(x=>({run:(st,done)=>{const base=rnd(4)*90;const odd=base+(rnd(2)?step:-step);const mainCol=pick(cols);const oddCol=pick(cols.filter(c=>c!==mainCol));
+     oddOne(st,n,n,(c,i,isT,s)=>{if(x.rule==='dir'){c.innerHTML=arrowSVG(isT?odd:base,pick(cols),s)}else{c.innerHTML=arrowSVG(rnd(4)*90,isT?oddCol:mainCol,s)}},x.txt,done)}}))}
+ if(id==='brakes'){const sets=L?[['ה',['ח','ת'],9,5],['ו',['ז','ן'],9,5],['ס',['ם','ט'],9,6]]:E?[['ך',['ר','ד'],7,4],['ם',['ס','ט'],7,4],['נ',['ג','כ'],8,5]]:[['ב',['כ','פ'],6,3],['ט',['ש','ס'],6,3],['ע',['צ','ט'],7,4]];
+   return sets.map(([t,ds,n,k])=>({run:(st,done)=>findAll(st,n,n,k,(c,i,isT)=>{c.textContent=isT?t:pick(ds)},`<span>מצאו את כל ה-</span><span class="sym">${t}</span><span id="left"></span>`,'🛑 בלמים! זה סימן מתחפש. עוצרים ובודקים.',done)}))}
+ if(id==='tools'){const pool=['🦊','🍉','🚀','🎈','🐢','🍩','⚓','🎸','🌵','🦋','🍄','🔑','🧲','🐙','🍋','🎲','🦉','🍒','🚲','🧸','🐝','🍕','🎺','🦒','🌻','🧊','🪐','🐧','🍇','⏰'];
+   const cfg=L?[[5,3.0,8],[6,3.5,9]]:E?[[4,3.0,7],[5,3.5,8]]:[[3,3.0,6],[4,3.5,7]];
+   return cfg.map(([k,sec,n])=>({run:(st,done)=>memory(st,pool,k,sec,n,done)}))}
+ if(id==='mirror'){const cfg=L?[[8,8,5],[8,8,6]]:E?[[6,6,4],[7,7,5]]:[[5,5,3],[6,6,4]];return cfg.map(([c,r,d])=>({run:(st,done)=>mirror(st,c,r,d,done)}))}
+}
+
+function oddOne(st,cols,rows,render,txt,done){const target=rnd(cols*rows);let over=false;
+ st.innerHTML=`<div class="task">${txt}</div>`;
+ const g=makeGrid(cols,rows,(c,i,s)=>render(c,i,i===target,s),(i,d)=>{if(over)return;if(i===target){over=true;d.classList.add('found');sfx.good();say('✨ מצוין!');done()}else miss(d,w=>{if(w%2===0){const half=Math.floor(target/cols)<rows/2?'בחצי העליון':'בחצי התחתון';say('רמז: הוא '+half+' של הלוח');const r0=Math.floor(target/cols)<rows/2?0:Math.ceil(rows/2);g.cells.forEach((c,j)=>{const rr=Math.floor(j/cols);c.classList.toggle('hint',rr>=r0&&rr<r0+Math.ceil(rows/2))})}else say('לא זה. סורקים שורה-שורה.')})});
+ st.appendChild(g.el)}
+
+function findAll(st,cols,rows,k,render,taskHtml,missTxt,done){const targets=new Set(sampleIdx(cols*rows,k));const found=new Set();let localW=0;
+ st.innerHTML=`<div class="task">${taskHtml}</div>`;const left=()=>{const e=st.querySelector('#left');if(e)e.textContent=` (נשארו ${k-found.size})`};
+ const g=makeGrid(cols,rows,(c,i)=>render(c,i,targets.has(i)),(i,d)=>{if(found.has(i))return;if(targets.has(i)){found.add(i);d.classList.add('found');sfx.good();left();g.cells.forEach(c=>c.classList.remove('hint'));if(found.size===k){say('✨ כל הכבוד!');done()}else say('יופי! עוד '+(k-found.size))}else{localW++;miss(d,()=>{say(missTxt);if(localW>=3){const rem=[...targets].find(t=>!found.has(t));const rr=Math.floor(rem/cols);g.cells.forEach((c,j)=>c.classList.toggle('hint',Math.floor(j/cols)===rr));say('רמז: יש אחד בשורה המסומנת')}})}});
+ st.appendChild(g.el);left()}
+
+function memory(st,pool,k,sec,n,done){const sh=shuffle(pool);const tg=sh.slice(0,k);const rest=sh.slice(k);
+ st.innerHTML=`<div class="task">זכרו את הסימנים!</div><div class="memo">${tg.map(t=>`<div>${t}</div>`).join('')}</div><div class="bar"><i id="bi"></i></div>`;
+ const bi=st.querySelector('#bi');bi.style.transition=`width ${sec}s linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bi.style.width='0%'));
+ setTimeout(()=>{const pos=sampleIdx(n*n,k);const map={};pos.forEach((p,j)=>map[p]=tg[j]);const found=new Set();let peeks=0;
+   st.innerHTML=`<div class="task">איפה הם? מצאו את כל ה-${k} <span id="left"></span></div>`;
+   const left=()=>st.querySelector('#left').textContent=`(נשארו ${k-found.size})`;
+   const g=makeGrid(n,n,(c,i)=>{c.textContent=map[i]||pick(rest)},(i,d)=>{if(found.has(i))return;if(map[i]!==undefined){found.add(i);d.classList.add('found');sfx.good();left();if(found.size===k){say(peeks?`✨ מצאת הכול! השתמשת בתזכורת ${peeks} פעמים, כמו מנהל חכם.`:'✨ מצאת הכול מהזיכרון!');setTimeout(done,600)}}else miss(d,()=>say('לא היה ברשימה. אפשר להציץ שוב 👇'))});
+   st.appendChild(g.el);left();
+   const pb=document.createElement('button');pb.className='peek';pb.textContent='👀 להציץ שוב בתזכורת';st.appendChild(pb);
+   const show=document.createElement('div');show.className='memo hidden';show.innerHTML=tg.map(t=>`<div style="width:64px;height:64px;font-size:40px">${t}</div>`).join('');st.appendChild(show);
+   pb.onclick=()=>{peeks++;show.classList.remove('hidden');setTimeout(()=>show.classList.add('hidden'),1200)}},sec*1000)}
+
+function mirror(st,cols,rows,d,done){const kinds=['circle','square','tri','star','drop','moon'];const colors=['#3B6FD8','#8A4FD3','#F08A24','#1E2A4A'];
+ const base=Array.from({length:cols*rows},()=>({k:pick(kinds),c:pick(colors),r:pick([0,0,0,90,180])}));
+ const diff=sampleIdx(cols*rows,d);const copy=base.map(x=>({...x}));
+ diff.forEach((p,j)=>{const x=copy[p];const t=j%3;if(t===0)x.c=pick(colors.filter(c=>c!==x.c));else if(t===1)x.k=pick(kinds.filter(k=>k!==x.k));else{x.r=(x.r+180)%360;if(x.k==='circle'||x.k==='square'||x.k==='star')x.k='tri'}});
+ const found=new Set();let localW=0;
+ st.innerHTML=`<div class="task">מצאו ${d} הבדלים · לוחצים בלוח השמאלי <span id="left"></span></div><div class="twin"><div><div class="lab">המקור</div><div id="A"></div></div><div><div class="lab">המראה 👈 כאן לוחצים</div><div id="B"></div></div></div>`;
+ const left=()=>st.querySelector('#left').textContent=`(נשארו ${d-found.size})`;
+ const draw=(arr)=>(c,i,s)=>{c.innerHTML=`<div style="transform:rotate(${arr[i].r}deg);display:flex">${shapeSVG(arr[i].k,arr[i].c,s)}</div>`};
+ const A=makeGrid(cols,rows,draw(base),()=>{say('לוחצים בלוח של המראה, השמאלי 👈')},true);
+ const B=makeGrid(cols,rows,draw(copy),(i,c)=>{if(found.has(i))return;if(diff.includes(i)){found.add(i);c.classList.add('found');A.cells[i].classList.add('found');sfx.good();left();B.cells.forEach(x=>x.classList.remove('hint'));if(found.size===d){say('✨ המראה עובדת! כל ההבדלים נמצאו.');setTimeout(done,700)}}else{localW++;miss(c,()=>{if(localW>=2&&localW%2===0){const rem=diff.find(p=>!found.has(p));const rr=Math.floor(rem/cols);B.cells.forEach((x,j)=>x.classList.toggle('hint',Math.floor(j/cols)===rr));say('רמז: בודקים את השורה המסומנת, משבצת אחרי משבצת')}else say('זה זהה למקור. משווים שורה-שורה.')})}},true);
+ st.querySelector('#A').appendChild(A.el);st.querySelector('#B').appendChild(B.el);left()}
+
+/* ---------- end: fuel question ---------- */
+const FUELS=[['🔥','מעניין לי'],['✨','משהו חדש'],['🧗','אתגר'],['⏰','שעון / לחץ זמן'],['❤️','אכפת לי להצליח'],['📈','רואים התקדמות (כוכבים)']];
+function showCert(){const pr=progress[mode];const total=LEVELS.reduce((s,l)=>s+(pr[l.id]?pr[l.id].stars:0),0);
+ main.innerHTML=`<div class="cert"><h2>המבצע הושלם!</h2><div class="badges">${LEVELS.map(l=>pr[l.id]?l.emoji:'▫️').join(' ')}</div>
+ <div style="font-size:24px;font-weight:800">⭐ ${total} מתוך 15 · רמה: ${MODE_NAME[mode]}</div>
+ ${restarts?`<div style="font-size:18px;margin-top:4px">🔄 ניסויים חוזרים: ${restarts}. לא ויתרת.</div>`:''}
+ <p style="font-size:19px;margin:12px 0 4px"><b>שאלת חוקר: מה הדליק את המנוע שלך במשחק?</b><br><span style="font-size:16px">אפשר לבחור כמה</span></p>
+ <div class="choice">${FUELS.map((o,i)=>`<button data-i="${i}" class="${fuels.includes(i)?'sel':''}" style="background:#2A3A63">${o[0]} ${o[1]}</button>`).join('')}</div>
+ <p style="font-size:18px;font-weight:700;min-height:26px">${fuels.length?'הדלק שלי במשחק: '+fuels.map(i=>FUELS[i][0]).join(' '):''}</p></div>
+ <div><button class="ghost" id="exp">לנסות רמה אחרת</button><button class="big" id="map">למפה</button></div>`;
+ main.querySelectorAll('.choice button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;fuels=fuels.includes(i)?fuels.filter(x=>x!==i):fuels.concat(i);store.set('fuels',fuels);sfx.good();showCert()});
+ $('#map').onclick=showMap;$('#exp').onclick=showStart}
+
+showStart();
+})();
+</script>
+</body>
+</html>
