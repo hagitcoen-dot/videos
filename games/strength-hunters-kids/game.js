@@ -347,12 +347,13 @@
             FUN.sfx("good"); FUN.confettiAt(b, 24); gemsUI(2, b);
             var pr = it.a ? pickPraise() : PRAISE[6]; et = pr[0] + " " + it.e; ek = [pr[1], "fe" + i];
           } else {
-            FUN.shake(b); FUN.sfx("soft");
-            et = it.e; ek = ["fe" + i];
+            FUN.shake(b); FUN.sfx("oops"); b.classList.add("tf-bad");
+            app.querySelector('.tf [data-a="' + (it.a ? 1 : 0) + '"]').classList.add("tf-good");
+            et = it.e.replace(/^נכון!\s*/, ""); ek = ["fe" + i + (et !== it.e ? "x" : "")];
           }
           ex.innerHTML = '<div class="feedback' + (ok ? "" : " try") + '"><p>' + (ok ? "🎉 " : "💡 ") + et + " " + sayBtn(et, ek) + '</p><div class="row mt"><button class="btn pink" id="nx">' + (i < FACTS.length - 1 ? "הבא ←" : "סיום! 🎉") + "</button></div></div>";
-          say(et, ek);
-          document.getElementById("nx").onclick = function () { i++; if (i < FACTS.length) show(); else finishStation(4, FUN.starsFor(right, FACTS.length)); };
+          if (ok) say(et, ek); else later(function () { say(et, ek); }, 900);
+          document.getElementById("nx").onclick = function () { clearLater(); i++; if (i < FACTS.length) show(); else finishStation(4, FUN.starsFor(right, FACTS.length)); };
         };
       });
     }
