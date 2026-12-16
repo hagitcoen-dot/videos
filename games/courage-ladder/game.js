@@ -379,7 +379,7 @@
       var bS = btn("choice safe", "📢 אזעקת שווא<small>לא נעים, אבל בטוח לבדוק</small>", function () { answer(false, bS); });
       ch.appendChild(bD); ch.appendChild(bS); c.appendChild(ch); c.appendChild(fb);
       c.appendChild(el("div", "bins", "<span>🚨 סכנות: " + cnt.d + "</span><span>📢 אזעקות שווא: " + cnt.s + "</span>"));
-      SFX.shout(); say(idx === 0 ? "@s1_lead" : "@s1_q", it.t, "@s1_danger", "@s1_safe");
+      SFX.shout(); say(idx === 0 ? "@s1_lead" : null, it.t, idx < 2 ? ["@s1_danger", "@s1_safe"] : null);
       function answer(isD, b) {
         if (isD === it.danger) {
           bD.disabled = bS.disabled = true; b.disabled = false; b.style.pointerEvents = "none";
