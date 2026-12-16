@@ -369,8 +369,8 @@
           var ex = document.getElementById("ex");
           app.querySelector(".tf").remove();
           if (ok) { right++; combo++; FUN.sfx(combo >= 2 ? "combo" : "good", combo); gemsUI(2, ex); if (combo >= 3) FUN.bigBanner("רצף " + combo + "! 🔥"); FUN.confettiAt(ex, 24); }
-          else { combo = 0; FUN.sfx("soft"); }
-          var e = T(it.e);
+          else { combo = 0; FUN.sfx("oops"); }
+          var e = T(it.e); if (!ok) e = e.replace(/^נכון!/, "דווקא נכון!");
           var dk = app.querySelector(".deck"); if (dk) dk.outerHTML = '<p class="echo">"' + q + '"</p>';
           ex = document.getElementById("ex");
           ex.innerHTML = '<div class="feedback' + (ok ? "" : " try") + '"><p>' + (ok ? "🎉 " : "💡 ") + e + " " + sayBtn(e) + "</p>" +

@@ -192,6 +192,8 @@ body.no-voice .say.tts,body.read-off .say{display:none}
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .tf .btn{font-size:22px;padding:18px 10px}
 .tf-yes{background:#8fe0b5!important;box-shadow:0 6px 0 #2fa874!important}
+.tf .tf-bad{opacity:.45;filter:grayscale(.6)}
+.tf .tf-good{transform:scale(1.08);outline:5px solid var(--ok);outline-offset:3px;animation:jump .6s}
 .tf-no{background:#ffb3c1!important;box-shadow:0 6px 0 #c4455b!important}
 .opts2 .btn{font-size:19px}
 .gstage{position:relative;height:200px;margin:8px auto 0;max-width:360px}

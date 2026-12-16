@@ -268,8 +268,8 @@
         b.onclick = function () {
           var ok = (b.dataset.a === "1") === it.a;
           $(".tf").style.pointerEvents = "none";
-          if (ok) { right++; hit(b); } else miss(b);
-          var e = ok ? it.e : (it.a ? "" : "לא נכון! ") + it.e;
+          if (ok) { right++; hit(b); } else { combo = 0; FUN.shake(b); FUN.sfx("oops"); }
+          var e = ok ? it.e : it.a ? it.e.replace(/^נכון!/, "דווקא נכון!") : "לא נכון! " + it.e;
           $("#ex").innerHTML = '<div class="explain' + (ok ? " ok" : " no") + '">' + (ok ? "🎉 " : "💡 ") + e + '</div><div class="row mt"><button class="btn pink" id="nx">' + (i < items.length - 1 ? "הבא ←" : "סיימתי! ⭐") + "</button></div>";
           $("#nx").onclick = function () { i++; if (i < items.length) show(); else finish(k, FUN.starsFor(right, items.length), "עכשיו אתם יודעים מה זו חוזקה! 💡", "ענית נכון על " + right + " מתוך " + items.length + ".<br>זכרו: לכל אחד יש את כל 24 החוזקות, ואפשר לחזק אותן כמו שריר 💪"); };
         };

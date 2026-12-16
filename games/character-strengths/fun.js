@@ -37,6 +37,7 @@
     good: function () { note(784, 0, 0.12, "triangle", 0.12); note(1175, 0.08, 0.22, "triangle", 0.12); },
     combo: function (n) { var b = 600 + Math.min(n || 1, 10) * 40; [0, 4, 7, 12].forEach(function (s, i) { note(b * Math.pow(2, s / 12), i * 0.06, 0.16, "square", 0.05); }); },
     soft: function () { note(330, 0, 0.18, "sine", 0.09, 260); note(262, 0.14, 0.22, "sine", 0.08); },
+    oops: function () { note(415, 0, 0.2, "square", 0.05, 392); note(311, 0.22, 0.45, "square", 0.05, 247); note(207, 0.22, 0.45, "triangle", 0.08, 165); },
     whoosh: function () { note(300, 0, 0.25, "sawtooth", 0.025, 1200); },
     unlock: function () { [523, 659, 784].forEach(function (f, i) { note(f, i * 0.09, 0.2, "triangle", 0.1); }); note(1568, 0.3, 0.5, "sine", 0.08); },
     star: function (i) { note(880 * Math.pow(2, (i || 0) * 4 / 12), 0, 0.3, "triangle", 0.1); note(1760 * Math.pow(2, (i || 0) * 4 / 12), 0.04, 0.25, "sine", 0.05); },
