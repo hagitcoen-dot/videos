@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="../../a11y.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חדר ה-VAR</title>
+<meta name="description" content="משחק מחשב בעברית לילדים בנושא כדורגל: השחקן הוא פרשן שמנחש מה קרה ברגע בשידור חי, ואז בדיקת VAR מגלה מה באמת קרה. בכל סיבוב בוחרים פרשנות, מחפשים הסבר נוסף וממלאים משולש של מחשבה, רגש ומעשה. מגרש ירוק, מסך שידור עם נורה אדומה, ניקוד ותעודת פרשן בסוף.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--grass:#1f7a3a;--grass2:#196a31;--night:#0f2a19;--live:#e53935;--var:#1e6fd9;--gold:#ffc83d;--card:#fff;--ink:#14201a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;font:17px/1.5 Rubik,Arial,sans-serif;color:var(--ink);overflow-x:clip;
+background:repeating-linear-gradient(90deg,var(--grass) 0 80px,var(--grass2) 80px 160px)}
+.wrap{max-width:820px;margin:0 auto;padding:14px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;margin-bottom:12px}
+.top h1{font-size:clamp(26px,5vw,40px);line-height:1.05;margin:0;font-weight:900;letter-spacing:0}
+.top .sc{background:var(--night);border-radius:12px;padding:6px 14px;font-weight:700;font-size:20px;white-space:nowrap}
+.top .sc b{color:var(--gold)}
+.mute{background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:12px;width:48px;height:48px;cursor:pointer;display:grid;place-items:center}
+.tv{background:var(--night);border-radius:22px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.screen{background:var(--card);border-radius:14px;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;color:#fff;font-weight:700;font-size:19px}
+.bar.live{background:var(--live)} .bar.var{background:var(--var)} .bar.gold{background:#0f2a19}
+.dot{width:12px;height:12px;border-radius:50%;background:#fff;display:inline-block;margin-inline-end:8px;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.body{padding:18px 18px 22px}
+.sit{font-size:clamp(19px,3.4vw,23px);font-weight:500;margin:4px 0 14px}
+h2{font-size:20px;margin:16px 0 8px}
+.opts{display:grid;gap:10px}
+button.o,button.btn,.chip{font:inherit;cursor:pointer;border-radius:14px;min-height:52px;border:2.5px solid #cfd8d2;background:#f5f8f6;color:var(--ink);padding:10px 14px;text-align:start}
+button.o:hover,.chip:hover{border-color:var(--grass)}
+button.o.sel{border-color:var(--grass);background:#e3f3e8;font-weight:700}
+button.o.right{border-color:var(--var);background:#e4efff;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.btn{background:var(--grass);border-color:var(--grass);color:#fff;font-weight:700;text-align:center;min-width:160px}
+button.btn.blue{background:var(--var);border-color:var(--var)}
+button.btn.ghost{background:transparent;color:var(--ink);border-color:#cfd8d2}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+input[type=text]{font:inherit;font-size:17px;width:100%;min-height:52px;border-radius:14px;border:2.5px solid #cfd8d2;padding:10px 14px}
+.note{font-size:15px;color:#4a5a50}
+.cards{display:flex;gap:12px;flex-wrap:wrap}
+.cb{font:inherit;font-weight:700;cursor:pointer;border:3px solid transparent;border-radius:10px;width:92px;height:122px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .15s}
+.cb.g{background:#2e9e4f}.cb.y{background:#f4c20d;color:#3a2a00}.cb.r{background:#d32f2f}
+.cb.sel{border-color:var(--ink);transform:translateY(-8px) rotate(-4deg)}
+.fb{margin-top:10px;border-radius:12px;padding:10px 14px;font-size:16px}.fb.good{background:#e3f3e8;border-inline-start:5px solid var(--grass)}.fb.try{background:#fff4d6;border-inline-start:5px solid var(--gold)}
+.why{font-size:15px;color:#4a5a50;margin-top:8px}
+.pts{display:inline-block;background:var(--gold);color:#3a2a00;font-weight:900;border-radius:10px;padding:2px 10px;margin-inline-start:6px}
+.reveal{background:#e4efff;border-radius:14px;padding:14px 16px;font-size:clamp(18px,3.2vw,22px);font-weight:500;border-inline-start:6px solid var(--var)}
+.rew{height:120px;display:grid;place-items:center;background:repeating-linear-gradient(0deg,#0b1d33 0 3px,#10294a 3px 6px);color:#9cc4ff;font-weight:900;font-size:28px;border-radius:14px}
+.tri{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.corner{border-radius:14px;border:2.5px dashed #9fb3a6;padding:12px;background:#f9fbfa}
+.corner.done{border-style:solid;border-color:var(--grass);background:#e3f3e8}
+.corner h3{margin:0 0 6px;font-size:18px}
+.corner.full{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 12px;font-size:16px}
+.chip.sel{background:var(--grass);color:#fff;border-color:var(--grass)}
+.prog{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.prog i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.35)}
+.prog i.on{background:var(--gold)} .prog i.b{outline:2px solid #fff}
+.vid{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.pitch{display:block;width:100%;aspect-ratio:8/3;object-fit:cover;background:#0f2a19}
+.cert{text-align:center}
+.cert .big{font-size:clamp(28px,6vw,44px);font-weight:900;line-height:1.1;margin:8px 0}
+.cert .name{background:var(--gold);display:inline-block;border-radius:14px;padding:8px 18px;font-size:clamp(22px,4.5vw,32px);font-weight:900;margin:10px 0}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.conf span{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.dot,.conf span{animation:none}.conf{display:none}}
+@media(max-width:560px){.tri{grid-template-columns:1fr}}
+/* טקסט גדול לכיתה ולמקרן */
+body{font-size:20px}
+h2{font-size:23px}
+.note{font-size:18px}
+.bar{font-size:21px}
+button.o,button.btn,.chip,input[type=text]{font-size:20px}
+.cb{font-size:19px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>חדר ה-VAR</h1>
+    <div class="row" style="margin:0">
+      <div class="sc" id="sc">נקודות: <b>0</b></div>
+      <button class="mute" id="mute" aria-label="השתקה"></button>
+    </div>
+  </div>
+  <div class="tv"><div class="screen" id="app"></div></div>
+  <div class="prog" id="prog"></div>
+</div>
+<div class="conf" id="conf"></div>
+<script>
+{
+const R=[
+{cs:"למגן",ok:"g",why:"המגן לא נגע בו. הוא לא עשה שום דבר רע.",co:["השופט נותן לו צהוב על ויכוח", "הוא חוזר לשחק, והקבוצה רגועה", "הוא מקבל אדום, והקבוצה נשארת בעשרה"],w:"המגן שהואשם בפנדל",th:["לא נגעתי בו! זה לא הוגן", "טוב שיש VAR, האמת יצאה", "אני אראה לו מה זה"],ac:["צועק על השופט", "נושם וחוזר לשחק", "הולך לדחוף את מי שהעמיד פנים"],vid:"r1_live.mp4",vv:"r1_var.mp4",s:"שחקן נופל ברחבה ומחזיק את הרגל. השופט שורק פנדל.",o:["היה פה עבירה, מגיע פנדל","הוא העמיד פנים","הוא החליק לבד על הדשא"],t:1,v:"המגן בכלל לא נגע בו. הוא העמיד פנים. הפנדל מבוטל, והשחקן מקבל צהוב."},
+{cs:"לחלוץ שלא מסר",ok:"g",why:"הוא עשה את הדבר הנכון: החבר היה בנבדל.",co:["הוא מאבד ריכוז ומחמיץ את המסירה הבאה", "הוא ממשיך לשחק טוב, והקהל שוכח", "הקבוצה נשארת בלי החלוץ שלה"],w:"החלוץ שקראו לו אגואיסט",th:["כולם חושבים שאני אגואיסט", "עשיתי את הדבר הנכון, ראיתי את הנבדל", "אני כבר לא אמסור לאף אחד"],ac:["מתווכח עם הקהל", "ממשיך לשחק בביטחון", "מפסיק להתאמץ"],vid:"r2_live.mp4",silent:1,vv:"r2_var2.mp4",s:"שחקן לא מוסר לחבר שעומד חופשי מול השער, ובועט לבד מזווית קשה. הפרשן צועק: \"אגואיסט!\"",o:["הוא אגואיסט ורוצה את הגול לעצמו","החבר עמד בנבדל","הוא פשוט לא ראה את החבר"],t:1,v:"החבר עמד בנבדל. אם היה מוסר לו, הגול היה נפסל."},
+{cs:"לשחקן שדחף",ok:"y",why:"דרכו לו על הרגל, וזה באמת לא הוגן. אבל לדחוף זו עדיין עבירה. לכן צהוב ולא אדום.",co:["הוא מקבל אדום, והשני מחייך", "הקפטן מדבר עם השופט, והוא נשאר במשחק", "הוא מקבל צהוב, והשני לא נענש"],w:"השחקן שדרכו לו על הרגל",th:["הוא עשה לי את זה בכוונה, אני אחזיר לו", "השופט לא ראה, אבל אני לא אתן לו להוציא אותי משליטה", "כולם נגדי"],ac:["דוחף אותו שוב", "מתרחק ומספר לקפטן", "צועק על השופט"],vid:"r3_live.mp4",vv:"r3_var.mp4",s:"שחקן דוחף שחקן מהקבוצה השנייה, בלי שום סיבה שרואים.",o:["הוא סתם אלים","השחקן השני עשה לו משהו רגע קודם","הוא כעס על השופט והוציא את זה על מי שעמד קרוב"],t:1,v:"רגע לפני, השחקן השני דרך לו על הרגל בכוונה, כשהשופט לא הסתכל.",coach:1},
+{cs:"לשוער",ok:"g",why:"השוער לא אשם. הכדור שינה כיוון באוויר.",co:["המגן נעלב, והם מפסיקים לעבוד יחד", "הוא עוצר את הבעיטה הבאה", "הוא מאבד ביטחון וסופג עוד גול"],w:"השוער",th:["אני שוער גרוע", "זה היה מזל רע, הכדור שינה כיוון", "כולם צוחקים עליי"],ac:["צועק על המגן", "מתרכז בכדור הבא", "מוריד את הראש"],vid:"r4_live.mp4",vv:"r4_var.mp4",s:"השוער קופץ ימינה, והכדור נכנס בצד שמאל. הפרשן: \"השוער ישן!\"",o:["השוער ישן","הכדור שינה כיוון באוויר","השוער ניחש לא נכון"],t:1,v:"הכדור פגע ברגל של שחקן הגנה ושינה כיוון באוויר. שום שוער לא היה עוצר אותו."},
+{cs:"לשחקן שלא לחץ יד",ok:"g",why:"הוא לא זלזל במאמן. הוא נפצע.",co:["השחקן נפגע עוד יותר, ויש מתח בקבוצה", "הוא מגלה שהשחקן נפצע וקורא לרופא", "השחקן מרגיש לבד"],w:"המאמן",th:["הוא לא מכבד אותי", "הוא נפצע, צריך לבדוק מה שלומו", "אני אוריד אותו מההרכב"],ac:["כועס עליו מול כולם", "ניגש אליו ושואל מה קרה", "מתעלם ממנו"],vid:"r5_live2.mp4",vv:"r5_var.mp4",s:"שחקן יוצא בחילוף ולא לוחץ יד למאמן. הפרשן: \"הוא כועס על המאמן!\"",o:["הוא כועס על המאמן","הוא נפצע וכואב לו","הוא מאוכזב מעצמו"],t:1,v:"הוא נפצע וכאב לו מאוד. הוא מיהר לספסל כי לא רצה שיראו אותו בוכה."},
+{cs:"לשחקן ששורקים לו",ok:"g",why:"הוא לא עשה שום דבר רע. שורקים לו כי הוא טוב.",co:["הוא מקבל צהוב, והקהל שורק עוד יותר", "הקהל משתתק כשהוא משחק טוב", "הוא יוצא, והקהל מרגיש שניצח"],w:"השחקן ששורקים לו בוז",th:["כולם שונאים אותי", "שורקים לי כי אני טוב, שימשיכו", "אני חייב לענות להם"],ac:["עושה תנועות לקהל", "ממשיך לשחק ונותן מסירה טובה", "מבקש שיחליפו אותו"],vid:"r6_live.mp4",vv:"r6_var2.mp4",s:"הקהל שורק בוז בכל פעם שהשחקן נוגע בכדור. הפרשן: \"הוא כנראה שחקן גרוע.\"",o:["הוא שחקן גרוע","הוא שיחק פעם בקבוצה היריבה ועזב","הוא עשה עבירה מכוערת קודם"],t:1,v:"הוא שיחק פעם בקבוצה היריבה ועזב. שורקים לו דווקא כי הוא טוב ומפחדים ממנו."},
+{cs:"לשופט",ok:"g",why:"השופט צדק: הוא נתן יתרון, ובזכות זה היה גול.",co:["הוא מפספס את השמחה של הגול", "הוא חוגג עם כולם את הגול", "הוא עוזב ומפספס את הגול"],w:"האוהד של הקבוצה האדומה",th:["השופט נגדנו!", "השופט נתן יתרון, ואנחנו ממשיכים להתקיף", "המשחק הזה מכור"],ac:["צועק על השופט", "מעודד את הקבוצה", "עוזב את המשחק"],vid:"r7_live.mp4",vv:"r7_var2.mp4",s:"השופט לא שורק על עבירה ברורה נגד הקבוצה שלנו. האוהדים: \"השופט נגדנו!\"",o:["השופט נגדנו","השופט לא ראה","השופט נתן יתרון"],t:2,v:"השופט נתן יתרון, כי הקבוצה שלנו המשיכה בהתקפה. שתי שניות אחר כך: גול.",coach:1},
+{cs:"לילד שנכנס בו",ok:"g",why:"הילד נתקל בו בטעות, ומיד התנצל.",co:["מתחיל ריב, ושניהם נשלחים למנהלת", "הילד השני מתנצל, וממשיכים כרגיל", "המורה מבררת, ומתברר שזה היה בטעות"],w:"הילד שעמד בתור",th:["הוא עשה את זה בכוונה", "הוא רץ ולא שם לב", "כולם תמיד מתעסקים איתי"],ac:["דוחף אותו בחזרה", "אומר לו 'תיזהר' וממשיך", "מתלונן למורה"],b:1,vid:"r8k_live.mp4",vv:"r8k_var.mp4",s:"מגרש בית הספר: ילד עומד בתור לקיוסק בהפסקה, ופתאום מישהו נכנס בו חזק מהצד.",o:["דחפו אותו בכוונה","ילד רץ ולא שם לב ונתקל בו בטעות","מישהו רצה להשתחל לפניו בתור"],t:1,v:"ילד רץ בלי להסתכל ונתקל בו בטעות. הוא מיד עצר, התנצל, ושניהם המשיכו כרגיל."},
+{cs:"לחבר שלא ענה",ok:"g",why:"הוא בכלל לא שמע. היו לו אוזניות באוזניים.",co:["החבר לא מבין למה הוא כועס, ונהיה ריב", "החבר מוריד אוזניה, מחייך ומצטרף אליו", "הוא מתאמן כל האימון עם הרגשה רעה"],w:"השחקן שקרא לחבר",th:["הוא מתעלם ממני בכוונה", "אולי הוא לא שמע אותי, אנסה שוב", "אף אחד לא רוצה להיות איתי"],ac:["צועק עליו 'למה אתה מתעלם ממני?!'", "ניגש אליו ונוגע לו בכתף", "הולך משם ונעלב"],b:1,vid:"r9t_live2.mp4",silent:1,vv:"r9t_var2.mp4",s:"באימון: שחקן קורא בקול לחבר הכי טוב שלו בקבוצה מהצד השני של המגרש ומנופף. החבר ממשיך ללכת ולא מסתכל עליו בכלל.",o:["החבר מתעלם ממנו בכוונה", "החבר לא שמע אותו", "החבר כועס עליו"],t:1,v:"לחבר היו אוזניות קטנות באוזניים. הוא בכלל לא שמע. כשראה אותו, נופף לו בשמחה."},
+];
+const CARD=[{k:'g',n:'ירוק'},{k:'y',n:'צהוב'},{k:'r',n:'אדום'}];const CN={g:'ירוק',y:'צהוב',r:'אדום'};
+const FEEL=["לחץ","כעס","עלבון","הקלה","מבוכה","אכזבה","פחד","שמחה","גאווה","רוגע","תסכול","קנאה"];
+const NAMES=["בדיקת VAR","רגע VAR","ריפליי","רגע, מה עוד יכול להיות?"];
+const app=document.getElementById('app'),scEl=document.getElementById('sc'),prog=document.getElementById('prog'),muteB=document.getElementById('mute');
+let S={name:"",i:0,score:0,pick:null,card:null,card2:null,alt:"",tri:{},coach:"",withBonus:false,moment:"",order:[]};
+let muted=false,ac=null;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=()=>muted?'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>':'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8a5 5 0 0 1 0 8M19.5 5.5a9 9 0 0 1 0 13"/></svg>';
+muteB.innerHTML=icon();muteB.onclick=()=>{muted=!muted;document.querySelectorAll('video').forEach(v=>v.muted=muted||!!v.dataset.silent);muteB.innerHTML=icon();muteB.setAttribute('aria-label',muted?'הפעלת קול':'השתקה')};
+function tone(f,d,type='sine',when=0){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime+when);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+when+d);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+when);o.stop(ac.currentTime+when+d)}catch(e){}}
+const whistle=()=>{tone(2100,.18,'triangle');tone(2300,.35,'triangle',.2)};
+const cheer=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.25,'sine',k*.09))};
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.getElementById('conf');const cols=['#ffc83d','#e53935','#1e6fd9','#fff'];c.innerHTML=Array.from({length:40},(_,k)=>`<span style="left:${Math.random()*100}%;background:${cols[k%4]};animation-delay:${Math.random()*.4}s"></span>`).join('');setTimeout(()=>c.innerHTML='',2200)}
+function add(n){S.score+=n;scEl.innerHTML=`נקודות: <b>${S.score}</b>`}
+const rounds=()=>R.filter(r=>!r.b||S.withBonus);
+function drawProg(){const rs=rounds();prog.innerHTML=rs.map((r,k)=>`<i class="${k<S.i?'on':''} ${r.b?'b':''}"></i>`).join('')}
+const pitch=`<img class="pitch" src="hero2.jpg" alt="">`;
+
+function start(){
+ app.innerHTML=`${pitch}<div class="body"><div class="sit">פרשנים בטלוויזיה אומרים מה קרה תוך שנייה. אחר כך מגיע ה-VAR, ולפעמים מגלה שהם טעו לגמרי.</div>
+ <p>היום אתה הפרשן. בכל סיבוב: מנחשים מה קרה, מחפשים הסבר נוסף, ואז בודקים ב-VAR.</p>
+ <p class="note">נקודה על כל אחד: ניחוש נכון, החלטת שופט נכונה אחרי ה-VAR, מחשבה של מאמן, ומהלך של אלופים.</p>
+ <h2>שם הפרשן</h2><input type="text" id="nm" maxlength="24" placeholder="איך יקראו לך בשידור?" value="${esc(S.name)}">
+ <div class="row"><button class="btn" id="go">לשידור</button></div></div>`;
+ document.getElementById('go').onclick=()=>{S.name=document.getElementById('nm').value.trim();S.i=0;S.score=0;add(0);live()};
+ drawProg();
+}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
+function live(){
+ const r=rounds()[S.i];S.pick=null;S.card=null;S.card2=null;S.alt="";S.tri={};S.coach="";S.order=shuffle([0,1,2]);drawProg();
+ app.innerHTML=`<div class="bar live"><span><span class="dot"></span>שידור חי</span><span>סיבוב ${S.i+1}${r.b?' · בונוס':''}</span></div>${r.vid?`<video class="vid" src="${r.vid}" controls playsinline preload="auto"${r.silent?' data-silent="1"':''}></video>`:pitch}<div class="body">
+ <div class="sit">${r.s}</div><h2>${S.name?esc(S.name)+', ':''}מה קרה פה לדעתך?</h2>
+ <div class="opts">${S.order.map(k=>`<button class="o" data-k="${k}">${r.o[k]}</button>`).join('')}</div>
+ <div id="alt" hidden><h2>אתה השופט: איזה כרטיס היית מוציא ${r.cs}?</h2><div class="cards">${CARD.map(c=>`<button class="cb ${c.k}" data-cd="${c.k}" aria-label="כרטיס ${c.n}">${c.n}</button>`).join('')}</div><div class="why">ירוק: הוא בסדר. צהוב: לא בסדר. אדום: ממש לא בסדר. מה נכון? ה-VAR יגיד.</div>
+ <div class="row"><button class="btn blue" id="chk" disabled>בדיקת VAR</button></div></div></div>`;
+ app.querySelectorAll('video').forEach(v=>v.muted=muted||!!v.dataset.silent);
+ app.querySelectorAll('.o').forEach(b=>b.onclick=()=>{S.pick=+b.dataset.k;app.querySelectorAll('.o').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('alt').hidden=false;tone(660,.08)});
+ app.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{S.card=b.dataset.cd;app.querySelectorAll('[data-cd]').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('chk').disabled=false;tone(520,.08)});
+ document.getElementById('chk').onclick=rewind;
+}
+function rewind(){
+ whistle();
+ app.innerHTML=`<div class="bar var"><span>בדיקת VAR</span><span>מריצים אחורה...</span></div><div class="body"><div class="rew">&#9664;&#9664; ריפליי</div></div>`;
+ setTimeout(reveal,1300);
+}
+function reveal(){
+ const r=rounds()[S.i];const ok=S.pick===r.t;let got=0;
+ if(ok)got+=1; if(got)add(got);
+ if(ok){cheer();confetti()}
+ app.innerHTML=`<div class="bar var"><span>בדיקת VAR</span><span>${got?`+${got} נקודות`:''}</span></div>${r.vv?`<video class="vid" src="${r.vv}" controls playsinline autoplay preload="auto"></video>`:''}<div class="body">
+ <div class="reveal">${r.v}</div>
+ <p>${ok?'<b>פגעת!</b> הפרשנות שלך התאימה.':'<b>ה-VAR הפתיע!</b> גם פרשנים מקצועיים טועים. בשביל זה יש VAR.'}</p>
+ <h2>החלטת שופט אחרי ה-VAR</h2><p class="note">בשידור נתת ${r.cs} כרטיס <b>${CN[S.card]}</b>. עכשיו, כשראית את הריפליי: משאיר או משנה?</p><div class="cards">${CARD.map(c=>`<button class="cb ${c.k}" data-c2="${c.k}" aria-label="כרטיס ${c.n}">${c.n}</button>`).join('')}</div><div id="cmsg"></div>
+ <h2>המשולש: עכשיו, כשאתה יודע מה באמת קרה</h2><p class="note">בוחרים בשביל <b>${r.w}</b>.</p>
+ <div class="tri">
+  <div class="corner full" id="cT"><h3>בראש: מה ${r.w} חושב?</h3><div class="opts" style="margin-top:8px">${shuffle([0,1,2]).map(k=>`<button class="o" data-t="${k}">${r.th[k]}</button>`).join('')}</div><div id="tfb"></div></div>
+  <div class="corner full" id="cF"><h3>בלב ובגוף: מה הוא מרגיש?</h3><div class="note">ברגש אין תשובה אחת נכונה. אפשר לבחור כמה.</div><div class="chips" style="margin-top:8px">${FEEL.map(f=>`<button class="chip" data-f="${f}">${f}</button>`).join('')}</div></div>
+  <div class="corner full" id="cA"><h3>ברגליים: מה הוא עושה?</h3><div class="opts" style="margin-top:8px">${shuffle([0,1,2]).map(k=>`<button class="o" data-a="${k}">${r.ac[k]}</button>`).join('')}</div><div id="afb"></div></div>
+ </div>
+ <div class="row"><button class="btn" id="nx">${S.i+1<rounds().length?'לסיבוב הבא':'סיום המשחק'}</button>${S.i+1<rounds().length?'<button class="btn ghost" id="end">לסיים כאן</button>':''}</div></div>`;
+ app.querySelectorAll('video').forEach(v=>{v.muted=muted;v.play&&v.play().catch(()=>{})});
+ let gotC=0,gotT=0,gotA=0;const fb=(id,html,good)=>{const e=document.getElementById(id);e.innerHTML=html;e.className='fb '+(good?'good':'try')};
+ app.querySelectorAll('[data-c2]').forEach(b=>b.onclick=()=>{S.card2=b.dataset.c2;app.querySelectorAll('[data-c2]').forEach(x=>x.classList.toggle('sel',x===b));
+  if(S.card2===r.ok){if(!gotC){gotC=1;add(1);cheer()}fb('cmsg',`<b>החלטה של שופט מקצועי!</b> ${r.why}${S.card2!==S.card?' שינית החלטה כשהגיע מידע חדש, בדיוק כמו שופט טוב.':''}`,1)}
+  else{tone(300,.15);fb('cmsg',`<b>ה-VAR מראה משהו אחר.</b> ${r.why} רוצה לבחור כרטיס אחר?`,0)}});
+ const mark=(id)=>{document.getElementById(id).classList.add('done');tone(880,.08)};
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x===b));mark('cT');
+  if(+b.dataset.t===1){if(!gotT){gotT=1;add(1);cheer()}fb('tfb','<b>זה המאמן על הקווים!</b> מחשבה שעוזרת לו להירגע ולהמשיך.',1)}
+  else{tone(300,.15);fb('tfb','<b>זה האוהד מהיציע.</b> המחשבה הזו מעצבנת ומורידה כוח. יש פה מחשבה של מאמן?',0)}});
+ app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=+b.dataset.a;app.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('sel',x===b));mark('cA');
+  if(k===1){if(!gotA){gotA=1;add(1);cheer()}fb('afb',`<b>מה קורה אחר כך:</b> ${r.co[k]}. מהלך של אלופים!`,1)}
+  else{tone(300,.15);fb('afb',`<b>מה קורה אחר כך:</b> ${r.co[k]}. שווה לו? אפשר לבחור מהלך אחר.`,0)}});
+ app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{b.classList.toggle('sel');mark('cF')});
+ document.getElementById('nx').onclick=next;
+ const e=document.getElementById('end');if(e)e.onclick=naming;
+}
+function next(){
+ S.i++;
+ if(!S.withBonus&&S.i===R.filter(r=>!r.b).length)return bonusAsk();
+ if(S.i<rounds().length)live();else naming();
+}
+function bonusAsk(){
+ if(S.withBonus||S.i<3)return naming();
+ app.innerHTML=`<div class="bar gold"><span>הפסקה בשידור</span></div><div class="body"><div class="sit">יש עוד שני סיבובי בונוס, הפעם מחוץ למשחק: בהפסקה בבית הספר ובאימון.</div>
+ <div class="row"><button class="btn" id="yb">רוצה בונוס</button><button class="btn ghost" id="nb">מספיק להיום</button></div></div>`;
+ document.getElementById('yb').onclick=()=>{S.withBonus=true;S.i=R.filter(r=>!r.b).length;live()};
+ document.getElementById('nb').onclick=naming;
+}
+function naming(){
+ prog.innerHTML='';
+ app.innerHTML=`<div class="bar gold"><span>אחרי המשחק</span></div><div class="body">
+ <div class="sit">ב-VAR השופט עוצר רגע ובודק לפני שהוא מחליט. איך אתה היית קורא לרגע הזה?</div>
+ <input type="text" id="mm" maxlength="40" placeholder="השם שלך לרגע">
+ <p class="note">אם אין רעיון, אפשר לבחור:</p><div class="chips">${NAMES.map(n=>`<button class="chip" data-n="${n}">${n}</button>`).join('')}</div>
+ <div class="row"><button class="btn" id="fin">לתעודה</button></div></div>`;
+ app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{document.getElementById('mm').value=b.dataset.n});
+ document.getElementById('fin').onclick=()=>{S.moment=document.getElementById('mm').value.trim();cert()};
+}
+function cert(){
+ cheer();confetti();
+ app.innerHTML=`${pitch}<div class="body cert" id="cert"><div class="note">תעודת</div><div class="big">פרשן העונה</div>
+ ${S.name?`<div class="sit">${esc(S.name)}</div>`:''}<div class="sit">${S.score} נקודות</div>
+ ${S.moment?`<div class="note">השם של הרגע שבו עוצרים ובודקים:</div><div class="name">${esc(S.moment)}</div>`:''}
+ <p>משימה לשבוע: כשאתה רואה משחק, חפש רגע אחד שבו הפרשן אמר משהו, והריפליי הראה משהו אחר.</p>
+ <div class="row" style="justify-content:center"><button class="btn" id="again">משחק חדש</button></div></div>`;
+ document.getElementById('again').onclick=()=>{S.withBonus=false;S.moment="";start()};
+}
+start();
+}
+</script>
+<script src="../brand.js" defer></script>
+<script src="../back.js" defer></script>
+<script src="../more-videos.js?v=1" data-game="var-room" data-after="#cert" defer></script>
+</body>
+</html>
