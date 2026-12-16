@@ -411,3 +411,12 @@ img.yaeli{display:block;filter:drop-shadow(0 8px 6px rgba(0,0,0,.18));animation:
 .hardcol{border-radius:16px;padding:12px;font-weight:600;border:2px solid}
 .weekbox{background:#fff1ea;border:3px solid var(--coral);border-radius:18px;padding:14px 16px;font-size:19px;font-weight:700;margin:12px 0}
 .hardcol b{display:block;font-size:14px;margin-bottom:4px}
+
+/* narration */
+.topbar .brand{margin-inline-end:auto}
+.topbar .hud,.topbar .icon-btn{margin-inline-start:0!important}
+#voiceBtn.off{opacity:.45;filter:grayscale(1)}
+.spk{border:0;background:#fff3d6;border-radius:50%;width:30px;height:30px;font-size:15px;line-height:30px;padding:0;cursor:pointer;flex:none;margin-inline-end:6px;vertical-align:middle;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.spk:active{transform:scale(.92)}
+.rate .top{align-items:center}
+@media (max-width:520px){.icon-btn{width:38px;height:38px;font-size:17px}}

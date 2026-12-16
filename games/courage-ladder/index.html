@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://hagitcbt.co.il/games/courage-ladder-v1.jpg">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <div id="sky" aria-hidden="true"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="hills"></div></div>
@@ -25,6 +25,8 @@
     <span class="pill" aria-label="נקודות אומץ">💪 <b id="score">0</b></span>
     <span class="pill gear" id="gearPill" aria-label="ציוד שנאסף"></span>
   </div>
+  <button class="icon-btn" id="replayBtn" type="button" aria-label="להקריא שוב" title="להקריא שוב">🔁</button>
+  <button class="icon-btn" id="voiceBtn" type="button" aria-pressed="true" aria-label="כיבוי הקראה" title="הקראה">🗣️</button>
   <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="השתקת צלילים">🔊</button>
 </header>
 
@@ -109,9 +111,10 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="audio.js?v=2"></script>
 <script src="data.js?v=1"></script>
 <script src="art.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=3"></script>
 <script src="../back.js" data-pos="below" defer></script>
 <script src="../more-videos.js?v=1" data-game="courage-ladder" data-in="#screen-cert" defer></script>
 </body>

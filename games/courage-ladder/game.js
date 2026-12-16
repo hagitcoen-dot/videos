@@ -14,7 +14,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function center(node) { var r = node.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   function restart(node, cls) { if (!node) return; node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
-  function show(id) { SCREENS.forEach(function (s) { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+  function show(id) { if (typeof vStop === "function") vStop(); SCREENS.forEach(function (s) { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 2200); }
   function ask(msg, yes, onYes) {
     var bg = el("div", "dlg-bg"), d = el("div", "dlg", "<p>" + msg + "</p>"), row = el("div", "row");
@@ -80,6 +80,44 @@
     breath: function (inh) { noise(0, inh ? 3.5 : 4.5, inh ? 700 : 400, 0.05, "lowpass"); },
     fanfare: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { bell(f, i * 0.12, 0.11); }); [523, 784, 1047].forEach(function (f) { note(f, 0.7, 1.4, "triangle", 0.05); }); }
   };
+  /* ---------- narration (recorded clips) ---------- */
+  var AUD = window.AUD || { have: {}, text: {} };
+  var voiceOn = true, vAudio = null, vQ = [], vLast = [], vTimer = null;
+  try { voiceOn = localStorage.getItem(STORE + "-voice") !== "off"; } catch (e) {}
+  function vnorm(t) { return String(t).replace(/<[^>]+>/g, "").replace(/[\u0591-\u05C7]/g, "").replace(/[^\u05d0-\u05ea0-9]/g, ""); }
+  function vkey(x) {
+    if (!x) return null;
+    var g = isM() ? "_m" : "_f", tm = "_" + String(save.time || "").replace(":", "");
+    if (x.charAt(0) === "@") { var b = x.slice(1), c = [b + tm + g, b + tm, b + g, b]; for (var i = 0; i < c.length; i++) if (AUD.have[c[i]]) return c[i]; return null; }
+    var ks = AUD.text[vnorm(tok(x))]; if (!ks) return null;
+    for (var j = 0; j < ks.length; j++) if (ks[j].slice(-2) === g) return ks[j];
+    return /_[mf]$/.test(ks[0]) ? null : ks[0];
+  }
+  function vStop() { vQ = []; clearTimeout(vTimer); if (vAudio) try { vAudio.pause(); } catch (e) {} }
+  function vNext() {
+    if (!vQ.length || !voiceOn) return;
+    var k = vQ.shift();
+    if (!vAudio) { vAudio = new Audio(); vAudio.addEventListener("ended", function () { vTimer = setTimeout(vNext, 280); }); vAudio.addEventListener("error", function () { vTimer = setTimeout(vNext, 50); }); }
+    vAudio.src = "audio/" + k + ".mp3";
+    var pr = vAudio.play(); if (pr && pr.catch) pr.catch(function () {});
+  }
+  function flat(args) { var o = []; Array.prototype.forEach.call(args, function (a) { if (Array.isArray(a)) o = o.concat(flat(a)); else if (a) o.push(a); }); return o; }
+  function say() { var l = flat(arguments); vLast = l; vStop(); if (!voiceOn) return; vQ = l.map(vkey).filter(Boolean); vTimer = setTimeout(vNext, 120); }
+  function sayMore() { var l = flat(arguments); vLast = vLast.concat(l); if (!voiceOn) return; var add = l.map(vkey).filter(Boolean); var idle = !vQ.length && (!vAudio || vAudio.paused || vAudio.ended); vQ = vQ.concat(add); if (idle) { clearTimeout(vTimer); vTimer = setTimeout(vNext, 120); } }
+  function setVoice(on) {
+    voiceOn = on; var b = $("voiceBtn"); if (!b) return;
+    b.classList.toggle("off", !on); b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "כיבוי הקראה" : "הפעלת הקראה");
+    $("replayBtn").hidden = !on;
+    try { localStorage.setItem(STORE + "-voice", on ? "on" : "off"); } catch (e) {}
+    if (!on) vStop();
+  }
+  if ($("voiceBtn")) {
+    $("voiceBtn").addEventListener("click", function () { setVoice(!voiceOn); if (voiceOn) say(vLast); });
+    $("replayBtn").addEventListener("click", function () { say(vLast); });
+    setVoice(voiceOn);
+  }
+  function spk(keys) { var b = btn("spk", "🔈", function (e) { e.stopPropagation(); say(keys); }); b.setAttribute("aria-label", "הקראה"); return b; }
+
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   function setSound(on) {
     soundOn = on; var b = $("soundBtn");
@@ -167,6 +205,7 @@
     var w = el("div", "fear");
     w.innerHTML = "<h3>" + title + "</h3><p class=\"muted\">" + tok("רק {אתה יודע|את יודעת} את המספר שלך. אין כאן תשובה נכונה או לא נכונה.") + "</p>" +
       '<div class="face">❔</div><div class="num">?</div><input type="range" min="0" max="10" step="1" value="5" aria-label="כמה מפחיד, מאפס עד עשר"><div class="ends"><span>0 · בכלל לא</span><span>10 · הכי מפחיד</span></div>';
+    w.insertBefore(spk(["@s4_only"]), w.querySelector(".muted"));
     var r = w.querySelector("input"), face = w.querySelector(".face"), num = w.querySelector(".num"), set = false;
     var go = btn("btn primary", "זה המספר שלי ✓", function () { SFX.tap(); onPick(+r.value); });
     go.disabled = true;
@@ -184,6 +223,7 @@
     $("continueBtn").hidden = !(save.path && save.story);
     $("startBtn").textContent = save.path && save.story ? "משחק חדש 🧗" : "יוצאים לטיפוס 🧗";
     show("screen-intro"); updateHud();
+    vLast = ["@kicker", "@core"];
   }
   $("startBtn").addEventListener("click", function () {
     SFX.tap();
@@ -209,7 +249,7 @@
     D.FLAGS.forEach(function (f) { $("flagRow").appendChild(btn(f === save.flag ? "on" : "", f, function () { SFX.tap(); save.flag = f; persist(); goSetup(); })); });
     $("climberPreview").innerHTML = kidSVG();
     $("setupNext").disabled = !save.g;
-    show("screen-setup");
+    var fresh1 = $("screen-setup").hidden; show("screen-setup"); if (fresh1) say("@setup_t"); else vLast = ["@setup_t"];
   }
   $("setupNext").addEventListener("click", function () { SFX.learn(); goPath(); });
 
@@ -225,7 +265,7 @@
       if (p.id === save.path) b.style.borderColor = "var(--coral)";
       list.appendChild(b);
     });
-    show("screen-path");
+    show("screen-path"); say("@path_t", "@path_lead", D.PATHS.map(function (p) { return "@pd_" + p.id; }));
   }
 
   function goStory(i) {
@@ -237,7 +277,7 @@
     $("storyNext").textContent = i === D.STORY.length - 1 ? "יוצאים לדרך! 🧗" : "הלאה ▶";
     $("storyNext").onclick = function () { SFX.tap(); if (i < D.STORY.length - 1) goStory(i + 1); else { save.story = true; persist(); goMap(); } };
     $("storySkip").onclick = function () { SFX.tap(); save.story = true; persist(); goMap(); };
-    show("screen-story");
+    show("screen-story"); say(i < 3 ? "@story" + (i + 1) : "@y_story4");
   }
 
   /* ---------- map ---------- */
@@ -262,7 +302,7 @@
     if (save.done) row.appendChild(btn("btn sun", "🏅 התעודה שלי", function () { SFX.tap(); goCert(); }));
     row.appendChild(btn("btn ghost small", "החלפת מסלול", function () { SFX.tap(); goPath(); }));
     list.appendChild(row);
-    updateHud(); show("screen-map");
+    updateHud(); show("screen-map"); say(dc < N ? ["@map_t", "@stg" + (dc + 1)] : []);
   }
 
   /* ---------- play shell ---------- */
@@ -275,7 +315,7 @@
     $("playTitle").textContent = D.STAGES[i].icon + " " + D.STAGES[i].title;
     $("playDots").innerHTML = D.STAGES.map(function (s, j) { return '<i class="' + (save.stars[j] ? "done" : j === i ? "on" : "") + '"></i>'; }).join("");
     $("play").innerHTML = "";
-    show("screen-play");
+    show("screen-play"); vLast = [];
     [st1, st2, st3, st4, st5][i]();
   }
   function finish(i, stars, takeaway) {
@@ -294,6 +334,8 @@
     row.appendChild(btn("btn ghost", "🗺️ למפה", function () { SFX.tap(); goMap(); }));
     c.appendChild(row); box.appendChild(c);
     SFX.fanfare(); confetti(true); buzz([30, 40, 30]);
+    var TK = ["@y_end1", "@y_end2", "@y_end3", "@y_end4", "@core"];
+    say(i === N - 1 ? "@done_top" : "@done", first ? "@got" : null, "@rw" + (i + 1), TK[i], i === 1 ? "@partA" : null);
     var ss = c.querySelectorAll(".big-stars span");
     for (var k = 0; k < stars; k++) (function (k) { later(function () { ss[k].classList.add("on"); SFX.star(k); }, 350 + k * 280); })(k);
   }
@@ -337,7 +379,7 @@
       var bS = btn("choice safe", "📢 אזעקת שווא<small>לא נעים, אבל בטוח לבדוק</small>", function () { answer(false, bS); });
       ch.appendChild(bD); ch.appendChild(bS); c.appendChild(ch); c.appendChild(fb);
       c.appendChild(el("div", "bins", "<span>🚨 סכנות: " + cnt.d + "</span><span>📢 אזעקות שווא: " + cnt.s + "</span>"));
-      SFX.shout();
+      SFX.shout(); say(idx === 0 ? "@s1_lead" : "@s1_q", it.t, "@s1_danger", "@s1_safe");
       function answer(isD, b) {
         if (isD === it.danger) {
           bD.disabled = bS.disabled = true; b.disabled = false; b.style.pointerEvents = "none";
@@ -345,12 +387,12 @@
           SFX.right(); sparks(b, 22); addPts(b, tries ? 5 : 10);
           var bub = md.querySelector(".bubble"); bub.classList.remove("shout"); bub.textContent = it.danger ? "תודה! בשביל זה אני פה." : "אה... אז אפשר לבדוק מה קורה באמת?";
           md.querySelector(".dagimg").outerHTML = ART.dagoni(it.danger ? dvol : Math.max(1, dvol - 1), false);
-          fb.className = "fb good"; fb.innerHTML = "✓ " + tok(it.why);
+          fb.className = "fb good"; fb.innerHTML = "✓ " + tok(it.why); say(it.danger ? "@d_thanks" : "@d_check", it.why);
           var r = el("div", "row"); r.appendChild(btn("btn primary", idx < items.length - 1 ? "הבא ▶" : "סיום התחנה ✓", function () { SFX.tap(); idx++; if (idx < items.length) render(); else done(); }));
           fb.appendChild(r); scrollInto(fb);
         } else {
           tries++; mistakes++; SFX.soft(); restart(b, "shake"); b.disabled = true;
-          fb.className = "fb hint"; fb.textContent = "💡 " + D.ALARM_HINT[it.danger ? "danger" : "safe"];
+          fb.className = "fb hint"; fb.textContent = "💡 " + D.ALARM_HINT[it.danger ? "danger" : "safe"]; say(it.danger ? "@s1_hint_d" : "@s1_hint_s");
         }
       }
     }
@@ -370,7 +412,7 @@
     c.appendChild(chips);
     c.appendChild(el("div", "fb info", "⚠️ זמן דאגה הוא לדאגות. אם יש סכנה אמיתית או משהו דחוף, לא מחכים: פונים למבוגר מיד."));
     var r = el("div", "row"); r.appendChild(btn("btn primary big", "מתחילים את היום ☀️", function () { SFX.learn(); day(); })); c.appendChild(r);
-    box.appendChild(c);
+    box.appendChild(c); say("@y_trick", "@y_s2intro", "@y_whattime", "@y_urgent");
 
     function day() {
       box.innerHTML = "";
@@ -383,17 +425,19 @@
         var p = A.panel("<h3>דאגוני קפץ! מה עונים לו?</h3>");
         var opts = el("div", "opts"), fb = el("div");
         var others = shuffle(D.REPLIES.filter(function (x) { return !x.ok; })).slice(0, 2);
-        shuffle([D.REPLIES[0]].concat(others)).forEach(function (rp) {
+        var order = shuffle([D.REPLIES[0]].concat(others));
+        say(w, "@s2_jump", order.map(function (rp) { return "@rp_" + rp.id; }));
+        order.forEach(function (rp) {
           var b = btn("opt", "💬 " + tok(rp.t), function () {
             if (rp.ok) {
               opts.querySelectorAll(".opt").forEach(function (x) { x.disabled = true; }); b.disabled = false; b.classList.add("right"); b.style.pointerEvents = "none";
               SFX.right(); sparks(b, 18); A.kidSay(tok(rp.t)); A.setVol(Math.max(1, 4 - k), false); A.say("אוקיי... אחכה ל-" + save.time + ".", false);
               addPts(b, 10); A.setBrave(A.brave + 10);
-              fb.className = "fb good"; fb.textContent = "✓ " + rp.fb;
+              fb.className = "fb good"; fb.textContent = "✓ " + rp.fb; say("@d_wait", "@fb_" + rp.id);
               later(post, 900);
             } else {
               SFX.soft(); restart(b, "shake"); b.disabled = true; restart(A.dag, "jump");
-              fb.className = "fb hint"; fb.textContent = "💡 " + rp.fb;
+              fb.className = "fb hint"; fb.textContent = "💡 " + rp.fb; say("@fb_" + rp.id);
             }
           });
           opts.appendChild(b);
@@ -402,7 +446,7 @@
       }
       function post() {
         var w = worries[k];
-        var p = A.panel("<h3>📝 שמים את הדאגה בתיבה</h3><p class=\"muted\">גררו את הפתק לתיבת ההמתנה, או הקישו עליו.</p>");
+        var p = A.panel("<h3>📝 שמים את הדאגה בתיבה</h3><p class=\"muted\">גררו את הפתק לתיבת ההמתנה, או הקישו עליו.</p>"); sayMore("@s2_note");
         var dz = el("div", "dropzone");
         var nt = el("div", "note", "📝 " + esc(w)); nt.tabIndex = 0; nt.setAttribute("role", "button");
         var mb = el("div", "", ART.mailbox(false, save.time));
@@ -438,7 +482,7 @@
       function worryTime() {
         A.clock(save.time + " · זמן דאגה 🕔"); A.setVol(2, false); A.kidSay(""); A.say("עכשיו הזמן שלי? אפשר לדבר?", false); SFX.learn();
         var p = A.panel("<h3>השעה " + save.time + ". פותחים את תיבת ההמתנה 📦</h3><p class=\"muted\">עוברים על הדאגות יחד עם הורה. כל דאגה שיוצאת מהתיבה: איך היא נראית עכשיו? כל תשובה מתאימה.</p>");
-        p.appendChild(el("div", "", ART.mailbox(true, save.time)).firstChild);
+        p.appendChild(el("div", "", ART.mailbox(true, save.time)).firstChild); say("@d_mytime", "@s2_clock", "@s2_open");
         var list = el("div", "opts"); p.appendChild(list);
         var j = 0, smaller = 0;
         function one() {
@@ -447,12 +491,12 @@
           it.style.background = "#fff59d"; it.innerHTML = "<b>📝 " + esc(w) + "</b>";
           var r = el("div", "row"); r.style.justifyContent = "flex-start";
           var f = el("p", "muted");
-          r.appendChild(btn("btn ghost small", "עדיין מטריד אותי", function () { SFX.learn(); r.remove(); f.textContent = "בסדר גמור. זה בדיוק הזמן לדבר עליה עם מבוגר, או לתכנן צעד קטן."; addPts(it, 5); j++; later(one, 700); }));
-          r.appendChild(btn("btn teal small", "כבר נראה קטן יותר", function () { SFX.right(); r.remove(); smaller++; f.textContent = "יפה ששמת לב. לפעמים דאגה נראית אחרת אחרי כמה שעות."; sparks(it, 14); addPts(it, 5); A.setVol(Math.max(0, 2 - Math.floor(smaller / 2)), false); j++; later(one, 700); }));
-          it.appendChild(r); it.appendChild(f); list.appendChild(it); scrollInto(it);
+          r.appendChild(btn("btn ghost small", "עדיין מטריד אותי", function () { SFX.learn(); r.remove(); f.textContent = "בסדר גמור. זה בדיוק הזמן לדבר עליה עם מבוגר, או לתכנן צעד קטן."; say("@s2_still_fb"); addPts(it, 5); j++; later(one, 700); }));
+          r.appendChild(btn("btn teal small", "כבר נראה קטן יותר", function () { SFX.right(); r.remove(); smaller++; f.textContent = "יפה ששמת לב. לפעמים דאגה נראית אחרת אחרי כמה שעות."; say("@s2_smaller_fb"); sparks(it, 14); addPts(it, 5); A.setVol(Math.max(0, 2 - Math.floor(smaller / 2)), false); j++; later(one, 700); }));
+          it.appendChild(r); it.appendChild(f); list.appendChild(it); scrollInto(it); sayMore(w);
         }
         function sum() {
-          A.setVol(0, false); A.say("תודה שהקשבת לי. עכשיו אני יכול לנוח.", false);
+          A.setVol(0, false); A.say("תודה שהקשבת לי. עכשיו אני יכול לנוח.", false); sayMore("@d_rest", "@s2_sum");
           var s = el("div", "fb good", (smaller ? "✓ " + smaller + " מתוך " + stored.length + " דאגות נראות עכשיו קטנות יותר. " : "✓ ") + "וגם הדאגות שעדיין מטרידות קיבלו זמן ומקום, ולא לקחו לך את כל היום.");
           var r = el("div", "row"); r.appendChild(btn("btn primary", "סיום התחנה ✓", function () { SFX.tap(); finish(1, 3, "דאגוני לא צריך לנצח, וגם לא צריך להשתיק אותו. שומעים אותו ואומרים: ״שמעתי. נדבר על זה ב-{TIME}״."); }));
           s.appendChild(r); p.appendChild(s); scrollInto(s);
@@ -481,7 +525,7 @@
     var go = btn("btn primary big", "בונים את הסולם 🪜", function () {
       var left = items.filter(function (x) { return !x.set; });
       if (left.length) {
-        SFX.soft(); toast("נשארו עוד " + left.length + " צעדים לסמן במד");
+        SFX.soft(); toast("נשארו עוד " + left.length + " צעדים לסמן במד"); say("@s3_left");
         var first = null;
         list.querySelectorAll(".rate").forEach(function (d, k) { if (!items[k].set) { restart(d, "shake"); d.classList.add("need"); if (!first) first = d; } });
         if (first) scrollInto(first);
@@ -490,12 +534,12 @@
       build();
     });
     var r = el("div", "row"); r.appendChild(go); c.appendChild(r);
-    box.appendChild(c);
+    box.appendChild(c); say("@s3_here", "@pn_" + p.id, "@s3_noorder", "@s3_how");
     function drawList() {
       list.innerHTML = "";
       items.forEach(function (it) {
         var d = el("div", "rate" + (it.set ? " set" : ""), '<div class="top"><span>' + esc(it.t) + '</span><span class="val">' + (it.set ? FACES[it.r] + " " + it.r : "?") + '</span></div><input type="range" min="0" max="10" step="1" value="' + it.r + '" aria-label="כמה מפחיד: ' + esc(it.t) + '">');
-        var rr = d.querySelector("input");
+        var rr = d.querySelector("input"); if (it.i >= 0) d.querySelector(".top").insertBefore(spk([it.t]), d.querySelector(".top").firstChild);
         function upd() { var first = !it.set; it.r = +rr.value; it.set = true; d.classList.add("set"); d.classList.remove("need"); d.querySelector(".val").textContent = FACES[it.r] + " " + it.r; if (first) { SFX.slot(items.filter(function (x) { return x.set; }).length); } check(); }
         rr.addEventListener("input", upd); rr.addEventListener("change", upd);
         rr.addEventListener("pointerdown", function () { if (!it.set) setTimeout(upd, 0); });
@@ -506,6 +550,7 @@
     function check() {
       var n = items.filter(function (x) { return x.set; }).length, rc = document.getElementById("rateCount");
       if (rc) rc.textContent = n < items.length ? "סימנת " + n + " מתוך " + items.length + " צעדים" : "✓ כל הצעדים מסומנים! אפשר לבנות את הסולם";
+      if (n === items.length && !go.classList.contains("ready")) say("@s3_allset");
       go.classList.toggle("ready", n === items.length);
     }
     drawList();
@@ -518,7 +563,7 @@
       box.innerHTML = "";
       var c2 = el("div", "card");
       c2.innerHTML = "<h3>הסולם שלך 🪜</h3><p class=\"muted\">מהקל (למטה) אל המאתגר (למעלה), לפי המד שלך.</p>";
-      var L = el("div", "ladder"); c2.appendChild(L);
+      var L = el("div", "ladder"); c2.appendChild(L); say("@s3_ladder");
       var q = el("div"); c2.appendChild(q);
       box.appendChild(c2);
       save.ladder.forEach(function (st, k) {
@@ -528,12 +573,13 @@
       });
       later(function () {
         q.innerHTML = '<div class="fb info"><b>מאיפה מתחילים לטפס?</b> הקישו על השלב שממנו {תרצה|תרצי} להתחיל.</div>'.replace(/\{[^}]+\}/g, function (m) { return tok(m); });
-        var fb = el("div"); q.appendChild(fb);
+        var fb = el("div"); q.appendChild(fb); say("@s3_where");
         var rungs = L.querySelectorAll(".rung"), minR = Math.min.apply(null, save.ladder.map(function (x) { return x.r; }));
         rungs.forEach(function (rg, k) {
           rg.disabled = false; rg.classList.add("pick");
           rg.addEventListener("click", function () {
             var rv = save.ladder[k].r, ok = true, msg;
+            var mk = rv >= 8 && minR <= 7 ? "@s3_r8" : rv >= 8 ? "@s3_r8all" : rv <= 2 ? "@s3_r2" : rv <= 5 ? "@s3_r5" : "@s3_r7"; say(mk);
             if (rv >= 8 && minR <= 7) { ok = false; msg = "וואו, זה כמו לקפוץ ישר ל-10. כדאי להתחיל בשלב שאפשר לעמוד בו, בערך 3 עד 5."; }
             else if (rv >= 8) msg = "כל השלבים נראים לך מפחידים מאוד, וזה בסדר. נתחיל מהנמוך ביותר, ובתחנה הבאה אפשר לפרק אותו לשלב ביניים.";
             else if (rv <= 2) msg = "שלב טוב לחימום! אפשר להתחיל ממנו ולעלות מהר לשלב שקצת יותר מאתגר.";
@@ -572,6 +618,7 @@
       var st = list[k], sd = stepData(st), level = from + k, halved = false, fear = 0, used = {};
       A.setVol(4, true); restart(A.dag, "jump"); SFX.shout(); A.say(tok(sd.worry), true); A.kidSay("");
       askFear("שלב " + (k + 1) + " מתוך " + list.length + ": " + esc(st.t), "כמה מפחיד לך עכשיו?");
+      say(sd.worry, st.t, "@s4_howscary", k === 0 ? "@s4_only" : null);
       function askFear(head, q) {
         var p = A.panel("<h3>" + head + "</h3>");
         p.appendChild(fearMeter(q, function (v) { fear = v; tools(); }));
@@ -591,6 +638,7 @@
         }
         var hold = holdBtn("👣 החזיקו כדי לעשות את הצעד", 1300, doStep);
         hold.disabled = !Object.keys(used).length; A.board.appendChild(hold);
+        say(halved ? null : "@s4_tools", D.TOOLS.map(function (tl) { return "@tool_" + tl.id; }), halved ? null : "@s4_halfbtn");
         A._hold = hold;
       }
       function cast(tile, label) {
@@ -604,26 +652,28 @@
         breathT.forEach(clearTimeout); breathT = [];
         var p = el("div", "panel"); area.innerHTML = ""; area.appendChild(p);
         if (tl.id === "breath") {
+          say("@br_pace");
           p.innerHTML = '<div class="breath"><div class="orb"></div><p class="bt">מתכוננים…</p><p class="muted">בקצב נוח לך. אפשר לנשום לאט יותר או מהר יותר.</p></div>';
           var orb = p.querySelector(".orb"), bt = p.querySelector(".bt"), fin = btn("btn teal small", "סיימתי ✓", function () { breathT.forEach(clearTimeout); cast(tile, "breath"); area.innerHTML = ""; });
           fin.hidden = true; p.querySelector(".breath").appendChild(fin);
           var cyc = 0;
           (function loop() {
-            orb.classList.add("in"); bt.textContent = "שואפים לאט… 🌬️"; SFX.breath(true);
-            breathT.push(setTimeout(function () { orb.classList.remove("in"); bt.textContent = "נושפים לאט… 💨"; SFX.breath(false);
-              breathT.push(setTimeout(function () { cyc++; fin.hidden = false; if (cyc < 3) loop(); else bt.textContent = "כל הכבוד. אפשר להמשיך."; }, 4500)); }, 4000));
+            orb.classList.add("in"); bt.textContent = "שואפים לאט… 🌬️"; SFX.breath(true); if (cyc) say("@br_in");
+            breathT.push(setTimeout(function () { orb.classList.remove("in"); bt.textContent = "נושפים לאט… 💨"; SFX.breath(false); if (cyc) say("@br_out");
+              breathT.push(setTimeout(function () { cyc++; fin.hidden = false; if (cyc < 3) loop(); else { bt.textContent = "כל הכבוד. אפשר להמשיך."; say("@br_done"); } }, 4500)); }, 4000));
           })();
         } else if (tl.id === "facts") {
           p.innerHTML = '<p style="margin:0"><b>🔭 מה קורה באמת?</b></p><p style="margin:6px 0">' + tok(sd.fact) + "</p>";
+          say("@y_whatreal", sd.fact);
           var r = el("div", "row"); r.style.justifyContent = "flex-start"; r.appendChild(btn("btn teal small", "בדקתי ✓", function () { cast(tile); A.kidSay("באמת: " + tok(sd.fact)); area.innerHTML = ""; })); p.appendChild(r);
         } else if (tl.id === "words") {
           p.innerHTML = "<p style=\"margin:0 0 8px\"><b>💬 איזה משפט {תגיד|תגידי} לעצמך?</b></p>".replace(/\{[^}]+\}/g, function (m) { return tok(m); });
-          var ch = el("div", "chips");
+          var ch = el("div", "chips"); say("@s4_say", D.BRAVE_WORDS);
           D.BRAVE_WORDS.forEach(function (w) { ch.appendChild(btn("chip", tok(w), function () { A.kidSay(tok(w)); cast(tile); area.innerHTML = ""; })); });
           p.appendChild(ch);
         } else {
           p.innerHTML = "<p style=\"margin:0 0 8px\"><b>🤝 מי יכול להיות לידך בצעד הזה?</b></p>";
-          var ch2 = el("div", "chips");
+          var ch2 = el("div", "chips"); say("@s4_who");
           D.HELPERS.forEach(function (h) { ch2.appendChild(btn("chip", h, function () { A.kidSay(h + " לידי 🤝"); cast(tile); area.innerHTML = ""; })); });
           p.appendChild(ch2);
         }
@@ -632,10 +682,11 @@
       function halfStep(area) {
         area.innerHTML = "";
         var p = el("div", "panel", "<h3>🧠 שלב ביניים</h3><p style=\"margin:4px 0\"><b>" + tok(stepHalf(st)) + "</b></p><p class=\"muted\">פירקת צעד קשה לחצי. ככה עושים מטפסים חכמים, וזה לא ויתור!</p>");
+        say("@s4_halft", stepHalf(st), "@y_half", "@s4_holdhalf");
         p.appendChild(holdBtn("👣 החזיקו כדי לעשות את שלב הביניים", 1100, function (b) {
           halved = true; save.halves++; SFX.climb(); placeKid(level + 0.5); sparks(b, 26); addPts(b, 15, "חוכמה!"); braveTotal += 15; A.setBrave(braveTotal);
-          toast("🧠 חוכמת מטפסים! שלב ביניים הוא צעד אמיתי."); A.say("רגע… עשית חצי צעד?", false);
-          later(function () { askFear("ועכשיו, הצעד המלא: " + esc(st.t), "כמה מפחיד הצעד המלא עכשיו?"); }, 900);
+          toast("🧠 חוכמת מטפסים! שלב ביניים הוא צעד אמיתי."); A.say("רגע… עשית חצי צעד?", false); say("@d_half", "@y_wisdom");
+          later(function () { askFear("ועכשיו, הצעד המלא: " + esc(st.t), "כמה מפחיד הצעד המלא עכשיו?"); sayMore("@s4_full", st.t, "@s4_fullq"); }, 900);
         }));
         area.appendChild(p); scrollInto(p);
       }
@@ -645,7 +696,7 @@
         placeKid(level + 1); SFX.climb(); sparks(A.kid, 30, { up: true }); confetti(false); buzz([20, 30, 40]);
         addPts(b, pts, "אומץ"); braveTotal += pts; A.setBrave(braveTotal);
         if (fear >= 5) toast("💪 צעד עם פחד = הרבה אומץ!");
-        A.setVol(Math.max(1, A.vol - 1), false); A.say("וואו… עשית את זה.", false);
+        A.setVol(Math.max(1, A.vol - 1), false); A.say("וואו… עשית את זה.", false); say("@d_wow", fear >= 5 ? "@y_withfear" : null);
         later(reality, 900);
       }
       function reality() {
@@ -657,12 +708,13 @@
         p.appendChild(el("p", "muted", "לפעמים קורה בדיוק מה שדאגוני חשש ממנו, או חלק ממנו. המוח לומד שגם אז אפשר להתמודד. בחיים האמיתיים בודקים מה קורה באמת."));
         var r = el("div", "row"); r.appendChild(btn("btn primary", "הלאה ▶", function () { SFX.tap(); after(); })); p.appendChild(r);
         SFX.learn(); scrollInto(p);
+        sayMore("@s4_real", "@d_thought", sd.worry, "@s4_story", sd.ok, "@s4_other", sd.hard, "@s4_cope", "@s4_brain");
       }
       function after() {
-        var before = fear, p = A.panel("<h3>אחרי הצעד</h3>");
+        var before = fear, p = A.panel("<h3>אחרי הצעד</h3>"); say("@s4_after");
         p.appendChild(fearMeter("ועכשיו, אחרי הצעד: כמה מפחיד?", function (v) {
           p.innerHTML = "<h3>לפני: " + FACES[before] + " " + before + " · אחרי: " + FACES[v] + " " + v + "</h3>";
-          p.appendChild(el("div", "fb good", "✓ " + D.FEAR_AFTER));
+          p.appendChild(el("div", "fb good", "✓ " + D.FEAR_AFTER)); say("@y_fearafter");
           var r = el("div", "row"); r.appendChild(btn("btn primary", k < list.length - 1 ? "לשלב הבא 🧗" : "סיום הטיפוס ✓", function () { SFX.tap(); k++; rung(); })); p.appendChild(r);
           SFX.right();
         }));
@@ -733,9 +785,10 @@
     var nm = el("input", "name-in"); nm.type = "text"; nm.maxLength = 30; nm.value = P.name || ""; nm.setAttribute("aria-label", "שם לתעודה");
     nm.addEventListener("input", function () { P.name = nm.value; persist(); });
     s4.appendChild(nm); c.appendChild(s4);
-    var hint = el("p", "muted"); var go = btn("btn primary big", "לפסגה! 🚩", summit);
+    var hint = el("p", "muted"); var go = btn("btn primary big", "לפסגה! 🚩", function () { if (go.disabled) return; summit(); });
     var r = el("div", "row"); r.appendChild(go); c.appendChild(r); c.appendChild(hint);
-    box.appendChild(c);
+    box.appendChild(c); say("@s5_t");
+    [[sw, ["@s5_week", "@s5_when"]], [s2, ["@s5_time", "@s5_who"]], [s3, ["@s5_sent", D.BRAVE_WORDS]], [s4, ["@s5_name"]]].forEach(function (x) { var h = x[0].querySelector("h3"); h.insertBefore(spk(x[1]), h.firstChild); });
     function check() {
       var n = P.steps.filter(function (x) { return x.trim(); }).length;
       go.disabled = n < 3 || !P.helpers.length || !P.week;
@@ -747,14 +800,14 @@
       P.steps = P.steps.filter(function (x) { return x.trim(); }).map(function (x) { return x.trim(); }); persist();
       SFX.learn(); box.innerHTML = "";
       var A = arena({ braveMax: 1 }); box.appendChild(A.root);
-      A.setVol(1, false); A.setBrave(1); A.say("עוד רגע פסגה…", false);
+      A.setVol(1, false); A.setBrave(1); A.say("עוד רגע פסגה…", false); say("@d_almost", "@s5_summit", "@s5_hold");
       var LX = el("div", "", ladderSVG(P.steps.length)); LX.style.cssText = "position:absolute;right:9%;width:22%;top:58px;bottom:12%;z-index:1"; A.scene.appendChild(LX);
       A.kid.style.right = "11%"; A.kid.style.width = "18%"; A.kid.style.bottom = "calc(12% + 50%)";
       var p = A.panel("<h3>🚩 פסגת הניסיתי</h3><p>" + tok("{בנית|בנית} סולם משלך, {בחרת|בחרת} זמן דאגה ו{תרגלת|תרגלת} כלים. נשאר רק לנעוץ את הדגל.") + "</p>");
       p.appendChild(holdBtn("🚩 החזיקו כדי לנעוץ את הדגל", 1500, function (b) {
         A.kid.style.bottom = "calc(12% + 62%)"; A.setVol(0, false);
         A.say("אני עדיין כאן, ואמשיך לשמור עלייך. מעכשיו אחכה לזמן הדאגה.".replace("עלייך", isM() ? "עליך" : "עלייך"), false);
-        A.kidSay(P.sentence || "ניסיתי!");
+        A.kidSay(P.sentence || "ניסיתי!"); say("@d_guard", P.sentence || "@kid_tried");
         SFX.fanfare(); confetti(true); sparks(b, 40); addPts(b, 50); save.done = true; persist();
         later(function () { finish(4, 3, D.CORE); }, 2600);
       }));
@@ -828,6 +881,7 @@
     c.appendChild(r);
     $("cert").innerHTML = ""; $("cert").appendChild(c);
     show("screen-cert"); confetti(true); SFX.fanfare(); updateHud();
+    say("@cert_t", "@cert_climb", "@pn_" + p.id, "@cert_reach", P.week ? "@cert_week" : null, P.week || null, "@mission1", "@mission2", "@core");
   }
 
   renderIntro();
