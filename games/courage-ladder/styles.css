@@ -420,3 +420,5 @@ img.yaeli{display:block;filter:drop-shadow(0 8px 6px rgba(0,0,0,.18));animation:
 .spk:active{transform:scale(.92)}
 .rate .top{align-items:center}
 @media (max-width:520px){.icon-btn{width:38px;height:38px;font-size:17px}}
+
+.scimg{display:block;width:100%;max-width:520px;aspect-ratio:16/10;object-fit:cover;border-radius:18px;margin:8px auto 10px;box-shadow:0 4px 14px rgba(0,0,0,.15)}

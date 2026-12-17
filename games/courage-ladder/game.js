@@ -88,6 +88,7 @@
   function vkey(x) {
     if (!x) return null;
     var g = isM() ? "_m" : "_f", tm = "_" + String(save.time || "").replace(":", "");
+    if (isM() && /^(al1|rp_fight|ok_new4)$/.test(AUD.text[vnorm(tok(x))] ? AUD.text[vnorm(tok(x))][0] : x.slice(1))) return null;
     if (x.charAt(0) === "@") { var b = x.slice(1), c = [b + tm + g, b + tm, b + g, b]; for (var i = 0; i < c.length; i++) if (AUD.have[c[i]]) return c[i]; return null; }
     var ks = AUD.text[vnorm(tok(x))]; if (!ks) return null;
     for (var j = 0; j < ks.length; j++) if (ks[j].slice(-2) === g) return ks[j];
@@ -116,6 +117,7 @@
     $("replayBtn").addEventListener("click", function () { say(vLast); });
     setVoice(voiceOn);
   }
+  function scImg(key) { return '<img class="scimg" src="img/sc/' + key + '.webp" alt="" onerror="this.remove()">'; }
   function spk(keys) { var b = btn("spk", "🔈", function (e) { e.stopPropagation(); say(keys); }); b.setAttribute("aria-label", "הקראה"); return b; }
 
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
@@ -373,6 +375,7 @@
       var it = items[idx], tries = 0, dvol = Math.max(1, 5 - Math.floor(cnt.s / 2));
       c.innerHTML = '<p class="lead">דאגוני צועק ״מה אם?!״ על הרבה דברים. לפעמים זו סכנה אמיתית, ולפעמים זו אזעקת שווא: לא נעים, אבל בטוח. מה זה כאן? (' + (idx + 1) + "/" + items.length + ")</p>";
       var md = el("div", "mini-dag", ART.dagoni(dvol, true) + '<div class="bubble shout pop">מה אם?!</div>'); c.appendChild(md);
+      c.appendChild(el("div", "", scImg("al" + (D.ALARMS.indexOf(it) + 1))).firstChild || document.createTextNode(""));
       c.appendChild(el("div", "sit", tok(it.t)));
       var ch = el("div", "choices"), fb = el("div");
       var bD = btn("choice danger", "🚨 סכנה אמיתית<small>נזהרים, קוראים למבוגר</small>", function () { answer(true, bD); });
@@ -700,7 +703,7 @@
         later(reality, 900);
       }
       function reality() {
-        var p = A.panel("<h3>דאגוני חשב… ומה קרה בסיפור?</h3>");
+        var p = A.panel("<h3>דאגוני חשב… ומה קרה בסיפור?</h3>" + (st.i >= 0 ? scImg(path().id + (st.i + 1)) : ""));
         var rc = el("div", "reality", '<div class="col exp"><b>📢 דאגוני חשב שיקרה:</b>' + tok(sd.worry) + '</div><div class="arr">⬅</div><div class="col act"><b>📖 מה קרה בסיפור:</b>' + tok(sd.ok) + "</div>");
         p.appendChild(rc);
         var alt = el("div", "col act hardcol", '<b>📖 ובסיפור אחר, קצת פחות נעים:</b>' + tok(sd.hard) + '<br><span class="tag">היה לא נעים, וגם עם זה אפשר להתמודד!</span>');
