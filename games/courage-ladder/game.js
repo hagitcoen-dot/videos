@@ -272,7 +272,7 @@
 
   function goStory(i) {
     var s = D.STORY[i];
-    $("storyArt").innerHTML = s.who === "dagoni" ? ART.dagoni(5, i === 1) : s.who === "yaeli" ? ART.yaeliImg() : ART.heroImg(kidSrc());
+    $("storyArt").innerHTML = s.who === "dagoni" ? ART.dagoni(5, i === 1) : s.who === "yaeli" ? ART.yaeliImg() : '<img class="scimg" src="img/mountain.webp" alt="">';
     $("storyText").innerHTML = s.text;
     $("storyDots").innerHTML = D.STORY.map(function (x, j) { return '<i class="' + (j <= i ? "on" : "") + '"></i>'; }).join("");
     if (s.who === "dagoni" && i === 1) SFX.shout();
