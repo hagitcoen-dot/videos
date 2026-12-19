@@ -171,7 +171,7 @@
   function title() {
     hud(); setGrey(false);
     root.innerHTML = '<div class="screen"><div class="scene">' + mapHTML({ grey: 'none' }) + sparkles(18) +
-      '<div class="title pop-in"><h1><span>אקו</span>וממלכת הרגעים</h1><div class="tag">רגע אחד הוא לא כל הסיפור</div></div>' +
+      '<div class="title pop-in"><h1>לא תמיד!<span>המסע של אקו</span></h1><div class="tag">רגע אחד הוא לא כל הסיפור</div></div>' +
       '<div class="cast"><img src="img/lior.webp" style="height:230px;margin-left:-30px" class="bob" alt="">' +
       '<img src="' + ECHO_IMG + '" style="height:120px;z-index:2;animation-delay:-.8s" class="bob" alt="">' +
       '<img src="img/omer.webp" style="height:230px;margin-right:-30px;animation-delay:-1.6s" class="bob" alt=""></div></div>' +
