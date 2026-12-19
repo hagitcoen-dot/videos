@@ -25,9 +25,36 @@ const SFX={
 };
 function engine(sp){const a=actx;if(!a)return;if(!eng){const o=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type="sawtooth";o2.type="square";f.type="lowpass";f.frequency.value=380;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(master);o.start();o2.start();eng={o,o2,g};}
  const t=a.currentTime;eng.o.frequency.setTargetAtTime(48+sp*9,t,.08);eng.o2.frequency.setTargetAtTime(24+sp*4.5,t,.08);eng.g.gain.setTargetAtTime(sp>.2?.05+sp*.006:0,t,.12);}
-function setSound(on){soundOn=on;if(master)master.gain.value=on?.5:0;$("soundBtn").textContent=on?"🔊":"🔇";$("soundBtn").setAttribute("aria-pressed",String(on));store.set("rgroad_sound",on?"1":"0");}
+function setSound(on){soundOn=on;if(!on&&typeof hush==="function")hush();if(master)master.gain.value=on?.5:0;$("soundBtn").textContent=on?"🔊":"🔇";$("soundBtn").setAttribute("aria-pressed",String(on));store.set("rgroad_sound",on?"1":"0");}
+if($("sayBtn"))$("sayBtn").onclick=()=>{ac();again();};
 $("soundBtn").onclick=()=>{ac();setSound(!soundOn);if(soundOn)SFX.ding();};
 setSound(soundOn);
+
+/* ---------- voice: her recorded narration (audio/*.mp3, list in audio.js) ---------- */
+const VO=window.VO||{have:[],alias:{},acts:{}},HAVE=new Set(VO.have);
+let voLast=[],voTok=0,voSrc=null,voNoWA=false;const voBuf={};
+const vk=k=>VO.alias[k]||k;
+/* one reusable <audio> element: once a tap has played it, changing src keeps working (new elements started from onended get blocked).
+   Web Audio is tried first; if fetch/decoding is refused (sandboxed frame), we fall back to the element. */
+const voEl=new Audio();voEl.preload="auto";
+function voUnlock(){if(voEl.dataset.ok)return;voEl.dataset.ok="1";voEl.src=vURL(VO.have[0]||"go");voEl.muted=true;const p=voEl.play();if(p)p.then(()=>{voEl.pause();voEl.muted=false;}).catch(()=>{voEl.muted=false;delete voEl.dataset.ok;});}
+addEventListener("pointerdown",voUnlock,true);addEventListener("keydown",voUnlock,true);
+const VOD=window.VOD||null;const vURL=k=>VOD&&VOD[k]?"data:audio/mpeg;base64,"+VOD[k]:"audio/"+k+".mp3";
+function vBytes(k){if(VOD&&VOD[k]){const b=atob(VOD[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return Promise.resolve(u.buffer);}return fetch("audio/"+k+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();});}
+function voLoad(k){const a=ac();if(!a||voNoWA)return Promise.reject();return voBuf[k]||(voBuf[k]=vBytes(k).then(b=>new Promise((res,rej)=>a.decodeAudioData(b,res,rej))).catch(e=>{delete voBuf[k];voNoWA=true;window.__voErr="wa:"+(e&&e.message||e);throw e;}));}
+function hush(){voTok++;if(voSrc){try{voSrc.onended=null;voSrc.stop();}catch(e){}voSrc=null;}voEl.onended=voEl.onerror=null;try{if(!voEl.muted)voEl.pause();}catch(e){}}
+function say(keys,done){hush();const tok=voTok;keys=keys.filter(Boolean).map(vk).filter(k=>HAVE.has(k));voLast=keys.slice();
+ if(!soundOn||!keys.length){if(done)done();return;}
+ const a=ac();if(!voNoWA)keys.forEach(k=>{voLoad(k).catch(()=>{});});
+ let i=0;
+ const viaEl=k=>{voEl.muted=false;voEl.onended=()=>setTimeout(next,160);voEl.onerror=()=>{window.__voErr="el-err:"+(voEl.error&&voEl.error.code);next();};voEl.src=vURL(k);const p=voEl.play();if(p)p.catch(e=>{window.__voErr="el-play:"+(e&&e.name);});};
+ const next=()=>{if(tok!==voTok)return;const k=keys[i++];if(!k){voSrc=null;if(done)done();return;}
+  if(a&&!voNoWA){voLoad(k).then(b=>{if(tok!==voTok)return;const src=a.createBufferSource();src.buffer=b;src.connect(a.destination);voSrc=src;src.onended=()=>{if(voSrc===src)voSrc=null;setTimeout(next,160);};src.start();}).catch(()=>{if(tok===voTok)viaEl(k);});}
+  else viaEl(k);};
+ next();}
+function again(){if(voLast.length)say(voLast.slice());}
+const actKey=l=>VO.acts[l];
+const rKey=r=>G.ROUNDS.indexOf(r)+1;
 document.addEventListener("pointerdown",()=>ac(),{passive:true});
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 
@@ -125,14 +152,14 @@ const goTap=e=>{if(mode!=="drive"||auto)return;if(e)e.preventDefault();auto=true
 pedal.addEventListener("click",goTap);pedal.addEventListener("pointerdown",goTap);
 addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter"||e.code==="ArrowLeft")&&mode==="drive"){goTap(e);}});
 car.addEventListener("click",()=>{SFX.honk();car.classList.remove("honk");void car.offsetWidth;car.classList.add("honk");});
-function drive(){mode="drive";auto=false;$("ov").hidden=true;pedal.hidden=false;pedal.classList.remove("down");trip();}
+function drive(){mode="drive";auto=false;$("ov").hidden=true;pedal.hidden=false;pedal.classList.remove("down");trip();if(stopI===0)say(["pedal"]);}
 function arrive(){mode="stop";holding=false;auto=false;pedal.classList.remove("down");pedal.hidden=true;speed=0;SFX.brake();buzz(40);
  if(stopI<N_STOPS){const th=things.find(t=>t.kind==="tl"&&t.i===stopI);setTL(th.el,"r");bigword("✋ עוצרים!");setTimeout(()=>openStop(stopI),1100);}
- else{bigword("🏁 הגענו!",true,1600);SFX.fanfare();confetti(true);setTimeout(decorate,1700);}}
+ else{say(["arrive"]);bigword("🏁 הגענו!",true,1600);SFX.fanfare();confetti(true);setTimeout(decorate,1700);}}
 
 /* ---------- overlay helpers ---------- */
 const panel=$("panel");
-function show(h){$("ov").hidden=false;panel.innerHTML=h;panel.scrollTop=0;panel.style.animation="none";void panel.offsetWidth;panel.style.animation="";}
+function show(h){hush();$("ov").hidden=false;panel.innerHTML=h;panel.scrollTop=0;panel.style.animation="none";void panel.offsetWidth;panel.style.animation="";}
 const F=(k,g)=>G.FEEL[k][g==="g"?1:0];
 const fimg=(k,g)=>"img/f_"+(k==="impatient"?"angry":k)+"_"+(g==="g"?"g":"b")+".webp";
 const miniTL=st=>`<span class="mini-tl" id="mtl"><span class="lamp r${st==="r"?" on":""}"></span><span class="lamp y${st==="y"?" on":""}"></span><span class="lamp g${st==="g"?" on":""}"></span></span>`;
@@ -151,29 +178,34 @@ function fb(title,line,soft,btn,cb){panel.querySelector(".fb")?.remove();panel.q
 let wrongs=0;
 function openStop(i){wrongs=0;if(i===N_STOPS-1)junction();else what(rounds[i],i);}
 function what(r,i){show(head("✋ עוצרים! מה קרה?","r",0)+`<figure class="scene"><img src="img/${r.img}.webp" alt="${esc(r.title)}"></figure><div class="ttl">${esc(r.title)}</div><p class="story">${esc(r.story)}</p>${i===0?'<p class="adult">👩‍👧 מבוגר מקריא את הסיפור, הילד/ה בוחר/ת</p>':""}<button class="go pulse" id="nx" type="button">הבנתי ←</button>`);
+ say(["stop","story"+rKey(r)]);
  $("nx").onclick=()=>{SFX.tap();feel(r,i);};}
 let felt=null;
 function feel(r,i){const keys=shuffle(r.fits).slice(0,i<2?2:3);felt=null;
  const who=r.g==="g"?"הילדה בסיפור אולי הרגישה":"הילד בסיפור אולי הרגיש";
  show(head(`💛 מה ${who}?`,"r",1)+mini(r)+`<p class="adult">כמה רגשות יכולים להתאים. בוחרים אחד</p><div class="opts${keys.length===3?" n3":""}" style="--n:${keys.length}">${keys.map(k=>`<button class="opt" type="button"><img src="${fimg(k,r.g)}" alt=""><span>${F(k,r.g)}</span></button>`).join("")}</div>`);
+ say([r.g==="g"?"q_feel_g":"q_feel_b"].concat(keys.map(k=>"fw_"+k+"_"+(r.g==="g"?"g":"b"))));
  panel.querySelectorAll(".opt").forEach((b,i)=>b.addEventListener("click",()=>{if(felt)return;felt=keys[i];b.classList.add("yes");panel.querySelectorAll(".opt").forEach(x=>{if(x!==b)x.style.opacity=".6";});SFX.right();sparks(b);flyStar(b);
   const others=keys.filter(k=>k!==felt).map(k=>G.NOUN[k]).join(" או ");
+  const ok=keys.filter(k=>k!==felt);say(["fits","feel_"+felt,"also_"+ok[0],ok[1]?"or_"+ok[1]:null,"allowed"]);
   fb("זה יכול להתאים 💛",`אפשר להרגיש ${G.NOUN[felt]}. אפשר להרגיש גם ${others}. כל הרגשות מותרים.`,0,"הבא ←",()=>thought(r));}));}
 function thought(r){const ord=shuffle(["red","green"]);
  show(head("✋ איזו מחשבה עוזרת?","r",2)+mini(r)+`<div class="opts" style="--n:2">${ord.map(c=>`<button class="opt bub" type="button"><span class="tag">${c==="green"?"🟢 מחשבה ירוקה":"🔴 מחשבה אדומה"}</span>${esc(r[c])}</button>`).join("")}</div>`);
- choose(ord.map(c=>c==="green"),b=>{panel.querySelectorAll(".bub").forEach(x=>{if(x!==b)x.classList.add("no");});greenLight(()=>fb("מחשבה ירוקה!","➡️ עכשיו בוחרים צעד",0,"הבא ←",()=>act(r)));},
-  ()=>fb("זאת מחשבה אדומה","היא מגדילה את הרגש הקשה. ננסה את השנייה?",1));}
+ say(["q_thought"].concat(ord.map(c=>c+rKey(r))));
+ choose(ord.map(c=>c==="green"),b=>{panel.querySelectorAll(".bub").forEach(x=>{if(x!==b)x.classList.add("no");});say(["green_ok"]);greenLight(()=>fb("מחשבה ירוקה!","➡️ עכשיו בוחרים צעד",0,"הבא ←",()=>act(r)));},
+  ()=>{say(["red_no"]);fb("זאת מחשבה אדומה","היא מגדילה את הרגש הקשה. ננסה את השנייה?",1);});}
 function greenLight(done){const m=$("mtl"),L=m.querySelectorAll(".lamp");SFX.lights();
  setTimeout(()=>{L[0].classList.remove("on");L[1].classList.add("on");},350);
  setTimeout(()=>{L[1].classList.remove("on");L[2].classList.add("on");sparks(L[2],18);const th=things.find(t=>t.kind==="tl"&&t.i===stopI);setTL(th.el,"g");},700);
  setTimeout(done,900);}
 function act(r){const ord=shuffle([r.good,r.bad]);
  show(head("➡️ מה כדאי לעשות?","g",3)+mini(r)+`<div class="opts" style="--n:2">${ord.map(a=>`<button class="opt wide" type="button"><img src="img/${a[0]}.webp" alt=""><span>${esc(a[1])}</span></button>`).join("")}</div>`);
- choose(ord.map(a=>a===r.good),()=>fb("צעד שעוזר! 💚",`גם כשיש ${G.NOUN[felt||r.fits[0]]}, אפשר לבחור צעד שעוזר. ${esc(r.tip)}`,0,"הבא ←",()=>reward()),()=>fb("זה לא עוזר לנו","ננסה את השני?",1));}
+ say(["q_act"].concat(ord.map(a=>actKey(a[1]))));
+ choose(ord.map(a=>a===r.good),()=>{say(["act_ok","when_"+(felt||r.fits[0]),"tip"+rKey(r)]);fb("צעד שעוזר! 💚",`גם כשיש ${G.NOUN[felt||r.fits[0]]}, אפשר לבחור צעד שעוזר. ${esc(r.tip)}`,0,"הבא ←",()=>reward());},()=>{say(["act_no"]);fb("זה לא עוזר לנו","ננסה את השני?",1);});}
 function reward(big){const st=big?"🏅":G.STICKERS[stopI%G.STICKERS.length];stickers.push(st);const n=Math.max(1,3-wrongs);
  show(`<div class="reward"><h2 class="ttl">${big?"עברת את הצומת הגדול!":"הרמזור ירוק!"}</h2><div class="st">${[0,1,2].map(i=>`<span style="animation-delay:${.2+i*.2}s;${i<n?"":"filter:grayscale(1);opacity:.3"}">⭐</span>`).join("")}</div>${carBox(true)}<p class="sub">קיבלת מדבקה ${st} והיא כבר על המכונית! 🎉</p><button class="go pulse" id="nx" type="button">🚗 נוסעים הלאה!</button></div>`);
- SFX.fanfare();confetti(true);setTimeout(()=>{SFX.ding();const ns=panel.querySelector(".stk.new");if(ns)sparks(ns,20);},900);drawCar();
- $("nx").onclick=()=>{SFX.honk();const th=things.find(t=>t.kind==="tl"&&t.i===stopI);th.done=true;setTL(th.el,"g");stopI++;bigword("➡️ ירוק! נוסעים",true);speed=5;drive();};}
+ SFX.fanfare();confetti(true);setTimeout(()=>say([big?"j_done":"reward"]),700);setTimeout(()=>{SFX.ding();const ns=panel.querySelector(".stk.new");if(ns)sparks(ns,20);},900);drawCar();
+ $("nx").onclick=()=>{SFX.honk();const th=things.find(t=>t.kind==="tl"&&t.i===stopI);th.done=true;setTL(th.el,"g");stopI++;say(["go"]);bigword("➡️ ירוק! נוסעים",true);speed=5;drive();};}
 
 /* ---------- junction: sort thoughts ---------- */
 function junction(){sortItems=[];let k=0;for(const r of shuffle(G.ROUNDS.filter(x=>!rounds.includes(x))).slice(0,4)){sortItems.push({r,c:k++%2?"green":"red"});}sortItems=shuffle(sortItems);sortStep(0);}
@@ -181,9 +213,10 @@ function sortStep(j){if(j>=sortItems.length){reward(true);return;}const it=sortI
  show(`<div class="dots">${sortItems.map((_,i)=>`<i class="${i<j?"ok":i===j?"on":""}"></i>`).join("")}</div><div class="qh">${miniTL("y")}<h2>🚦 הצומת הגדול: אדומה או ירוקה?</h2></div>${j===0?'<p class="adult">מחשבה אדומה מגדילה את הרגש הקשה. מחשבה ירוקה עוזרת לבחור צעד.</p>':""}
  <div class="sortq"><img src="img/${it.r.img}.webp" alt=""><div><b>${esc(it.r.title)}</b></div><div class="bub opt">${esc(it.r[it.c])}</div></div>
  <div class="bins"><button class="bin r" type="button" data-c="red"><span class="lamp r on">✋</span>מחשבה אדומה</button><button class="bin g" type="button" data-c="green"><span class="lamp g on">➡️</span>מחשבה ירוקה</button></div>`);
+ say((j===0?["j_t","j_rule"]:["j_q"]).concat([it.c+rKey(it.r)]));
  let lock=false;panel.querySelectorAll(".bin").forEach(b=>b.onclick=()=>{if(lock)return;
   if(b.dataset.c===it.c){lock=true;SFX.right();sparks(b,30);flyStar(b);const q=panel.querySelector(".sortq .bub");q.classList.add(it.c==="green"?"yes":"no");q.style.transition="transform .45s,opacity .45s";const a=center(q),c=center(b);q.style.transform=`translate(${c.x-a.x}px,${c.y-a.y}px) scale(.2)`;q.style.opacity="0";setTimeout(()=>sortStep(j+1),700);}
-  else{wrongs++;SFX.soft();b.classList.add("wob");setTimeout(()=>b.classList.remove("wob"),500);fb("נחשוב שוב",it.c==="green"?"המחשבה הזאת עוזרת לבחור צעד?":"המחשבה הזאת מגדילה את הרגש הקשה?",1);}});}
+  else{wrongs++;SFX.soft();b.classList.add("wob");setTimeout(()=>b.classList.remove("wob"),500);say([it.c==="green"?"j_no_g":"j_no_r"]);fb("נחשוב שוב",it.c==="green"?"המחשבה הזאת עוזרת לבחור צעד?":"המחשבה הזאת מגדילה את הרגש הקשה?",1);}});}
 
 /* ---------- finish: decorate + certificate ---------- */
 let sel=0;
@@ -193,15 +226,16 @@ function decorate(){mode="end";sel=0;placed=[];const D=G.DECOR;
   panel.querySelectorAll(".deck button").forEach(b=>b.onclick=()=>{SFX.tap();sel=+b.dataset.i;panel.querySelectorAll(".deck button").forEach(x=>x.classList.toggle("sel",x===b));});
   $("cb").onclick=e=>{if(placed.length>=14)return;const r=$("cb").getBoundingClientRect();const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;if(y>80)return;placed.push({s:D[sel],x,y});SFX.ding();const sp=document.createElement("span");sp.className="stk";sp.style.left=x+"%";sp.style.top=y+"%";sp.textContent=D[sel];$("cb").appendChild(sp);sparks(sp,10);};
   $("nx").onclick=()=>{SFX.tap();cert();};};
- render();}
+ render();say(["decorate"]);}
 function cert(){show(`<div class="cert"><div style="font-size:54px">🏆</div><h2>תעודת נהג/ת<br>הרמזור הירוק</h2><input class="name" id="kidName" maxlength="18" placeholder="השם שלי" aria-label="השם שלי" value="${esc(store.get("rgroad_name")||"")}">${carBox()}<p class="sub">⭐ ${stars} כוכבים</p>
  <div class="mission"><b>המשימה שלי השבוע 🚦</b>כשקורה משהו קשה:<br>✋ עוצרים · 🟢 מחפשים מחשבה ירוקה · ➡️ בוחרים צעד שעוזר</div></div><button class="go" id="again" type="button">🔄 נוסעים שוב</button>`);
- SFX.fanfare();confetti(true);setTimeout(()=>confetti(true),900);
+ SFX.fanfare();confetti(true);setTimeout(()=>confetti(true),900);setTimeout(()=>say(["cert","mission"]),600);
  $("kidName").oninput=e=>store.set("rgroad_name",e.target.value);$("again").onclick=()=>{SFX.tap();start();};}
 
 
 /* ---------- short animated intro "ירוק בלב / אדום בלב" ---------- */
 const HEART=c=>`<svg class="heart ${c}" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 86C20 64 2 46 2 26 2 12 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 10 25 24 0 20-18 38-48 60z"/></svg>`;
+const MV_KEYS=[["m1"],["m2"],["m3"],["m4"],["m5"],["m6"],["m7"]];
 const MOVIE=[
  {p:["f_happy_g"],h:"g",t:"לפעמים ירוק לנו בלב 💚"},
  {p:["r_climb_g","s201"],h:"g",t:"כי הצלחנו במשהו, או כי קרה לנו משהו נעים"},
@@ -220,7 +254,9 @@ function movie(done){let k=0,tm=null;
   m.h==="g"?note(784,.1,.3,"triangle",.1):note(330,.1,.35,"sine",.1);
   if(lastF){setTimeout(()=>{const L=panel.querySelectorAll(".mvtl .lamp");if(!L.length)return;SFX.lights();setTimeout(()=>{L[0].classList.remove("on");L[1].classList.add("on");},350);setTimeout(()=>{L[1].classList.remove("on");L[2].classList.add("on");sparks(L[2],18);},700);},900);
    $("nx").onclick=()=>{SFX.tap();done();};$("again").onclick=()=>{k=0;frame();};}
-  else{$("skip").onclick=e=>{e.stopPropagation();SFX.tap();done();};$("mv").onclick=()=>{k++;frame();};tm=setTimeout(()=>{if($("mv")){k++;frame();}},4600);}};
+  else{$("skip").onclick=e=>{e.stopPropagation();SFX.tap();done();};$("mv").onclick=()=>{k++;frame();};const adv=()=>{clearTimeout(tm);tm=setTimeout(()=>{if($("mv")){k++;frame();}},1300);};
+   if(soundOn&&MV_KEYS[k].every(x=>HAVE.has(x))){tm=setTimeout(()=>{if($("mv")){k++;frame();}},12000);say(MV_KEYS[k],adv);}else tm=setTimeout(()=>{if($("mv")){k++;frame();}},4600);}
+  if(lastF)say(MV_KEYS[k]);};
  frame();}
 /* ---------- start ---------- */
 function start(){mode="menu";stopI=0;dist=0;speed=0;stars=0;stickers=[];placed=[];drawCar();$("stars").textContent=0;pedal.hidden=true;
@@ -229,11 +265,13 @@ function start(){mode="menu";stopI=0;dist=0;speed=0;stars=0;stickers=[];placed=[
  show(`<h1 class="title"><span class="r">מחשבה אדומה,</span><br><span class="g">מחשבה ירוקה</span></h1><p class="sub">🚦 נוסעים בכביש הרמזורים</p><p class="sub" style="font-weight:800">איזו מכונית שלי?</p>
  <div class="cars">${CARS.map((c,i)=>`<button type="button" class="${i===ci?"sel":""}" data-i="${i}" aria-label="מכונית ${i+1}">${carSVG(c)}</button>`).join("")}</div><button class="go pulse" id="nx" type="button">▶ מתחילים</button>`);
  panel.querySelectorAll(".cars button").forEach(b=>b.onclick=()=>{carColor=CARS[+b.dataset.i];store.set("rgroad_car",b.dataset.i);drawCar();SFX.honk();panel.querySelectorAll(".cars button").forEach(x=>x.classList.toggle("sel",x===b));});
+ say(["title","pick_car"]);
  $("nx").onclick=()=>{SFX.whoosh();movie(intro);};}
 function intro(){show(`<h2 class="title" style="font-size:clamp(28px,6vw,40px)">איך נוסעים?</h2>
  <div class="rule"><span class="lamp r on">✋</span><div>אדום: עוצרים<small>מה קרה? מה אפשר להרגיש? איזו מחשבה עוזרת?</small></div></div>
  <div class="rule"><span class="lamp g on">➡️</span><div>ירוק: בוחרים צעד<small>מחשבה ירוקה עוזרת לבחור צעד שעוזר</small></div></div>
  <p class="heart">💛 כל הרגשות מותרים!</p><button class="go pulse" id="nx" type="button">🚗 יאללה, נוסעים!</button><button class="skip" id="rew" type="button">🎬 לסרטון</button>`);
+ say(["rules_t","rule_r","rule_g","rule_heart"]);
  $("nx").onclick=()=>{SFX.honk();drive();};$("rew").onclick=()=>{SFX.tap();movie(intro);};}
 $("homeBtn").onclick=()=>{SFX.tap();start();};
 scenery();drawCar();start();

@@ -178,6 +178,8 @@ button:focus-visible,input:focus-visible{outline:4px solid #2d6cff;outline-offse
 .mission b{display:block;font-size:21px}
 .fly{position:fixed;z-index:60;font-size:34px;pointer-events:none;transition:left .75s cubic-bezier(.5,0,.6,1),top .75s cubic-bezier(.4,-.4,.6,1),transform .75s}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
+@media (min-aspect-ratio:1/1) and (max-height:900px){.ov{padding-top:62px}.scene img{aspect-ratio:auto;height:34vh}.ttl{margin:6px 0 2px}.opt img{width:auto;height:min(21vh,170px);max-width:100%}.fb{margin-top:8px;padding:8px 14px}.cert .carbox{width:min(260px,70%)}.cert{padding:10px}}
+@media (min-aspect-ratio:1/1) and (max-height:650px){.ov{padding-top:56px}.scene img{height:28vh}.opt img{height:16vh}.cert .carbox{width:190px}.cert h2{font-size:24px}.mv .pics img{max-height:30vh}}
 @media (max-width:560px){#stage{--road:120px}.opts.n3{--n:3!important;gap:7px}.opt{padding:6px;border-radius:16px}#trip .d{width:20px;height:20px}#trip .ln{max-width:12px}.ib{width:42px;height:42px;font-size:20px}.pill{font-size:17px;padding:6px 10px}.bub{padding:16px 12px;min-height:96px}}
 @media (max-aspect-ratio:3/4){#stage{--road:24vh}#town{height:36vh}#hills{height:24vh;bottom:calc(var(--road) + 22vh)}#car{width:50vw;left:46%}.tl .pole{height:20vh}.star-o{font-size:40px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
@@ -197,6 +199,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #2d6cff;outline-offse
   <button class="ib" id="homeBtn" type="button" aria-label="להתחלה">🏠</button>
   <div id="trip" aria-label="הדרך"></div>
   <span class="pill" id="starPill">⭐ <b id="stars">0</b></span>
+  <button class="ib" id="sayBtn" type="button" aria-label="להקשיב שוב">🗣️</button>
   <button class="ib" id="soundBtn" type="button" aria-label="צלילים">🔊</button>
 </div>
 <div id="bigword"></div>
@@ -204,7 +207,8 @@ button:focus-visible,input:focus-visible{outline:4px solid #2d6cff;outline-offse
 <div id="ov" class="ov"><div class="panel" id="panel"></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <script src="data.js?v=20261208"></script>
-<script src="game.js?v=20261208"></script>
+<script src="audio.js?v=20261220"></script>
+<script src="game.js?v=20261220"></script>
 <script src="../back.js" data-pos="below" defer></script>
 <script src="../more-videos.js?v=1" data-game="traffic-light-road" data-after=".cert ~ #again" defer></script>
 </body>
