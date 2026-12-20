@@ -27,8 +27,9 @@ for n, r in enumerate(good):
     prev_end = good[n-1]["b"] if n else 0.0; next_start = good[n+1]["a"] if n+1 < len(good) else dur
     r["cut_a"] = max(r["a"] - 0.12, (prev_end + r["a"]) / 2 if n else max(0, r["a"] - 0.12))
     r["cut_b"] = min(r["b"] + 0.25, (r["b"] + next_start) / 2 if n+1 < len(good) else min(dur, r["b"] + 0.25))
-    subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{r['cut_a']:.3f}","-to",f"{r['cut_b']:.3f}","-i",wav,
-        "-af","afade=t=in:d=0.02,afade=t=out:st=%.3f:d=0.05" % max(0, r["cut_b"]-r["cut_a"]-0.05),
-        "-ac","1","-ar","24000","-c:a","libmp3lame","-b:a","64k",f"{out}/{r['key']}.mp3"], check=True)
+    tmp = out + "/_tmp.wav"   # cut first (output-side seek: these wavs seek wrongly with input-side -ss), then fade+encode
+    subprocess.run(["ffmpeg","-v","error","-y","-i",wav,"-ss",f"{r['cut_a']:.3f}","-to",f"{r['cut_b']:.3f}","-ac","1","-ar","24000",tmp], check=True)
+    subprocess.run(["ffmpeg","-v","error","-y","-i",tmp,"-af","afade=t=in:d=0.02,afade=t=out:st=%.3f:d=0.05" % max(0, r["cut_b"]-r["cut_a"]-0.05),
+        "-c:a","libmp3lame","-b:a","64k",f"{out}/{r['key']}.mp3"], check=True)
 json.dump(res, open(out + "/report.json", "w"), ensure_ascii=False, indent=1)
 print(sum(r["ok"] for r in res), "of", len(res), "cut; weak:", [(r["key"], r["score"]) for r in res if not r["ok"] or r["score"] < 0.85])
