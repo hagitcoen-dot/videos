@@ -247,7 +247,7 @@ function outcome(o){
   $("outText").innerHTML = quoteHTML(o.out) + replayBtn();
   $("meters").innerHTML = '<p class="m-head">מה כל אחד אולי מרגיש?</p>' + d.roles.map(function(r,ri){
     var v=o.m[ri];
-    return '<div class="meter"><div class="m-who">'+A.headSVG(r, MOODS[v])+'<span>'+esc(M.castShort[r])+'</span></div><div class="m-track" role="img" aria-label="'+esc(M.castShort[r])+': '+(v+1)+' מתוך 5"><div class="m-fill lv'+v+'" style="--w:'+((v+1)*20)+'%"></div><span class="m-face" style="--p:'+(v*25)+'%">'+FACES[v]+'</span></div></div>';
+    return '<div class="meter"><div class="m-who">'+(IMG['face-'+r+'-'+MOODS[v]]?pic('face-'+r+'-'+MOODS[v],'','head'):A.headSVG(r, MOODS[v]))+'<span>'+esc(M.castShort[r])+'</span></div><div class="m-track" role="img" aria-label="'+esc(M.castShort[r])+': '+(v+1)+' מתוך 5"><div class="m-fill lv'+v+'" style="--w:'+((v+1)*20)+'%"></div><span class="m-face" style="--p:'+(v*25)+'%">'+FACES[v]+'</span></div></div>';
   }).join("");
   $("outWhy").innerHTML = '<span class="why-ic">💡</span>'+esc(o.why);
   var skill = o.k==="skill"||o.k==="alt";
