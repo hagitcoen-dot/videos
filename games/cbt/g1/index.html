@@ -10,7 +10,7 @@
 <title>מחשבה או עובדה?</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="gfonts/fonts.css">
-<script src="audio/recorded.js?v=2"></script>
+<script src="audio/recorded.js?v=3"></script>
 <style>
 /* Layout: a storybook kids' game. Intro story with Ori the owl, then a winding trail map of 6 stations, then card-sorting at each station. Single bright daytime theme by choice. */
 :root{
@@ -463,12 +463,25 @@ const SFX={
  unlock:()=>{tone(988,0,.1,'square',.09);tone(1319,.09,.3,'square',.09);tone(1976,.2,.35,'sine',.08)},
  pop:()=>tone(400,0,.08,'sine',.15,900)
 };
-/* ---- recorded voices (Hagit's recordings of Kami and Buei) ---- */
-let voice=null;
-function stopRec(){if(voice){try{voice.pause()}catch(e){}voice=null}}
-function playKey(k){stopRec();const f=k&&window.REC&&window.REC[k];if(!f||muted)return;voice=new Audio((window.REC_URL&&window.REC_URL[f])||'audio/rec/'+f+'.mp3');voice.play().catch(()=>{})}
-function playRec(q){playKey(q&&q.s)}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.id==='next'||b.id==='toMap'||b.id==='doneMap'))stopRec()},true);
+/* ---- recorded voices (Hagit's recordings: Uri, narrator, Kami, Buei) ---- */
+let voice=null,vq=[];
+const vnorm=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\u2B50\uFE0F]/gu,'').replace(/\s+/g,' ').trim();
+const vsrc=f=>(window.REC_URL&&window.REC_URL[f])||'audio/rec/'+f+'.mp3';
+const voFile=txt=>window.VO&&window.VO[vnorm(txt)];
+function stopRec(){vq=[];if(voice){try{voice.pause()}catch(e){}voice=null}}
+function vnext(){if(muted){vq=[];return}const f=vq.shift();if(!f){voice=null;return}const a=new Audio(vsrc(f));voice=a;a.onended=()=>{if(voice===a)setTimeout(()=>{if(voice===a)vnext()},250)};a.play().catch(()=>{if(voice===a)voice=null})}
+function playFiles(fs,keep){if(!keep)stopRec();fs=fs.filter(Boolean);if(!fs.length||muted)return;const idle=!voice;vq.push(...fs);if(idle||!keep)vnext()}
+function speak(...txts){playFiles(txts.map(voFile))}
+function playKey(k){playFiles([k&&window.REC&&window.REC[k]])}
+function playRec(q){ // feedback explanation: Kami/Buei by card, otherwise Uri
+  const f=q.kind==='c'&&window.REC&&window.REC[q.s];playFiles([f||voFile(q.e)])}
+function speakMap(txt){let f=voFile(txt);if(f)return playFiles([f]);
+  const m=String(txt).replace(/^התחנה פתוחה · /,'');f=voFile(m);if(f)return playFiles([f]);
+  const sfx=' לחצו עליה כדי להמשיך.';if(m.endsWith(sfx))playFiles([voFile(m.slice(0,-sfx.length)),voFile(sfx.trim())])}
+function cardFiles(q,first){const fs=[];if(first)fs.push(voFile(cur().intro));
+  if(q.firstInScene){if(q.kind==='f'&&window.REC&&window.REC[q.sc])fs.push(window.REC[q.sc]);else fs.push(voFile(q.sc))}
+  if(q.kind==='f'){fs.push(voFile(q.q));q.o.forEach(o=>fs.push(voFile(o)))}else fs.push(voFile(q.s));return fs}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.id==='toMap'||b.id==='doneMap'||b.id==='introSkip'))stopRec()},true);
 function setMute(m){muted=m;if(m)stopRec();prog.muted=m;store.set(prog);$('mute').textContent=m?'🔇':'🔊';$('mute').setAttribute('aria-label',m?'הפעלת צלילים':'השתקת צלילים')}
 $('mute').onclick=()=>{setMute(!muted);if(!muted)SFX.pop()};setMute(muted);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('choice')&&b.id!=='mute')SFX.click()},true);
@@ -506,6 +519,7 @@ function renderIntro(){
   $('introDots').innerHTML=INTRO.map((_,k)=>`<i class="${k===introI?'on':''}"></i>`).join('');
   $('introNext').textContent=introI===INTRO.length-1?'בואו ננסה! 🔍':'המשך';
   bounce('owlIntro','hop');
+  speak(s.t.map(vnorm).join(' '));
 }
 $('introNext').onclick=()=>{if(introI<INTRO.length-1){introI++;renderIntro()}else{prog.seenIntro=true;store.set(prog);startStation(-1)}};
 $('introSkip').onclick=()=>{prog.seenIntro=true;store.set(prog);openMap()};
@@ -558,7 +572,7 @@ function openMap(){
     if(b){b.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});setTimeout(()=>{b.classList.add('unlocking');SFX.unlock();const [x,y]=center(b.querySelector('.disc'));burst(x,y,40,7);$('mapTitle').textContent='🔓 תחנה חדשה נפתחה!';say('mapMsg',DESC[n]+' לחצו עליה כדי להמשיך.');bounce('owlMap','hop')},600)}
   }
 }
-function say(id,txt){$(id).textContent=txt}
+function say(id,txt){$(id).textContent=txt;if(id==='mapMsg'&&!$('mapView').hidden||id==='mapMsg')speakMap(txt);if(id==='doneMsg'){const p=['בלשים אמיתיים!','כמעט מושלם!','כל ניסיון מחזק את השריר של הבלש. אפשר לשחק שוב ולאסוף עוד כוכבים.'].find(x=>txt.endsWith(x));if(p)speak(p)}}
 
 /* play */
 const PRAISE=['בול! 🎯','מדויק! ✨','עין של בלש! 🔍','צילום מושלם! 📸','יפה מאוד! 🌟','כל הכבוד! 💫'];
@@ -589,7 +603,7 @@ function deal(first){
   $('qDots').innerHTML=deck.map((_,k)=>`<i class="${k<=qi?'on':''}"></i>`).join('');$('qLabel').textContent=`${isF?'שאלת בלש':'משפט'} ${qi+1} מתוך ${deck.length}`;
   if(!first)say('owlSays',isF?'שאלת בלש! 🔍 חשבו על הסצנה.':q.firstInScene?'סצנה חדשה! מה ידוע כאן?':'ועכשיו, עוד משפט מאותו רגע.');
   $('fb').hidden=true;
-  if(q.kind==='f'&&q.firstInScene&&window.REC&&window.REC[q.sc])setTimeout(()=>playKey(q.sc),400);else stopRec();
+  {const fs=cardFiles(q,first);stopRec();setTimeout(()=>playFiles(fs),first?350:250)}
 }
 function mark(b,good){b.classList.add(good?'mark-ok':'mark-no');const m=document.createElement('span');m.className='mk '+(good?'ok':'no');m.textContent=good?'✓':'✗';m.setAttribute('aria-hidden','true');b.append(m)}
 function pick(cat){const q=deck[qi];answer($(BTN[cat]),cat===q.a)}
@@ -601,7 +615,7 @@ function answer(btn,ok){
     tries++;streak=0;$('combo').hidden=true;SFX.wrong();card.classList.add('shake');mark(btn,false);btn.disabled=true;
     if(tries===1){ // hint + another try
       $('fb').className='fb hint';$('fbTitle').textContent='🔍 רמז מאורי';{const c=isF?'fact':q.a;$('fbChar').hidden=c===X;if(c!==X)$('fbChar').src=c===T?BUEI_IMG:KAMI_IMG}
-      $('fbText').textContent=isF?q.h:HINT[q.a];
+      $('fbText').textContent=isF?q.h:HINT[q.a];speak(isF?q.h:HINT[q.a]);
       $('next').hidden=true;$('fb').hidden=false;
       say('owlSays',GENTLE[Math.floor(Math.random()*GENTLE.length)]+' נסו שוב, יש לכם עוד ניסיון.');bounce('owlPlay','tilt');
       $('fb').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});
@@ -676,7 +690,7 @@ function showFinale(){
   $('finalStars').textContent='⭐'.repeat(Math.min(total,18));
   $('finalCount').textContent=`אספתם ${total} כוכבים מתוך ${STATIONS.length*3}`;
   $('finalCount').textContent+=` ו־${prog.points} יהלומים 💎`;
-  show('finale');SFX.fanfare();setTimeout(SFX.fanfare,900);rain(150);setTimeout(()=>banner('בלשי מחשבות! 🏆'),300);
+  show('finale');SFX.fanfare();setTimeout(()=>speak('עברתם את כל יער המחשבות וגיליתם מחשבות מחופשות!',$('owlFinal2').parentElement.querySelector('.bubble').textContent),1800);setTimeout(SFX.fanfare,900);rain(150);setTimeout(()=>banner('בלשי מחשבות! 🏆'),300);
 }
 $('finalMap').onclick=openMap;
 
