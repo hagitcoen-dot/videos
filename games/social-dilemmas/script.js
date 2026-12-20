@@ -5,8 +5,9 @@ var G = window.GAME_DATA, M = G.meta, DL = G.dilemmas, A = window.ART;
 var $ = function(id){ return document.getElementById(id); };
 var SCREENS = ["s-start","s-cast","s-howto","s-map","s-scene","s-choose","s-out","s-badge","s-reflect","s-world","s-tools","s-cert"];
 var FACES = ["😢","😟","😐","🙂","😄"];
+function BI(k){ return IMG["badge-"+k] ? pic("badge-"+k,"","bimg") : BICON0[k]; }
 var MOODS = ["cry","sad","worried","calm","happy"];
-var BICON = {assert:"📣", empathy:"💛", compromise:"⚖️", help:"🦉", sorry:"🌷", include:"🧩"};
+var BICON0 = {assert:"📣", empathy:"💛", compromise:"⚖️", help:"🦉", sorry:"🌷", include:"🧩"};
 var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 var S = {i:0, tried:{}, badges:{}, stars:0, cur:null, muted:false};
 try { S.muted = localStorage.getItem("sd-muted")==="1"; } catch(e){}
@@ -205,7 +206,7 @@ function mapScreen(){
   if (cw<3) say([["u_w"+cw, document.querySelector(".world.now")]]);
 }
 function worldIcon(wi){
-  var ic=["🏫","⚽","📱"][wi]; return '<span>'+ic+'</span>';
+  if (IMG["world-"+(wi+1)]) return pic("world-"+(wi+1),"","wimg"); var ic=["🏫","⚽","📱"][wi]; return '<span>'+ic+'</span>';
 }
 function kick(d){ var ds=inWorld(d.w); return M.worlds[d.w].name+" · "+(ds.indexOf(d)+1)+" מתוך 4"; }
 function sceneScreen(){
@@ -263,7 +264,7 @@ function outcome(o){
 }
 function badgeScreen(key){
   var b=M.badges[key]; S.badges[key]=(S.badges[key]||0)+1;
-  $("badgeBig").innerHTML = '<div class="medal"><span>'+BICON[key]+'</span></div>'+(S.badges[key]>1?'<div class="lvl">פעם '+S.badges[key]+'</div>':'');
+  $("badgeBig").innerHTML = '<div class="medal"><span>'+BI(key)+'</span></div>'+(S.badges[key]>1?'<div class="lvl">פעם '+S.badges[key]+'</div>':'');
   $("badgeName").textContent = "תג "+b.name;
   $("badgeTip").textContent = b.tip;
   title("תג חדש!"); show("s-badge", ["b-badge"]); say(["b_"+key], 900);
@@ -271,7 +272,7 @@ function badgeScreen(key){
 }
 function reflectScreen(){
   var d=DL[S.i], tried=S.tried[d.id]||[];
-  $("thinkArt").innerHTML = charArt("owl","curious");
+  $("thinkArt").innerHTML = IMG["think"] ? pic("think","","charpic") : charArt("owl","curious");
   $("ideaText").hidden=true; $("ideaText").textContent=d.idea; $("ideaBtn").hidden=false;
   var left = d.opts.length - tried.length;
   var last = S.i===DL.length-1, endWorld = !DL[S.i+1] || DL[S.i+1].w!==d.w;
@@ -283,7 +284,7 @@ function reflectScreen(){
 $("ideaBtn").addEventListener("click", function(){ SND.tap(); $("ideaText").hidden=false; $("ideaBtn").hidden=true; queueFit(); say([["i_"+DL[S.i].id, $("ideaText")]], 200); });
 function worldDone(w){
   var ds=inWorld(w);
-  $("worldDoneArt").innerHTML = ["dubi","me","nuni"].map(function(k){ return charArt(k,"happy"); }).join("");
+  $("worldDoneArt").innerHTML = IMG["world-done"] ? pic("world-done","","wdpic") : ["dubi","me","nuni"].map(function(k){ return charArt(k,"happy"); }).join("");
   $("worldDoneTitle").textContent = "עולם "+M.worlds[w].name;
   var s=""; for (var k=0;k<4;k++) s+='<span style="--d:'+(k*0.15)+'s">★</span>'; $("worldStars").innerHTML=s;
   var got=ds.filter(function(d){ var t=S.tried[d.id]||[]; return t.indexOf("skill")>=0||t.indexOf("alt")>=0; }).length;
@@ -294,13 +295,13 @@ function worldDone(w){
 function toolsScreen(){
   $("tools").innerHTML = M.badgeOrder.map(function(k){
     var b=M.badges[k], n=S.badges[k]||0;
-    return '<div class="tool'+(n?" on":"")+'"><div class="t-ic">'+BICON[k]+'</div><div class="t-tx"><b>'+esc(b.name)+(n?' <i>✓</i>':'')+'</b><span>'+esc(b.tip)+'</span></div></div>';
+    return '<div class="tool'+(n?" on":"")+'"><div class="t-ic">'+BI(k)+'</div><div class="t-tx"><b>'+esc(b.name)+(n?' <i>✓</i>':'')+'</b><span>'+esc(b.tip)+'</span></div></div>';
   }).join("");
   title("ארגז הכלים"); show("s-tools", ["b-tools"]); SND.star(); say(["u_tools"]);
 }
 function certScreen(){
   var keys=M.badgeOrder.filter(function(k){ return S.badges[k]; });
-  $("certBadges").innerHTML = M.badgeOrder.map(function(k){ return '<span class="cb'+(S.badges[k]?" on":"")+'" title="'+esc(M.badges[k].name)+'">'+BICON[k]+'</span>'; }).join("");
+  $("certBadges").innerHTML = M.badgeOrder.map(function(k){ return '<span class="cb'+(S.badges[k]?" on":"")+'" title="'+esc(M.badges[k].name)+'">'+BI(k)+'</span>'; }).join("");
   var dt=new Date(); var ds=dt.getDate()+"."+(dt.getMonth()+1)+"."+dt.getFullYear();
   $("certMeta").textContent = "★ "+S.stars+" כוכבים · "+keys.length+" מתוך 6 תגים · "+ds;
   title("התעודה"); show("s-cert", ["b-print","b-again"]); SND.fanfare(); confetti(160, true); say(["u_cert"], 1500);
