@@ -70,19 +70,26 @@ function stopMusic(){ musOn=false; clearTimeout(musT); if(MUS&&AC) MUS.gain.setT
 
 /* narration (recorded mp3, audio/<key>.mp3) */
 var HAVE=(window.SD_AUD&&window.SD_AUD.have)||{};
+/* Hagit's own recordings (audio/rec/<clip>.mp3), per character; a line uses them only when every clip of it exists */
+var REC=window.SD_REC||{seq:{},have:{}};
+function expand(it){
+  var seq=REC.seq[it.k];
+  if(seq&&seq.length&&seq.every(function(c){ return REC.have[c]; })) return seq.map(function(c){ return {src:"audio/rec/"+c+".mp3", el:it.el}; });
+  return HAVE[it.k]?[{src:"audio/"+it.k+".mp3", el:it.el}]:[];
+}
 var V={a:null, q:[], busy:false, last:[], t:0};
 function vClear(){ [].forEach.call(document.querySelectorAll(".reading"), function(e){ e.classList.remove("reading"); }); }
 function vStop(){ clearTimeout(V.t); V.q=[]; if(V.a){ V.a.pause(); } V.busy=false; vClear(); musicLevel(); }
 function vNext(){
   vClear(); if(!V.q.length||!S.voice){ V.busy=false; musicLevel(); return; }
-  var it=V.q.shift(); if(!HAVE[it.k]){ vNext(); return; }
+  var it=V.q.shift();
   if(!V.a){ V.a=new Audio(); V.a.addEventListener("ended", function(){ V.t=setTimeout(vNext, 350); }); V.a.addEventListener("error", function(){ V.t=setTimeout(vNext, 30); }); }
-  V.a.src="audio/"+it.k+".mp3"; if(it.el) it.el.classList.add("reading");
+  V.a.src=it.src; if(it.el) it.el.classList.add("reading");
   V.busy=true; musicLevel(); var p=V.a.play(); if(p&&p.catch) p.catch(function(){ V.busy=false; vClear(); musicLevel(); });
 }
 /* say([key | [key, element]], ...) */
 function say(list, delay){ vStop(); V.last=list; if(!S.voice) return;
-  V.q=list.map(function(x){ return typeof x==="string"?{k:x}:{k:x[0],el:x[1]}; }); V.t=setTimeout(vNext, delay==null?450:delay); }
+  V.q=[].concat.apply([], list.map(function(x){ return expand(typeof x==="string"?{k:x}:{k:x[0],el:x[1]}); })); V.t=setTimeout(vNext, delay==null?450:delay); }
 function setIcons(){
   $("muteBtn").textContent = S.muted?"🔇":"🔊"; $("muteBtn").setAttribute("aria-label", S.muted?"הפעלת צלילים":"השתקת צלילים"); $("muteBtn").setAttribute("aria-pressed", S.muted?"true":"false");
   $("musicBtn").classList.toggle("off", !S.music); $("musicBtn").setAttribute("aria-label", S.music?"כיבוי מוזיקה":"הפעלת מוזיקה"); $("musicBtn").setAttribute("aria-pressed", S.music?"false":"true");
