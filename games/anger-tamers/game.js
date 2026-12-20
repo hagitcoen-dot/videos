@@ -25,10 +25,13 @@
   }
   function top() { window.scrollTo({ top: 0, behavior: "smooth" }); }
   function hebNum(n) { return n; }
+  /* הקראה מוקלטת: רק ברמת פרדי. V([...]) מקבל "@key" או טקסט שמופיע במסך */
+  function V(list, done) { if (window.VOX && VOX.on) VOX.say(list, done); else if (done) done(); }
+  function vOn() { if (!window.VOX) return; VOX.on = LV === "young" && VOX.has("@title"); if (!VOX.on) VOX.hush(); var b = $("#sayBtn"); if (b) b.hidden = !VOX.on; }
 
   /* ---------- מסך פתיחה: בחירת רמה ---------- */
   function start() {
-    LV = null; hud();
+    LV = null; hud(); vOn();
     app.innerHTML = '<h1 class="hero-title">מאלפי הכעס</h1><p class="sub">משחק על כעס: מה הוא מספר, איך שמים לב אליו, ומה בוחרים לעשות איתו</p>' +
       '<div class="pick">' +
       '<button class="pick-card" data-lv="young" type="button"><span class="mnt" data-k="elephant"></span><h2>פרדי הפיל</h2><p>משפטים קצרים ושתי אפשרויות בכל שאלה.</p><span class="tag">לשחק עם פרדי הפיל 🐘</span></button>' +
@@ -37,7 +40,7 @@
     $$(".mnt").forEach(function (m) { mount(m, m.dataset.k); });
     $$(".pick-card").forEach(function (b) {
       b.addEventListener("click", function () {
-        LV = b.dataset.lv; D = DATA[LV]; loadP(); hud(); FUN.sfx("unlock");
+        LV = b.dataset.lv; D = DATA[LV]; loadP(); hud(); vOn(); FUN.sfx("unlock");
         if (P.seenIntro) map(); else intro(0);
       });
     });
@@ -54,6 +57,7 @@
       (i === D.intro.length - 1 ? '<div class="msg-box">💡 ' + esc(D.msg) + '</div>' : "") +
       '<div class="dots">' + dots + '</div><button class="btn fire" id="nx" type="button">' + (i < D.intro.length - 1 ? "המשך ←" : "יוצאים לדרך! 🗺️") + '</button></div>';
     FUN.sfx("pop");
+    V(i === D.intro.length - 1 ? [D.intro[i], "@msg"] : [D.intro[i]]);
     if (i < 2) ACT = mount($("#hA"), heroKind());
     if (i === 1) {
       // הכעס עולה, ואז רואים מה נשבר: הסצנה המצוירת נכנסת בהדרגה
@@ -92,6 +96,8 @@
       n.style.right = (100 - p[0]) + "%"; n.style.top = p[1] + "%";
       if (!n.dataset.final) n.querySelector(".fun-node-ball").insertAdjacentHTML("beforeend", '<i class="nb">' + (k + 1) + '</i>');
     });
+    if (justUnlocked != null && justUnlocked < STATIONS.length) V(["@st" + (justUnlocked + 1)]);
+    else if (!map.said) { map.said = 1; V(["@map"]); } else if (window.VOX) VOX.hush();
     var b = document.createElement("div"); b.className = "row mt";
     b.innerHTML = '<button class="btn ghost small" type="button" id="story">📖 הסיפור</button><button class="btn ghost small" type="button" id="swap">🔄 החלפת דמות</button>';
     app.appendChild(b);
@@ -103,8 +109,9 @@
   var S = null; // מצב התחנה הנוכחית
   function runStation(i) {
     S = { i: i, right: 0, total: 0, heat: 0, steps: buildSteps(i), at: 0, xp0: P.xp };
-    streak = 0; nextStep();
+    streak = 0; S.intro = ["@st" + (i + 1)]; nextStep();
   }
+  function V2(list) { var pre = S && S.intro || []; if (S) S.intro = null; V(pre.concat(list)); }
   function frame(title, inner) {
     var st = STATIONS[S.i], n = S.steps.length;
     var prog = ""; for (var k = 0; k < n; k++) prog += '<i class="' + (k < S.at ? "on" : "") + '"></i>';
@@ -178,17 +185,19 @@
         S.total++; S.heat = 2;
         var box = frame("", '<div class="story-txt"><small>מה קרה?</small>' + esc(it.story) + '</div><p class="q">מה היה חשוב ל' + D.hero + '?</p>');
         var order = shuffle(it.opts.map(function (o, k) { return k; }));
+        V2([it.story, "@s1_q"].concat(order.map(function (k) { return "פרדי " + it.opts[k]; })));
         choice(box, order.map(function (k) { return it.opts[k]; }), function (k) { return order[k] === it.a; }, function () {
           fb(box, "good", "✅ נכון!<br>💬 <b>" + esc(it.tells) + "</b>");
-          if (!it.detail) return nextBtn(box);
+          if (!it.detail) { V(["@right", it.tells]); return nextBtn(box); }
           S.total++;
           var q2 = document.createElement("div"); q2.className = "detail"; q2.innerHTML = '<p class="q">🔎 איזה פרט בסיפור עזר לכם לבחור?</p>'; box.appendChild(q2);
           var ord2 = shuffle(it.detail.opts.map(function (o, k) { return k; }));
+          V(["@right", it.tells, "@s1_dq"].concat(ord2.map(function (k) { return it.detail.opts[k]; })));
           choice(q2, ord2.map(function (k) { return it.detail.opts[k]; }), function (k) { return ord2[k] === it.detail.a; }, function () {
             fb(box, "good", "✅ נכון!<br>💬 <b>" + esc(it.tells) + "</b><br>🔎 הפרט הזה מראה מה השתבש, ולכן מה היה חשוב ל" + D.hero + ".");
-            box.appendChild(box.querySelector(".fb")); nextBtn(box);
-          }).onWrong(function () { fb(box, "try", "🤔 הפרט הזה נכון, אבל הוא לא מסביר למה " + D.hero + " כעס. חפשו מה השתבש בסיפור."); box.appendChild(box.querySelector(".fb")); });
-        }).onWrong(function () { fb(box, "try", "🤔 זה פחות מתאים למה שקרה. קראו שוב את הסיפור ונסו עוד פעם."); });
+            box.appendChild(box.querySelector(".fb")); nextBtn(box); V(["@right", "@s1_why"]);
+          }).onWrong(function () { V(["@s1_dno"]); fb(box, "try", "🤔 הפרט הזה נכון, אבל הוא לא מסביר למה " + D.hero + " כעס. חפשו מה השתבש בסיפור."); box.appendChild(box.querySelector(".fb")); });
+        }).onWrong(function () { V(["@s1_no"]); fb(box, "try", "🤔 זה פחות מתאים למה שקרה. קראו שוב את הסיפור ונסו עוד פעם."); });
       };
     });
   }
@@ -200,9 +209,10 @@
     var steps = [function () {
       S.heat = 0;
       var box = frame("", '<div class="story-txt"><small>מה קרה?</small>' + esc(D.s2.feel.story) + '</div><p class="q">אם זה היה קורה לכם, כמה כעס הייתם יכולים להרגיש?</p>' + lvBtns());
+      V2([D.s2.feel.story, "@s2_q1"].concat(L.map(function (l) { return l.name + ": " + l.hint; })));
       $$(".lvl", box).forEach(function (b) {
         b.addEventListener("click", function () {
-          if (box.dataset.done) return; box.dataset.done = 1; S.total++; S.right++;
+          if (box.dataset.done) return; box.dataset.done = 1; S.total++; S.right++; V(["@s2_others"]);
           b.classList.add("mine"); good(b, true);
           var mine = +b.dataset.n, rows = [["אתם", mine]].concat(D.s2.feel.others);
           fb(box, "info", '<div class="others">' + rows.map(function (r) {
@@ -218,6 +228,7 @@
         var box = frame("", '<p class="q">כמה כעס יש ל' + D.hero + ' עכשיו?</p><div class="story-txt">' + esc(it.t) + '</div>' + lvBtns() + '<p class="rule">💡 ' + esc(D.s2.rule) + '</p>');
         setHeat(it.lv, true); // הדמות מראה את מה שכתוב
         if (it.quiet && ACT) ACT.mode("quiet"); // כעס חזק ושקט: בלי רקיעות ובלי אש
+        V2(["@s2_q", it.t, "@s2_rule"]);
         var first = true;
         $$(".lvl", box).forEach(function (b) {
           b.addEventListener("click", function () {
@@ -228,8 +239,9 @@
               fb(box, "good", diff === 0 ? "✅ בדיוק!" : "✅ קרוב מאוד! אין תשובה אחת מדויקת, וזה בסדר.");
               if (it.lv <= 2 && L.length > 3 || it.lv === 1 && L.length === 3) fb(box, "good", (diff === 0 ? "✅ בדיוק! " : "✅ קרוב מאוד! ") + "כשהכעס עוד קטן, הכי קל לבחור מה לעשות איתו.");
               if (it.quiet) fb(box, "good", (diff === 0 ? "✅ בדיוק! " : "✅ קרוב מאוד! ") + "מבחוץ זה נראה שקט, אבל בפנים הכעס חזק. לכן כדאי לשאול.");
+              V([diff === 0 ? "@exact" : "@s2_close", it.quiet ? "@s2_quiet" : (it.lv <= 2 && L.length > 3 || it.lv === 1 && L.length === 3) ? "@s2_small" : null]);
               nextBtn(box);
-            } else { first = false; b.classList.add("wrong"); bad(b); var right = L.filter(function (l) { return l.n === it.lv; })[0] || L.filter(function (l) { return Math.abs(l.n - it.lv) <= 1; })[0];
+            } else { first = false; b.classList.add("wrong"); bad(b); V([it.quiet ? "@s2_noq" : "@s2_no"]); var right = L.filter(function (l) { return l.n === it.lv; })[0] || L.filter(function (l) { return Math.abs(l.n - it.lv) <= 1; })[0];
               fb(box, "try", "🤔 מה " + D.hero + " אומר על מה שקורה לו בפנים? " + (it.quiet ? "גם כעס שקט יכול להיות חזק." : "כמה קל לו עכשיו לחשוב?")); }
           });
         });
@@ -246,6 +258,7 @@
       var box = frame("", '<p class="q">אילו סימנים בגוף יכולים להופיע כשכועסים? בחרו את כל האזעקות.</p><div class="cards">' +
         cards.map(function (c, k) { return '<button type="button" class="sig" data-k="' + k + '"><b>' + c.em + '</b>' + esc(c.t) + '</button>'; }).join("") +
         '</div><div class="row mt"><button class="btn fire" id="chk" type="button">בדיקה 🚨</button></div>');
+      V2(["@s3_q"].concat(cards.map(function (c) { return c.t; })));
       $$(".sig", box).forEach(function (b) { b.addEventListener("click", function () { if (box.dataset.done) return; b.classList.toggle("on"); FUN.sfx(b.classList.contains("on") ? "pop" : "click"); }); });
       $("#chk").addEventListener("click", function () {
         box.dataset.done = 1; this.remove();
@@ -255,7 +268,9 @@
           if (on === !!c.y) { S.right++; b.classList.add("ok"); if (c.note) notes.push("💓 " + c.note); }
           else { b.classList.add(c.y ? "miss" : "no"); if (!c.y && c.why) notes.push(c.em + " " + c.why); if (c.y) notes.push(c.em + " גם " + c.t + " יכול להיות אזעקה של כעס."); }
         });
-        var r = S.right, t = S.total;
+        var r = S.right, t = S.total, vw = [];
+        cards.forEach(function (c, k) { var on = $('.sig[data-k="' + k + '"]', box).classList.contains("on"); if (on !== !!c.y && !c.y && c.why) vw.push(c.why); });
+        V(r === t ? ["@s3_all"] : vw.concat(["@s3_all"]));
         P.xp += r * 5; saveP(); FUN.sfx(r === t ? "win" : "good"); FUN.confettiAt($("#heroBox"), 40);
         fb(box, r === t ? "good" : "info", (r === t ? "🎉 כל האזעקות נמצאו!" : "✅ זיהיתם " + r + " מתוך " + t + ".") + (notes.length ? "<br>" + notes.join("<br>") : "") +
           "<br>💡 האזעקות עוזרות לשים לב לכעס כשהוא עוד קטן.");
@@ -264,12 +279,13 @@
     }, function () {
       S.heat = 2;
       var ys = D.s3.cards.filter(function (c) { return c.y; });
+      V2(["@s3_mine"].concat(ys.map(function (c) { return c.t; })));
       var box = frame("", '<p class="q">ומה האזעקה הראשונה <u>שלכם</u>? מה אתם מרגישים ראשון בגוף כשאתם מתחילים לכעוס?</p><div class="cards">' +
         ys.map(function (c, k) { return '<button type="button" class="sig" data-k="' + k + '"><b>' + c.em + '</b>' + esc(c.t) + '</button>'; }).join("") + '</div>');
       $$(".sig", box).forEach(function (b) {
         b.addEventListener("click", function () {
           if (box.dataset.done) return; box.dataset.done = 1; b.classList.add("on");
-          var c = ys[+b.dataset.k]; P.alarm = c.em + " " + c.t; good(b, false); saveP();
+          var c = ys[+b.dataset.k]; P.alarm = c.em + " " + c.t; good(b, false); saveP(); V(["@s3_saved"]);
           fb(box, "good", "🚨 שמרנו! האזעקה שלכם: <b>" + esc(P.alarm) + "</b>. היא תופיע בתוכנית האישית שלכם בסוף.");
           nextBtn(box);
         });
@@ -287,6 +303,7 @@
           '<div class="legend"><span><img src="art/stick.webp" alt=""> זרד: מחשבה שמגדילה את האש</span><span><img src="art/water.webp" alt=""> מים: מחשבה שמקררת</span></div>' +
           ths.map(function (t, k) { return '<div class="th" data-k="' + k + '"><p>💭 ' + esc(t[0]) + '</p><div class="row"><button class="btn fire small" data-v="1" type="button" aria-label="זרד"><img src="art/stick.webp" alt="זרד"></button><button class="btn water small" data-v="0" type="button" aria-label="מים"><img src="art/water.webp" alt="מים"></button></div></div>'; }).join(""));
         var left = ths.length;
+        V2([it.sit, "@s4_intro"].concat(ths.map(function (t) { return t[0]; })));
         $$(".th", box).forEach(function (row) {
           var t = ths[+row.dataset.k], first = true; S.total++;
           $$("button", row).forEach(function (b) {
@@ -295,11 +312,11 @@
                 good(row, first); row.classList.add(t[1] ? "done-fuel" : "done-water");
                 row.querySelector(".row").outerHTML = '<span class="res">' + (t[1] ? '<img class="icon-img" src="art/stick.webp" alt="זרד">' : '<img class="icon-img" src="art/water.webp" alt="מים">') + '</span>';
                 setHeat(S.heat + (t[1] ? 2 : -1));
-                if (--left === 0) {
+                if (--left === 0) { V(["@s4_end"]);
                   fb(box, "good", "✅ אותו מצב, מחשבות שונות, ואש שונה!<br>💡 לפעמים מחשבה שמחממת את הכעס היא ניחוש. אפשר לבדוק מה אנחנו יודעים ומה עדיין לא.");
                   setHeat(1); nextBtn(box);
                 }
-              } else { first = false; bad(row); fb(box, "try", "🤔 אם " + D.hero + " יחשוב ככה, האש תגדל או תקטן?"); }
+              } else { first = false; bad(row); V(["@s4_no"]); fb(box, "try", "🤔 אם " + D.hero + " יחשוב ככה, האש תגדל או תקטן?"); }
             });
           });
         });
@@ -315,12 +332,13 @@
       S.heat = 4; S.total += 3; var rounds = 0, extra = false;
       var box = frame("", '<p class="q">' + esc(s5.breathName) + '</p><p>' + esc(s5.breathHow) + '</p><div class="breath"><button class="bubble no-click" id="bub" type="button">לחצו והחזיקו</button><div class="breath-count" id="bc">סבב 1 מתוך 3</div></div>');
       ACT.mode("breath"); // כל התרגול: הדמות בתנוחת נשימה
+      V2(["@s5_breath", "@hold"]);
       var bub = $("#bub"), t0 = 0, timer = null, phase = "idle";
-      function down(e) { e.preventDefault(); if (phase !== "idle") return; phase = "in"; t0 = Date.now(); ACT.mode("breathe-in"); bub.className = "bubble no-click in"; bub.textContent = "שואפים..."; FUN.sfx("whoosh"); timer = setTimeout(function () { bub.textContent = "ועכשיו עוזבים"; }, 2600); }
+      function down(e) { e.preventDefault(); if (phase !== "idle") return; phase = "in"; t0 = Date.now(); ACT.mode("breathe-in"); bub.className = "bubble no-click in"; bub.textContent = "שואפים..."; FUN.sfx("whoosh"); V(["@in"]); timer = setTimeout(function () { bub.textContent = "ועכשיו עוזבים"; }, 2600); }
       function up() {
         if (phase !== "in") return; clearTimeout(timer);
-        if (Date.now() - t0 < 2000) { phase = "idle"; ACT.mode("breath"); bub.className = "bubble no-click"; bub.textContent = "קצת יותר לאט 🙂 לחצו והחזיקו"; return; }
-        phase = "out"; ACT.mode("breathe-out"); bub.className = "bubble no-click out"; bub.textContent = "נושפים לאט...";
+        if (Date.now() - t0 < 2000) { phase = "idle"; ACT.mode("breath"); bub.className = "bubble no-click"; bub.textContent = "קצת יותר לאט 🙂 לחצו והחזיקו"; V(["@slower"]); return; }
+        phase = "out"; ACT.mode("breathe-out"); bub.className = "bubble no-click out"; bub.textContent = "נושפים לאט..."; V(["@out"]);
         setTimeout(function () {
           rounds++; if (!extra) { S.right++; P.xp += 10; FUN.floatText("+10", bub); } ACT.mode("breath"); setHeat(Math.max(1, S.heat - 1)); FUN.sfx("good"); saveP();
           if (rounds < 3) { phase = "idle"; bub.className = "bubble no-click"; bub.textContent = "לחצו והחזיקו"; $("#bc").textContent = "סבב " + (rounds + 1) + " מתוך 3"; }
@@ -329,11 +347,12 @@
       }
       function askFeel() {
         var feels = [["😌 קצת יותר רגוע", "יופי ששמתם לב! נשימה איטית יכולה לעזור לגוף להירגע."], ["😐 בערך אותו דבר", "זה בסדר. לפעמים צריך עוד כמה נשימות, או כלי אחר. כל אחד שונה."], ["🤷 קשה לי לדעת", "זה בסדר. לפעמים קשה לשים לב למה שקורה בגוף."]];
+        V(["@s5_feel", "@f_calm", "@f_same", "@f_dk"]);
         fb(box, "info", '<p class="q">תרגלתם נשימה איטית. מה אתם מרגישים עכשיו?</p><div class="opts feel">' + feels.map(function (f, k) { return '<button type="button" class="opt" data-k="' + k + '">' + f[0] + '</button>'; }).join("") + '</div><div id="feelRes"></div>');
         $$(".feel .opt", box).forEach(function (b) {
           b.addEventListener("click", function () {
             $$(".feel .opt", box).forEach(function (o) { o.classList.toggle("right", o === b); });
-            FUN.sfx("pop"); if (+b.dataset.k === 0 && ACT) ACT.fx("nod");
+            FUN.sfx("pop"); if (+b.dataset.k === 0 && ACT) ACT.fx("nod"); V([["@s5_calm", "@s5_same", "@s3_hard"][+b.dataset.k]]);
             $("#feelRes").innerHTML = '<p class="mt">' + feels[+b.dataset.k][1] + '<br>אפשר לנסות שוב, או לבחור כלי אחר.</p><div class="row mt"><button class="btn water" type="button" id="again3">🔄 עוד סבב</button><button class="btn fire" type="button" id="go3">הלאה ←</button></div>';
             $("#again3").addEventListener("click", function () { extra = true; rounds = 2; phase = "idle"; bub.className = "bubble no-click"; bub.textContent = "לחצו והחזיקו"; $("#bc").textContent = "עוד סבב"; box.querySelector(".fb").className = "fb"; });
             $("#go3").addEventListener("click", function () { ACT.mode(null); advance(); });
@@ -347,6 +366,7 @@
       var n = s5.count, seq = []; for (var k = 1; k <= n; k++) seq.push(k); if (s5.back) seq.reverse();
       var box = frame("", '<p class="q">' + (s5.back ? "סופרים לאחור! לחצו על המספרים מ-" + n + " עד 1." : "סופרים! לחצו על המספרים מ-1 עד " + n + ".") + '</p><div class="numfield" id="nf"></div>');
       var nf = $("#nf"), idx = 0, first = true;
+      V2([s5.back ? null : "@s5_count"]);
       shuffle(seq).forEach(function (v, k) {
         var b = document.createElement("button"); b.type = "button"; b.className = "num"; b.textContent = v;
         b.style.right = (6 + (k % 4) * 23 + Math.random() * 6) + "%"; b.style.top = (6 + Math.floor(k / 4) * 30 + Math.random() * 8) + "%";
@@ -355,7 +375,7 @@
           if (v === seq[idx]) {
             idx++; b.classList.add("gone"); FUN.sfx("star", idx % 5); FUN.floatText(String(v), b);
             if (idx % Math.ceil(n / 3) === 0) setHeat(S.heat - 1);
-            if (idx === n) { if (first) S.right++; P.xp += 15; saveP(); setHeat(1); FUN.confettiAt($("#heroBox"), 20); fb(box, "good", "✅ כל הכבוד! ספירה איטית נותנת לגוף ולראש עוד רגע, לפני שבוחרים מה לעשות."); nextBtn(box); }
+            if (idx === n) { if (first) S.right++; P.xp += 15; saveP(); setHeat(1); FUN.confettiAt($("#heroBox"), 20); V(["@s5_countok"]); fb(box, "good", "✅ כל הכבוד! ספירה איטית נותנת לגוף ולראש עוד רגע, לפני שבוחרים מה לעשות."); nextBtn(box); }
           } else { first = false; bad(b); }
         });
         nf.appendChild(b);
@@ -367,18 +387,19 @@
         D.tools.map(function (t, k) { return '<button type="button" class="sig" data-k="' + k + '"><b>' + t[0] + '</b>' + esc(t[1]) + '</button>'; }).join("") +
         '</div><div class="row mt"><button class="btn fire" id="save" type="button" disabled>שומרים בארגז 🧰</button></div>');
       var picked = [];
+      V2(["@s5_tools"]);
       $$(".sig", box).forEach(function (b) {
         b.addEventListener("click", function () {
           var k = +b.dataset.k, at = picked.indexOf(k);
           if (at >= 0) { picked.splice(at, 1); b.classList.remove("on"); }
-          else if (picked.length < 3) { picked.push(k); b.classList.add("on"); FUN.sfx("pop"); }
+          else if (picked.length < 3) { picked.push(k); b.classList.add("on"); FUN.sfx("pop"); V([D.tools[k][1]]); }
           $("#save").disabled = picked.length !== 3;
         });
       });
       $("#save").addEventListener("click", function () {
         P.tools = picked.map(function (k) { return D.tools[k][0] + " " + D.tools[k][1]; }); P.xp += 15; saveP();
         FUN.sfx("unlock"); FUN.confettiAt($("#heroBox"), 24); this.remove();
-        fb(box, "good", "🧰 הכלים שלכם נשמרו: <b>" + P.tools.map(esc).join(" · ") + "</b>");
+        V(["@s5_saved"]); fb(box, "good", "🧰 הכלים שלכם נשמרו: <b>" + P.tools.map(esc).join(" · ") + "</b>");
         nextBtn(box);
       });
     }];
@@ -391,6 +412,7 @@
       var box = frame("", '<p class="q">שלושה יועצים גרים בתוך כל אחד מאיתנו. כל אחד מהם מנסה לעזור לנו, בדרך שלו.</p>' +
         ["shark", "sardine", "dolphin"].map(function (a) { var A = ADVISORS[a]; return '<div class="story-txt adv" style="display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center"><img src="' + A.img + '" alt="" style="width:66px;opacity:1;transform:none"><span><b>' + A.name + ':</b> ' + esc(A.tip) + '</span></div>'; }).join("") +
         '<p>💡 גם הדולפין כועס לפעמים! ההבדל הוא לא מה מרגישים, אלא איך פותרים את הבעיה. גם כשמישהו פוגע בנו, הדולפין שם גבול ומבקש עזרה, בלי לפגוע בחזרה.</p>');
+      V2(["@s6_intro", "@adv_shark", "@adv_sardine", "@adv_dolphin", "@s6_also"]);
       nextBtn(box, "מתחילים ←");
     }];
     shuffle(D.s6).forEach(function (it) {
@@ -398,13 +420,15 @@
         S.total++; S.heat = 2;
         var keys = shuffle(["shark", "sardine", "dolphin"]);
         var box = frame("", '<div class="story-txt"><small>מה קרה?</small>' + esc(it.story) + '</div><p class="q">מה הכי יעזור כאן? בחרו תגובה.</p>');
+        V2([it.story, "@s6_q"].concat(keys.map(function (a) { return it.o[a]; })));
         var h = choice(box, keys, function (k) { return keys[k] === it.ans; }, function (k, b, wrap) {
           wrap.classList.add("revealed"); setHeat(it.ans === "dolphin" ? 1 : 2);
+          V(["@s6_ok_" + it.ans, it.why ? it.why : "@adv_dolphin"]);
           fb(box, "good", "✅ נכון! זה ה" + ADVISORS[it.ans].name + ".<br>💡 " + esc(it.why || ADVISORS.dolphin.tip));
           nextBtn(box);
         }, function (a) { return '<div class="adv"><img src="' + ADVISORS[a].img + '" alt=""><span><span class="adv-name">' + ADVISORS[a].name + '</span>' + esc(it.o[a]) + '</span></div>'; });
         h.onWrong(function (k, b) {
-          var a = keys[k], A = ADVISORS[a]; b.querySelector("img").style.cssText = "opacity:1;transform:scale(1)"; b.querySelector(".adv-name").style.display = "block";
+          var a = keys[k], A = ADVISORS[a]; V(["@s6_no_" + a]); b.querySelector("img").style.cssText = "opacity:1;transform:scale(1)"; b.querySelector(".adv-name").style.display = "block";
           fb(box, "try", "🤔 זה ה" + A.name + ". " + esc(A.tip) + "<br>מה ישמור על " + D.hero + " בלי להגדיל את הבעיה? נסו שוב.");
         });
       });
@@ -421,6 +445,7 @@
         var box = frame("", '<div class="story-txt"><small>מה קרה?</small>' + esc(it.story) + '</div><p class="q">בנו משפט של דולפין: אומרים מה מרגישים ומה רוצים, בלי לפגוע.</p>' +
           '<div class="sentence" id="sen">' + it.slots.map(function (_, k) { return '<span class="slot' + (k === 0 ? " cur" : "") + '" data-k="' + k + '">...</span>'; }).join("") + '</div><div class="tiles" id="tiles"></div>');
         S.total++;
+        V2([it.story, "@s7_q"]);
         function tiles() {
           var t = $("#tiles"); t.innerHTML = "";
           shuffle(it.slots[cur]).forEach(function (o) {
@@ -431,14 +456,14 @@
                 if (!/[?!.]$/.test(txt)) txt += (D.kind === "dragon" && !last) ? (cur === n - 2 ? "," : "") : ".";
                 s.textContent = txt; s.className = "slot filled"; FUN.sfx("good"); setHeat(S.heat - 1);
                 cur++; var f = box.querySelector(".fb"); if (f) f.className = "fb";
-                if (cur < n) { $('.slot[data-k="' + cur + '"]', box).classList.add("cur"); tiles(); }
+                if (cur < n) { $('.slot[data-k="' + cur + '"]', box).classList.add("cur"); tiles(); V([o[0]]); }
                 else {
                   t.innerHTML = ""; setHeat(D.kind === "dragon" ? 1 : 0); good($("#sen"), first); $("#heroBox").classList.add("glow");
-                  fb(box, "good", "🐬 משפט של דולפין! " + (D.kind === "dragon" ? "האש של שלהבי הפכה לאור חם ✨" : "פרדי אמר במילים מה הוא רוצה ✨"));
+                  V([o[0], "@s7_ok"]); fb(box, "good", "🐬 משפט של דולפין! " + (D.kind === "dragon" ? "האש של שלהבי הפכה לאור חם ✨" : "פרדי אמר במילים מה הוא רוצה ✨"));
                   nextBtn(box);
                 }
               } else {
-                first = false; bad(b); b.disabled = true;
+                first = false; bad(b); b.disabled = true; V([o[0], o[1] === "shark" ? "@s7_shark" : "@s7_sardine"]);
                 fb(box, "try", o[1] === "shark" ? "🦈 זה הכריש: זה תוקף או פוגע. נסו משהו שאומר מה מרגישים או רוצים." : "🐟 זה הסרדין: ככה מוותרים על מה שחשוב לכם. נסו שוב.");
               }
             });
@@ -463,18 +488,19 @@
         function q(text, list, then) {
           S.total++; mark(); var z = $("#bz"); z.innerHTML = '<p class="q">' + text + '</p>'; var f = box.querySelector(".fb"); if (f) f.className = "fb";
           var ord = shuffle(list.map(function (_, k) { return k; }));
+          V2([text].concat(ord.map(function (k) { return list[k][0]; })));
           choice(z, ord.map(function (k) { return list[k][0]; }), function (k) { return list[ord[k]][1] === 1; }, function () { setTimeout(then, 650); })
-            .onWrong(function () { fb(box, "try", "🤔 נסו שוב."); });
+            .onWrong(function () { V(["@try"]); fb(box, "try", "🤔 נסו שוב."); });
         }
         function breathe() {
           mark(); var z = $("#bz");
           z.innerHTML = '<p class="q">האש עולה! מקררים: לחצו והחזיקו לנשימה איטית אחת.</p><div class="breath"><button class="bubble no-click" id="bub2" type="button">לחצו והחזיקו</button></div>';
-          var b = $("#bub2"), st = 0, ok = false;
-          b.addEventListener("pointerdown", function (e) { e.preventDefault(); st = Date.now(); ACT.mode("breathe-in"); b.className = "bubble no-click in"; b.textContent = "שואפים..."; });
+          var b = $("#bub2"), st = 0, ok = false; V(["@b_fire"]);
+          b.addEventListener("pointerdown", function (e) { e.preventDefault(); st = Date.now(); ACT.mode("breathe-in"); b.className = "bubble no-click in"; b.textContent = "שואפים..."; V(["@in"]); });
           var up = function () {
             if (!st || ok) return;
             if (Date.now() - st < 1800) { st = 0; ACT.mode(null); b.className = "bubble no-click"; b.textContent = "לאט יותר 🙂"; return; }
-            ok = true; clearInterval(rise); ACT.mode("breathe-out"); b.className = "bubble no-click out"; b.textContent = "נושפים...";
+            ok = true; clearInterval(rise); ACT.mode("breathe-out"); b.className = "bubble no-click out"; b.textContent = "נושפים..."; V(["@out"]);
             setTimeout(function () { ACT.mode(null); S.total++; S.right++; P.xp += 10; saveP(); setHeat(2); FUN.sfx("good"); phase = 2; q("איזו מחשבה מקררת את האש?", it.th, function () { setHeat(1); phase = 3; q("מה " + D.hero + " יכול להגיד או לעשות?", it.say, done); }); }, 2500);
           };
           b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up); b.addEventListener("pointercancel", up);
@@ -482,9 +508,10 @@
         function done() {
           phase = 4; mark(); setHeat(0); var sec = Math.round((Date.now() - t0) / 1000), bonus = sec < 40 ? 20 : 10;
           P.xp += bonus; saveP(); FUN.sfx("win"); FUN.confettiSides(40); FUN.bigBanner("+" + bonus + " ⚡");
-          $("#bz").innerHTML = ""; fb(box, "good", "🏆 " + D.hero + " שם לב לאזעקה, תרגל הרגעה, בדק את המחשבה ואמר מה הוא רוצה! (" + sec + " שניות)");
+          $("#bz").innerHTML = ""; V(["@b_win"]); fb(box, "good", "🏆 " + D.hero + " שם לב לאזעקה, תרגל הרגעה, בדק את המחשבה ואמר מה הוא רוצה! (" + sec + " שניות)");
           nextBtn(box);
         }
+        S.intro = (S.intro || []).concat(S.at === 0 ? ["@b_steps", it.story] : [it.story]);
         q("איזו אזעקה בגוף יכולה להופיע עכשיו?", it.alarm, function () { phase = 1; breathe(); });
         var obs = new MutationObserver(function () { if (!document.body.contains(box)) { clearInterval(rise); obs.disconnect(); } });
         obs.observe(app, { childList: true });
@@ -506,6 +533,7 @@
       '<p class="star-rule">⭐⭐⭐ = כמעט הכול נכון בניסיון הראשון · ⭐⭐ = יותר מחצי · ⭐ = סיימתם</p>' +
       '<p>⚡ +' + (P.xp - S.xp0) + ' נקודות</p><div class="row mt"><button class="btn fire" id="toMap" type="button">' + (i === STATIONS.length - 1 ? "לתוכנית ולתעודה 🏆" : "למפה 🗺️") + '</button><button class="btn ghost" id="again" type="button">🔄 שוב</button></div></div>';
     ACT = mount($("#hR"), heroKind()); later(function (a) { a.fx("nod"); }, 900);
+    V([i === STATIONS.length - 1 ? "@all_done" : i === 4 ? "@s5_saved" : "@well"]);
     FUN.revealStars($("#stars"), stars); FUN.sfx("fanfare"); FUN.confettiSides(36);
     $("#toMap").addEventListener("click", function () { if (i === STATIONS.length - 1) finale(); else map(unlockedNew); });
     $("#again").addEventListener("click", function () { runStation(i); });
@@ -522,6 +550,7 @@
       '<div class="pr"><b>💧</b><div><h3>מחשבה שמקררת</h3><p>"אולי יש עוד הסבר למה שקרה?"</p></div></div>' +
       '<div class="pr"><b>🐬</b><div><h3>המשפט של הדולפין שלי</h3><p>אני כועס/ת כש... <input id="p1" maxlength="60" placeholder="מה קרה?" value="' + esc(P.s1 || "") + '"></p><p>ואני רוצה... <input id="p2" maxlength="60" placeholder="מה אני רוצה?" value="' + esc(P.s2 || "") + '"></p></div></div>' +
       '</div><div id="cert"></div>';
+    V(["@plan", "@cert"]);
     $("#p1").addEventListener("input", function () { P.s1 = this.value; saveP(); });
     $("#p2").addEventListener("input", function () { P.s2 = this.value; saveP(); });
     FUN.renderCertificate({
@@ -535,7 +564,8 @@
   }
 
   /* ---------- כפתורים קבועים ---------- */
-  FUN.bindMute($("#soundBtn"));
+  FUN.bindMute($("#soundBtn"), function (on) { if (!on && window.VOX) VOX.hush(); });
+  if ($("#sayBtn")) $("#sayBtn").addEventListener("click", function () { if (window.VOX) VOX.again(); });
   $("#homeBtn").addEventListener("click", start);
   $("#mapBtn").addEventListener("click", function () { if (LV) map(); });
   start();
