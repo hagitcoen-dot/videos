@@ -10,6 +10,7 @@
 <title>מחשבה או עובדה?</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="gfonts/fonts.css">
+<script src="audio/recorded.js?v=2"></script>
 <style>
 /* Layout: a storybook kids' game. Intro story with Ori the owl, then a winding trail map of 6 stations, then card-sorting at each station. Single bright daytime theme by choice. */
 :root{
@@ -462,7 +463,13 @@ const SFX={
  unlock:()=>{tone(988,0,.1,'square',.09);tone(1319,.09,.3,'square',.09);tone(1976,.2,.35,'sine',.08)},
  pop:()=>tone(400,0,.08,'sine',.15,900)
 };
-function setMute(m){muted=m;prog.muted=m;store.set(prog);$('mute').textContent=m?'🔇':'🔊';$('mute').setAttribute('aria-label',m?'הפעלת צלילים':'השתקת צלילים')}
+/* ---- recorded voices (Hagit's recordings of Kami and Buei) ---- */
+let voice=null;
+function stopRec(){if(voice){try{voice.pause()}catch(e){}voice=null}}
+function playKey(k){stopRec();const f=k&&window.REC&&window.REC[k];if(!f||muted)return;voice=new Audio((window.REC_URL&&window.REC_URL[f])||'audio/rec/'+f+'.mp3');voice.play().catch(()=>{})}
+function playRec(q){playKey(q&&q.s)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.id==='next'||b.id==='toMap'||b.id==='doneMap'))stopRec()},true);
+function setMute(m){muted=m;if(m)stopRec();prog.muted=m;store.set(prog);$('mute').textContent=m?'🔇':'🔊';$('mute').setAttribute('aria-label',m?'הפעלת צלילים':'השתקת צלילים')}
 $('mute').onclick=()=>{setMute(!muted);if(!muted)SFX.pop()};setMute(muted);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('choice')&&b.id!=='mute')SFX.click()},true);
 
@@ -582,6 +589,7 @@ function deal(first){
   $('qDots').innerHTML=deck.map((_,k)=>`<i class="${k<=qi?'on':''}"></i>`).join('');$('qLabel').textContent=`${isF?'שאלת בלש':'משפט'} ${qi+1} מתוך ${deck.length}`;
   if(!first)say('owlSays',isF?'שאלת בלש! 🔍 חשבו על הסצנה.':q.firstInScene?'סצנה חדשה! מה ידוע כאן?':'ועכשיו, עוד משפט מאותו רגע.');
   $('fb').hidden=true;
+  if(q.kind==='f'&&q.firstInScene&&window.REC&&window.REC[q.sc])setTimeout(()=>playKey(q.sc),400);else stopRec();
 }
 function mark(b,good){b.classList.add(good?'mark-ok':'mark-no');const m=document.createElement('span');m.className='mk '+(good?'ok':'no');m.textContent=good?'✓':'✗';m.setAttribute('aria-hidden','true');b.append(m)}
 function pick(cat){const q=deck[qi];answer($(BTN[cat]),cat===q.a)}
@@ -617,6 +625,7 @@ function answer(btn,ok){
   const what=isF?'':'זו '+NAME[q.a];
   $('fbTitle').textContent=ok?(first?'✓ '+PRAISE[Math.floor(Math.random()*PRAISE.length)]+' ':'✓ מצאתם! ')+(what||''):'התשובה הנכונה מסומנת ב־✓'+(what?'. '+what+'.':'');
   $('fbText').textContent=q.e;
+  playRec(q);
   say('owlSays',ok?(first?'כל הכבוד, בלשים!':'הרמז עזר! ככה עובדים בלשים.'):'לא נורא! בואו נקרא יחד למה.');
   bounce('owlPlay',ok?'hop':'tilt');
   $('next').textContent=qi===deck.length-1?'לסיום התחנה':'הבא';
