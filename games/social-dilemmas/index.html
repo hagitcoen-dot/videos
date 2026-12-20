@@ -11,13 +11,15 @@
 <meta property="og:image" content="https://hagitcoen-dot.github.io/videos/games/social-dilemmas/og.jpg">
 <meta property="og:url" content="https://hagitcoen-dot.github.io/videos/games/social-dilemmas/">
 <meta name="theme-color" content="#fff4e6">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header class="topbar">
   <div class="tb-title" id="tbTitle">מה הייתי עושה?</div>
   <div class="tb-stars" id="tbStars" aria-label="כוכבים"><span class="st">★</span> <b id="starCount">0</b></div>
-  <button class="iconbtn" id="muteBtn" aria-label="השתקה" title="השתקה">🔊</button>
+  <button class="iconbtn" id="voiceBtn" type="button" title="הקראה">🗣️</button>
+  <button class="iconbtn" id="musicBtn" type="button" title="מוזיקה">🎵</button>
+  <button class="iconbtn" id="muteBtn" type="button" title="צלילים">🔊</button>
 </header>
 <main id="app">
 
@@ -124,6 +126,7 @@
 
 <div class="actbar" id="actbar"><div class="actbar-in" id="actbarIn"></div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<div class="floaties" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="park" hidden>
   <button class="btn big" id="b-start" type="button">יוצאים לדרך ▶</button>
   <button class="btn big" id="b-cast" type="button">הבנתי ▶</button>
@@ -140,8 +143,9 @@
   <button class="btn big" id="b-again" type="button">↺ משחק חדש</button>
 </div>
 <script src="data.js?v=3"></script>
-<script src="art.js"></script>
-<script src="script.js?v=3"></script>
+<script src="art.js?v=2"></script>
+<script src="audio.js?v=1"></script>
+<script src="script.js?v=4"></script>
 <script src="../brand.js" data-into="#s-start" defer></script>
 <script src="../more-videos.js?v=1" data-game="social-dilemmas" data-in="#s-cert" defer></script>
 </body>
