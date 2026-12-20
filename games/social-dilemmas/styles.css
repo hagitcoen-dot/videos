@@ -282,3 +282,14 @@ q.say{quotes:"״" "״";font-weight:800;color:#b4530a}
 }
 @media (prefers-reduced-motion:reduce){.floaties{display:none}}
 @media print{.floaties{display:none}}
+
+/* drawn pictures */
+.scene-wrap .pic{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+.start-cast:has(.cover){display:block;max-width:820px}
+.start-cast .cover{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 6px 18px rgba(90,60,30,.15)}
+.cast-item .charpic{width:52px;height:70px;object-fit:contain;flex:none}
+@media (min-width:900px){.cast-item .charpic{width:96px;height:128px}}
+.think .charpic{height:clamp(110px,16vh,170px);width:auto}
+.world-done-art .charpic{height:clamp(100px,16vh,160px);width:auto;animation:hop 1s ease-in-out infinite}
+.world-done-art .charpic:nth-child(2){animation-delay:.2s}.world-done-art .charpic:nth-child(3){animation-delay:.4s}

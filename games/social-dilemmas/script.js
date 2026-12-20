@@ -161,13 +161,24 @@ document.addEventListener("click", function(e){
   if(scr==="s-scene") say([["s_"+d.id, $("sceneText")]],50); else if(scr==="s-out"&&S.cur) say([["r_"+d.id+"_"+S.cur.k, $("outText")]],50);
 });
 
+/* drawn pictures (img/*.webp) win over the built-in SVG art */
+var IMG=(window.SD_IMG&&window.SD_IMG.have)||{};
+function pic(name, alt, cls){ return '<img class="'+(cls||"pic")+'" src="img/'+name+'.webp" alt="'+esc(alt||"")+'" decoding="async">'; }
+function sceneArt(d, o, moods){
+  if (o && IMG["out-"+d.id+"-"+o.k]) return pic("out-"+d.id+"-"+o.k, o.out);
+  if (IMG["scene-"+d.id]) return pic("scene-"+d.id, d.title);
+  return A.scene(d, moods);
+}
+function charArt(k, mood){ return IMG["char-"+k] ? pic("char-"+k, M.cast[k], "charpic") : A.charSVG(k, mood); }
+
 /* ---------- screens ---------- */
 function startScreen(){
-  $("startCast").innerHTML = ["dubi","nuni","me","kipi","owl"].map(function(k,i){ return '<div class="sc sc'+i+'">'+A.charSVG(k, k==="me"?"happy":(i%2?"calm":"happy"))+'</div>'; }).join("");
+  if (IMG.cover) $("startCast").innerHTML = pic("cover", "השועל, דובי, נוני, קיפי והמורה ינשופה בחצר בית הספר", "cover");
+  else $("startCast").innerHTML = ["dubi","nuni","me","kipi","owl"].map(function(k,i){ return '<div class="sc sc'+i+'">'+A.charSVG(k, k==="me"?"happy":(i%2?"calm":"happy"))+'</div>'; }).join("");
   title("מה הייתי עושה?"); show("s-start", ["b-start"]);
 }
 function castScreen(){
-  $("castGrid").innerHTML = ["me","dubi","nuni","kipi","owl"].map(function(k){ return '<div class="cast-item'+(k==="me"?" me":"")+'">'+A.charSVG(k,"happy")+'<b>'+esc(M.cast[k])+'</b><span>'+esc(M.castDesc[k])+'</span></div>'; }).join("");
+  $("castGrid").innerHTML = ["me","dubi","nuni","kipi","owl"].map(function(k){ return '<div class="cast-item'+(k==="me"?" me":"")+'">'+charArt(k,"happy")+'<b>'+esc(M.cast[k])+'</b><span>'+esc(M.castDesc[k])+'</span></div>'; }).join("");
   show("s-cast", ["b-cast"]); say(["u_cast"]);
 }
 function worldOf(i){ return DL[i] ? DL[i].w : 3; }
@@ -194,7 +205,7 @@ function sceneScreen(){
   var d=DL[S.i]; S.cur=null;
   $("sceneKicker").textContent = kick(d);
   $("sceneTitle").textContent = d.title;
-  $("sceneArt").innerHTML = A.scene(d);
+  $("sceneArt").innerHTML = sceneArt(d);
   $("sceneText").innerHTML = quoteHTML(d.text) + replayBtn();
   title("דילמה "+(S.i+1)+" מתוך 12"); show("s-scene", ["b-scene"]);
   say([["s_"+d.id, $("sceneText")]], 650);
@@ -225,7 +236,7 @@ function outcome(o){
   S.tried[d.id] = S.tried[d.id]||[]; var fresh = S.tried[d.id].indexOf(o.k)<0; if (fresh) S.tried[d.id].push(o.k);
   S.cur=o;
   var moods={}; d.roles.forEach(function(r,ri){ moods[r]=MOODS[o.m[ri]]; });
-  $("outArt").innerHTML = A.scene(d, moods);
+  $("outArt").innerHTML = sceneArt(d, o, moods);
   $("outText").innerHTML = quoteHTML(o.out) + replayBtn();
   $("meters").innerHTML = '<p class="m-head">מה כל אחד אולי מרגיש?</p>' + d.roles.map(function(r,ri){
     var v=o.m[ri];
@@ -253,7 +264,7 @@ function badgeScreen(key){
 }
 function reflectScreen(){
   var d=DL[S.i], tried=S.tried[d.id]||[];
-  $("thinkArt").innerHTML = A.charSVG("owl","curious");
+  $("thinkArt").innerHTML = charArt("owl","curious");
   $("ideaText").hidden=true; $("ideaText").textContent=d.idea; $("ideaBtn").hidden=false;
   var left = d.opts.length - tried.length;
   var last = S.i===DL.length-1, endWorld = !DL[S.i+1] || DL[S.i+1].w!==d.w;
@@ -265,7 +276,7 @@ function reflectScreen(){
 $("ideaBtn").addEventListener("click", function(){ SND.tap(); $("ideaText").hidden=false; $("ideaBtn").hidden=true; queueFit(); say([["i_"+DL[S.i].id, $("ideaText")]], 200); });
 function worldDone(w){
   var ds=inWorld(w);
-  $("worldDoneArt").innerHTML = ["dubi","me","nuni"].map(function(k){ return A.charSVG(k,"happy"); }).join("");
+  $("worldDoneArt").innerHTML = ["dubi","me","nuni"].map(function(k){ return charArt(k,"happy"); }).join("");
   $("worldDoneTitle").textContent = "עולם "+M.worlds[w].name;
   var s=""; for (var k=0;k<4;k++) s+='<span style="--d:'+(k*0.15)+'s">★</span>'; $("worldStars").innerHTML=s;
   var got=ds.filter(function(d){ var t=S.tried[d.id]||[]; return t.indexOf("skill")>=0||t.indexOf("alt")>=0; }).length;
