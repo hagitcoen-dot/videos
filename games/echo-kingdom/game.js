@@ -384,7 +384,7 @@
     root.insertAdjacentHTML('beforeend', '<div class="overlay"><div class="panel pop-in">' +
       '<img src="' + ECHO_IMG + '" style="height:90px" class="bob" alt="">' +
       '<h2>' + head + '</h2><div class="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>' +
-      '<div style="font-weight:600;font-size:17px;margin-bottom:6px">אקו: "' + echoLine + '"</div>' +
+      '<div class="echo-line" style="font-weight:600;font-size:17px;margin-bottom:6px">אקו: "' + echoLine + '"</div>' +
       '<div class="sticker"><span class="s-ic">' + st.ic + '</span>' + st.name + '</div>' +
       (rare ? '<div class="sticker" style="border-color:#7c3aed;background:#ede9fe"><span class="s-ic">' + rr.ic + '</span>' + rr.name + '</div>' : '') +
       '<div><button class="big-btn teal" id="toMap">להחזיר את הצבע! 🎨</button></div></div></div>');
