@@ -481,7 +481,9 @@ function speakMap(txt){let f=voFile(txt);if(f)return playFiles([f]);
   const sfx=' לחצו עליה כדי להמשיך.';if(m.endsWith(sfx))playFiles([voFile(m.slice(0,-sfx.length)),voFile(sfx.trim())])}
 function cardFiles(q,first){const fs=[];if(first)fs.push(voFile(cur().intro));
   if(q.firstInScene){if(q.kind==='f'&&window.REC&&window.REC[q.sc])fs.push(window.REC[q.sc]);else fs.push(voFile(q.sc))}
-  if(q.kind==='f'){fs.push(voFile(q.q));q.o.forEach(o=>fs.push(voFile(o)))}else fs.push(voFile(q.s));return fs}
+  if(q.kind==='f'){fs.push(voFile(q.q));q.o.forEach(o=>fs.push(voFile(o)))}else if(!(q.firstInScene&&echoes(q.s,q.sc)))fs.push(voFile(q.s));return fs}
+const vwords=s=>vnorm(s).replace(/[^\u05d0-\u05ea0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+function echoes(s,sc){const w=vwords(s),c=new Set(vwords(sc));return w.length&&w.filter(x=>c.has(x)).length/w.length>=.7} // card repeats the scene just read: say it once
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.id==='toMap'||b.id==='doneMap'||b.id==='introSkip'))stopRec()},true);
 function setMute(m){muted=m;if(m)stopRec();prog.muted=m;store.set(prog);$('mute').textContent=m?'🔇':'🔊';$('mute').setAttribute('aria-label',m?'הפעלת צלילים':'השתקת צלילים')}
 $('mute').onclick=()=>{setMute(!muted);if(!muted)SFX.pop()};setMute(muted);
