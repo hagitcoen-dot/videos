@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>המשדר · הרדיו הפנימי</title>
+<meta name="claude:search" content="משחק חיפוש חזותי מדורג בעברית לילדים ונוער, בחמישה שלבים: מציאת סימן שונה, אותיות דומות, חיצים שמשנים חוק, זיכרון סימנים ומציאת הבדלים בין שני לוחות. שלוש רמות קושי (חוקר, מומחה, אלוף), כפתור "מתחילים מחדש" בכל שלב, כוכבים לפי זמן, רמזים במקום עונש, ובסוף שאלה: מה הדליק את המנוע?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1E2A4A;--ink:#2A3A63;--cream:#FFF8EC;--amber:#F5B83D;--blue:#3B6FD8;--purple:#8A4FD3;--orange:#F08A24;--soft:#EEF1FA}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--cream);font-family:Assistant,Arial,sans-serif;direction:rtl;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:56px}
+header .t{font-family:'Secular One',Assistant,sans-serif;font-size:22px;flex:1}
+.icon-btn{background:rgba(255,255,255,.12);color:var(--cream);border-radius:12px;width:44px;height:44px;font-size:22px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 14px 16px;overflow:auto}
+h1{font-family:'Secular One',Assistant,sans-serif;font-weight:400;font-size:clamp(30px,6vw,54px);margin:6px 0;text-align:center}
+h2{font-family:'Secular One',Assistant,sans-serif;font-weight:400;font-size:clamp(22px,4vw,34px);margin:4px 0;text-align:center}
+p.lead{font-size:clamp(17px,2.6vw,22px);max-width:640px;text-align:center;line-height:1.5;margin:8px 0}
+.big{background:var(--amber);color:var(--navy);font-weight:800;font-size:22px;border-radius:16px;padding:14px 30px;margin:8px;box-shadow:0 4px 0 #b9842a}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #b9842a}
+.ghost{background:rgba(255,255,255,.12);color:var(--cream);font-weight:700;font-size:18px;border-radius:14px;padding:12px 22px;margin:6px}
+.modes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.mode{background:var(--ink);color:var(--cream);border:3px solid transparent;border-radius:18px;padding:14px 20px;width:220px;text-align:center}
+.mode b{display:block;font-size:22px}.mode span{font-size:16px;opacity:.85}
+.mode.sel{border-color:var(--amber)}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:min(900px,100%);margin:10px 0}
+.lvl{background:var(--ink);color:var(--cream);border-radius:18px;padding:14px 10px;text-align:center;position:relative;min-height:150px}
+.lvl .e{font-size:44px;filter:grayscale(1);opacity:.55;transition:.4s}
+.lvl.done .e{filter:none;opacity:1}
+.lvl b{display:block;font-size:20px;margin-top:4px}
+.lvl small{display:block;font-size:15px;opacity:.85}
+.lvl .st{font-size:20px;letter-spacing:2px;margin-top:4px;color:var(--amber)}
+.lvl.locked{opacity:.4}
+.lvl .badge{position:absolute;top:8px;left:10px;font-size:20px}
+.hud{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:8px;font-size:19px}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px}
+.task{background:var(--cream);color:var(--navy);border-radius:16px;padding:8px 18px;font-size:clamp(18px,3vw,24px);font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:10px;text-align:center}
+.task .sym{font-size:1.6em;line-height:1}
+.grid{display:grid;gap:4px;background:rgba(255,255,255,.06);padding:8px;border-radius:16px;touch-action:manipulation}
+.cell{background:var(--cream);color:var(--navy);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;user-select:none;position:relative;transition:transform .12s}
+.cell:active{transform:scale(.92)}
+.cell.found{background:#FFE7A3;outline:4px solid var(--amber)}
+.cell.wrong{animation:shake .35s}
+.cell.hint{box-shadow:0 0 0 4px var(--purple) inset}
+.cell.found::after{content:'';position:absolute;inset:-3px;border:4px solid var(--purple);border-radius:50%}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.twin{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.twin .lab{text-align:center;font-weight:700;margin-bottom:4px;font-size:17px}
+.msg{min-height:34px;font-size:20px;font-weight:700;margin-top:10px;text-align:center}
+.peek{background:var(--purple);color:#fff;font-weight:800;font-size:18px;border-radius:14px;padding:10px 18px;margin-top:10px}
+.stars{font-size:54px;letter-spacing:6px;color:var(--amber);margin:6px 0}
+.choice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.choice button{background:var(--ink);color:var(--cream);border:3px solid transparent;border-radius:16px;padding:12px 16px;font-size:18px;font-weight:700;width:200px}
+.choice button.sel{border-color:var(--amber)}
+.cert{background:var(--cream);color:var(--navy);border-radius:24px;padding:20px 26px;max-width:640px;text-align:center;border:6px double var(--amber)}
+.badges{font-size:40px;letter-spacing:6px;margin:6px 0}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+.memo{display:flex;gap:16px;justify-content:center;margin:16px 0}
+.memo div{background:var(--cream);border-radius:18px;width:96px;height:96px;font-size:60px;display:flex;align-items:center;justify-content:center}
+.bar{height:10px;width:min(420px,80vw);background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden;margin:8px auto}
+.bar i{display:block;height:100%;background:var(--amber);width:100%}
+.hidden{display:none!important}
+
+#bubbles{position:fixed;inset:0;pointer-events:none;z-index:10}
+.thought{position:absolute;pointer-events:auto;background:#fff;color:#1E2A4A;border-radius:22px;padding:12px 18px;font-size:20px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.35);animation:pop .25s ease-out;cursor:pointer;max-width:260px}
+.thought::after{content:'';position:absolute;bottom:-10px;right:26px;width:18px;height:18px;background:#fff;border-radius:50%}
+.thought.ghost{pointer-events:none;opacity:.45;font-size:16px;transition:all .55s ease-in}
+.thought.park{transform:translate(0,-60vh) scale(.3);opacity:0}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.task.anchor{outline:5px solid var(--amber);font-size:clamp(22px,3.6vw,30px)}
+.res{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:19px}.res .lb{width:170px;text-align:right;font-weight:700}
+.bar2{flex:1;height:22px;background:#e6e1d4;border-radius:11px;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--purple)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="icon-btn" id="homeBtn" title="להתחלה">🏠</button>
+    <div class="t">המשדר · הרדיו הפנימי</div>
+    <button class="icon-btn" id="muteBtn" title="קול">🔊</button>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="bubbles"></div>
+<canvas id="confetti"></canvas>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const main=$('#main'),bub=$('#bubbles');
+let muted=false,mode='expert',runId=0;
+const store={get(k,d){try{const v=localStorage.getItem('mashder_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mashder_'+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('best',{});let helped=store.get('helped',[]);
+let ac=null;
+function tone(f,d,t,v,dl){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const s=ac.currentTime+(dl||0),o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.15,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sfx={good(){tone(660,.12,'triangle',.18);tone(990,.18,'triangle',.15,.08)},bad(){tone(180,.15,'sine',.12)},pop(){tone(420,.06,'sine',.06)},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.18,i*.12))}};
+$('#muteBtn').onclick=()=>{muted=!muted;$('#muteBtn').textContent=muted?'🔇':'🔊'};
+$('#homeBtn').onclick=()=>{stopAll();showStart()};
+function confetti(){const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#F5B83D','#8A4FD3','#3B6FD8','#F08A24','#FFF8EC'];const ps=Array.from({length:110},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:4+Math.random()*5,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6}));let n=0;(function f(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});if(++n<150)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const MODES={normal:{name:'🙂 חוקר/ת',n:7,k:4,every:2600},expert:{name:'😎 מומחה/ית',n:8,k:5,every:1900},legend:{name:'👑 אלוף/ה',n:9,k:6,every:1400}};
+const SETS=[['ה',['ח','ת']],['ו',['ז','ן']],['ס',['ם','ט']],['ב',['כ','פ']],['ד',['ר','ך']],['ע',['צ','ט']],['נ',['ג','כ']]];
+const ROUNDS=[
+ {id:'quiet',emoji:'🔇',name:'שקט',intro:'סבב 1: הרדיו כבוי. מוצאים את כל האותיות שלמעלה, בשקט.'},
+ {id:'radio',emoji:'📻',name:'הרדיו דלוק',intro:'סבב 2: הרדיו הפנימי נדלק! מחשבות יקפצו על המסך באמצע. אפשר ללחוץ עליהן כדי לסגור, או להמשיך לחפש.'},
+ {id:'anchor',emoji:'📌',name:'רדיו + עוגן',intro:'סבב 3: הרדיו עדיין דלוק, אבל הפעם יש עוגן: התחנה שלך מסומנת בגדול, ומחשבות שקופצות נשלחות לחניה. הן מגיעות, אבל לא עוצרות אותך.'}
+];
+const THOUGHTS=['🍕 מה יש לארוחת ערב?','🎵 איזה שיר זה היה?','😬 שכחתי משהו?','🧩 איך בונים את זה?','🤔 מה יהיה מחר?','🎮 עוד שלב אחד...','🐶 איזה כלב חמוד ראיתי','💬 מה הוא התכוון להגיד?','🚀 ואם הייתי טס לחלל?','⚽ מי ניצח במשחק?','🐜 ואם יצחקו עליי?','📚 יש שיעורי בית?'];
+let times={},parked=0,popped=0,bubTimer=null,clock=null,t0=0;
+
+function stopAll(){runId++;clearInterval(bubTimer);clearInterval(clock);bub.innerHTML=''}
+function startClock(el){t0=performance.now();clearInterval(clock);clock=setInterval(()=>{el.textContent='⏱️ '+Math.floor((performance.now()-t0)/1000)+' שנ׳'},250)}
+function secs(){return Math.round((performance.now()-t0)/1000)}
+
+function showStart(){main.innerHTML=`
+ <div style="font-size:70px">📻</div><h1>המשדר</h1>
+ <p class="lead">ניסוי של חוקרים: כמה הרדיו הפנימי משפיע על החיפוש? שלושה סבבים קצרים: 🔇 שקט · 📻 רדיו דלוק · 📌 רדיו עם עוגן. בסוף משווים את הזמנים.</p>
+ <p class="lead" style="font-size:18px;opacity:.9">🔄 מותר להתחיל סבב מחדש בכל רגע. חוקרים חוזרים על ניסוי.</p>
+ <div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mode ${mode===k?'sel':''}" data-m="${k}"><b>${m.name}</b><span>לוח ${m.n} על ${m.n}${k==='legend'?', הכי הרבה מחשבות':''}</span></button>`).join('')}</div>
+ <button class="big" id="go">מתחילים בסבב 1 ←</button>`;
+ main.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;showStart()});
+ $('#go').onclick=()=>{times={};intro(0)}}
+
+function intro(r){const R=ROUNDS[r];main.innerHTML=`<div style="font-size:72px">${R.emoji}</div><h1>סבב ${r+1}: ${R.name}</h1><p class="lead">${R.intro}</p><p class="lead" style="opacity:.8;font-size:17px">3 לוחות. טעות לא מורידה נקודות, רק נותנת רמז.</p><button class="big" id="go">מוכנים ←</button>`;$('#go').onclick=()=>play(r)}
+
+function play(r){stopAll();const my=runId;const R=ROUNDS[r],M=MODES[mode];parked=0;popped=0;
+ const sets=shuffle(SETS).slice(0,3);let b=0;
+ main.innerHTML=`<div class="hud"><span class="pill">${R.emoji} ${R.name}</span><span class="pill" id="rd"></span><span class="pill" id="tm">⏱️ 0 שנ׳</span>${r===2?'<span class="pill" id="pk">🅿️ חניה: 0</span>':''}<button class="ghost" id="rs" style="margin:0;padding:6px 14px;font-size:17px">🔄 מתחילים מחדש</button></div><div id="stage"></div><div class="msg" id="msg"></div>`;
+ $('#rs').onclick=()=>play(r);
+ startClock($('#tm'));
+ if(r>0)bubTimer=setInterval(()=>{if(my===runId)spawn(r===2)},M.every);
+ const next=()=>{if(my!==runId)return;if(b>=3){done(r);return}$('#rd').textContent=`לוח ${b+1} מתוך 3`;const [t,ds]=sets[b++];board(t,ds,M,r===2,()=>setTimeout(next,400))};
+ next()}
+
+function spawn(anchor){const d=document.createElement('div');d.className='thought'+(anchor?' ghost':'');d.textContent=pick(THOUGHTS);
+ const W=innerWidth,H=innerHeight;d.style.left=(40+rnd(Math.max(60,W-300)))+'px';d.style.top=(120+rnd(Math.max(60,H-260)))+'px';bub.appendChild(d);popped++;sfx.pop();
+ if(anchor){setTimeout(()=>{d.classList.add('park');parked++;const p=$('#pk');if(p)p.textContent='🅿️ חניה: '+parked},900);setTimeout(()=>d.remove(),1500)}
+ else{d.onpointerdown=e=>{e.preventDefault();d.remove()};setTimeout(()=>d.remove(),3800)}}
+
+function cellSize(n){const w=Math.min(innerWidth-40,900),h=innerHeight-300;return Math.max(32,Math.min(74,Math.floor(Math.min((w-16)/n,(h-16)/n))-4))}
+function board(t,ds,M,anchor,cb){const st=$('#stage'),n=M.n,k=M.k;const targets=new Set(shuffle([...Array(n*n).keys()]).slice(0,k));const found=new Set();let w=0;
+ st.innerHTML=`<div class="task ${anchor?'anchor':''}">${anchor?'📌 התחנה שלי: ':''}<span>מצאו את כל ה-</span><span class="sym">${t}</span><span id="left">(נשארו ${k})</span></div>`;
+ const g=document.createElement('div');g.className='grid';const s=cellSize(n);g.style.gridTemplateColumns=`repeat(${n},${s}px)`;const cells=[];
+ for(let i=0;i<n*n;i++){const c=document.createElement('div');c.className='cell';c.style.width=c.style.height=s+'px';c.style.fontSize=Math.round(s*.62)+'px';c.textContent=targets.has(i)?t:pick(ds);
+  c.addEventListener('pointerdown',e=>{e.preventDefault();if(found.has(i))return;if(targets.has(i)){found.add(i);c.classList.add('found');sfx.good();st.querySelector('#left').textContent=`(נשארו ${k-found.size})`;cells.forEach(x=>x.classList.remove('hint'));if(found.size===k){$('#msg').textContent='✨ מצוין!';cb()}}else{w++;sfx.bad();c.classList.remove('wrong');void c.offsetWidth;c.classList.add('wrong');$('#msg').textContent='זה סימן מתחפש. עוצרים ובודקים.';if(w>=3){const rem=[...targets].find(x=>!found.has(x));const rr=Math.floor(rem/n);cells.forEach((x,j)=>x.classList.toggle('hint',Math.floor(j/n)===rr));$('#msg').textContent='רמז: יש אחד בשורה המסומנת'}}});
+  g.appendChild(c);cells.push(c)}
+ st.appendChild(g)}
+
+function done(r){const sec=secs();stopAll();const R=ROUNDS[r];times[R.id]={sec,popped,parked};
+ const key=mode+'_'+R.id;const nb=!best[key]||sec<best[key];if(nb){best[key]=sec;store.set('best',best)}
+ sfx.win();if(r===2)confetti();
+ main.innerHTML=`<div style="font-size:64px">${R.emoji}</div><h1>${R.name}: ${sec} שניות</h1>
+ ${r>0?`<p class="lead">📻 מחשבות שקפצו: ${popped}${r===2?` · 🅿️ חנו: ${parked}`:''}</p>`:''}${nb&&best[key]!==undefined?'<p class="lead">🏅 שיא אישי בסבב הזה!</p>':''}
+ <div><button class="ghost" id="again">🔄 שוב את הסבב הזה</button><button class="big" id="nx">${r<2?'לסבב הבא ←':'לתוצאות הניסוי ←'}</button></div>`;
+ $('#again').onclick=()=>play(r);$('#nx').onclick=()=>r<2?intro(r+1):results()}
+
+const HELP=[['📌','לזכור מה אני מחפש'],['🙈','להתעלם ולהמשיך'],['👆','לסגור כל מחשבה'],['🔁','לחזור לשורה שבה הייתי'],['🐢','להאט קצת']];
+function results(){const rows=ROUNDS.filter(R=>times[R.id]);const mx=Math.max(...rows.map(R=>times[R.id].sec),1);
+ main.innerHTML=`<div class="cert"><h2>תוצאות הניסוי</h2>
+ ${rows.map(R=>`<div class="res"><span class="lb">${R.emoji} ${R.name}</span><span class="bar2"><i style="width:${Math.max(8,times[R.id].sec/mx*100)}%"></i></span><b>${times[R.id].sec} שנ׳</b></div>`).join('')}
+ <p style="font-size:19px;margin:12px 0 4px"><b>שאלת חוקר: מה עזר לך לחזור לתחנה כשהרדיו היה דלוק?</b><br><span style="font-size:16px">אפשר לבחור כמה</span></p>
+ <div class="choice">${HELP.map((o,i)=>`<button data-i="${i}" class="${helped.includes(i)?'sel':''}" style="background:#2A3A63">${o[0]} ${o[1]}</button>`).join('')}</div></div>
+ <div><button class="ghost" id="exp">לנסות רמה אחרת</button><button class="big" id="again">ניסוי חוזר ←</button></div>`;
+ main.querySelectorAll('.choice button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;helped=helped.includes(i)?helped.filter(x=>x!==i):helped.concat(i);store.set('helped',helped);sfx.good();results()});
+ $('#exp').onclick=showStart;$('#again').onclick=()=>{times={};intro(0)}}
+
+showStart();
+})();
+</script>
+</body></html>
