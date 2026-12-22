@@ -708,6 +708,27 @@
       "group": "str"
     },
     {
+      "id": "sea-of-emotions",
+      "title": "ים הרגשות · סרדין, כריש ודולפין",
+      "url": "games/sea-of-emotions/",
+      "desc": "צוללים בשונית ופוגשים שלושה יועצים. בחמישה סיפורים מתרגלים איך לבקש להצטרף, לעמוד על שלנו ולהקשיב לאחרים.",
+      "age": "",
+      "audience": [
+        "ילדים"
+      ],
+      "topics": [
+        "אמפתיה",
+        "SEL"
+      ],
+      "keywords": "סרדין כריש דולפין ים הרגשות צלילה תקשורת אסרטיביות גבולות חברות",
+      "videos": [
+        "YO7dt6QrIqQ"
+      ],
+      "added": "2026-12-22",
+      "image": "games/sea-of-emotions-v1.jpg",
+      "group": "soc"
+    },
+    {
       "id": "in-their-shoes",
       "title": "בנעליים של מישהו אחר",
       "url": "games/in-their-shoes/",
