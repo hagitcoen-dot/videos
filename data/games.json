@@ -120,6 +120,21 @@
       "group": "cbt"
     },
     {
+      "id": "cbt-gan-kami",
+      "title": "קמי ובועי בגן ההפתעות",
+      "url": "games/cbt/gan-kami/",
+      "desc": "מה קמי צילמה ומה בועי חשב? תשעה סיפורים עם קריינות בעברית לתרגול ההבדל בין עובדה למחשבה.",
+      "age": "גן",
+      "topics": [
+        "מחשבות ודפוסי חשיבה",
+        "CBT"
+      ],
+      "videos": [],
+      "image": "games/cbt/g2/img/kami.svg",
+      "keywords": "גיל הרך עובדה מחשבה אורי קמי בועי",
+      "group": "cbt"
+    },
+    {
       "id": "cbt-1",
       "title": "1 · מחשבה או עובדה?",
       "url": "games/cbt/g1/",
