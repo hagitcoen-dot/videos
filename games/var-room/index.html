@@ -154,7 +154,7 @@ const pitch=`<img class="pitch" src="hero2.jpg" alt="">`;
 function start(){
  const cast=['האוהד','המאמן','השופט'].map((n,i)=>'<button data-demo="'+i+'" style="flex:1;border:none;background:transparent;color:#103924;cursor:pointer;font:bold 18px Arial"><span style="direction:ltr;display:block;overflow:hidden;width:100%;max-width:125px;margin:auto"><img style="display:block;width:300%;max-width:none;transform:translateX(-'+i*100/3+'%)" src="'+document.querySelector('#portrait img').src+'"></span>'+n+'</button>').join('');
 
- app.innerHTML=`<div class="body"><div style="text-align:center;font-weight:bold">לחצו על דמות כדי לראות מה היא אומרת</div><div style="display:flex;margin:10px auto 16px">${cast}</div><div class="sit">פרשנים בטלוויזיה אומרים מה קרה תוך שנייה. אחר כך מגיע ה-VAR, ולפעמים מגלה שהם טעו לגמרי.</div>
+ app.innerHTML=`<div class="body"><div style="text-align:center;margin:0 0 12px"><button class="makeStrip">יצירת קומיקס אישי</button></div><div style="text-align:center;font-weight:bold">לחצו על דמות כדי לראות מה היא אומרת</div><div style="display:flex;margin:10px auto 16px">${cast}</div><div class="sit">פרשנים בטלוויזיה אומרים מה קרה תוך שנייה. אחר כך מגיע ה-VAR, ולפעמים מגלה שהם טעו לגמרי.</div>
  <div class="frame"><b>רגע לפני שמתחילים:</b> זה משחק, לא כדורגל אמיתי. כאן השופט נותן כרטיסים גם על דברים שבמשחק אמיתי לא היו מקבלים עליהם כרטיס. הכדורגל הוא רק התפאורה. מה שבאמת מתרגלים פה הוא <b>המשולש</b>: מה חושבים, מה מרגישים ומה עושים, ואיך מחשבה מהירה יכולה לטעות.</div>
  <p>היום אתה הפרשן. בכל סיבוב: מנחשים מה קרה, מחפשים הסבר נוסף, ואז בודקים ב-VAR.</p>
  <p class="note">נקודה על כל אחד: ניחוש נכון, החלטת שופט נכונה אחרי ה-VAR, מחשבה של מאמן, ומהלך של אלופים.</p>
@@ -241,7 +241,7 @@ function cert(){
  ${S.name?`<div class="sit">${esc(S.name)}</div>`:''}<div class="sit">${S.score} נקודות</div>
  ${S.moment?`<div class="note">השם של הרגע שבו עוצרים ובודקים:</div><div class="name">${esc(S.moment)}</div>`:''}
  <p>משימה לשבוע: כשאתה רואה משחק, חפש רגע אחד שבו הפרשן אמר משהו, והריפליי הראה משהו אחר.</p>
- <div class="row" style="justify-content:center"><button class="btn" id="again">משחק חדש</button></div></div>`;
+ <div class="row" style="justify-content:center"><button class="makeStrip">יצירת קומיקס אישי</button><button class="btn" id="again">משחק חדש</button></div></div>`;
  document.getElementById('again').onclick=()=>{S.withBonus=false;S.moment="";start()};
 }
 start();
@@ -250,5 +250,131 @@ start();
 <script src="../brand.js" defer></script>
 <script src="../back.js" defer></script>
 <script src="../more-videos.js?v=1" data-game="var-room" data-after="#cert" defer></script>
+<dialog id="strip" aria-label="הקומיקס שלי"></dialog>
+<dialog id="picker" aria-labelledby="pickTitle"></dialog>
+<style>
+:is(#strip,#picker){color:#13293a;background:#fffaf0;padding:clamp(10px,2vw,21px);border:3px solid;border-radius:20px;width:min(98vw,960px);max-width:100vw;max-height:97dvh;margin:auto;font:17px/1.3 Arial;text-align:right;overflow-wrap:anywhere}
+#picker{width:min(95vw,520px);background:white}
+:is(#strip,#picker)::backdrop{background:#051a2bcc}
+:is(#strip,#picker) button,.makeStrip{cursor:pointer;font:bold 16px/1.25 Arial;border:2px solid #13293a;border-radius:12px;background:white;color:#13293a;padding:10px;min-height:44px;overflow-wrap:anywhere}
+:is(#strip,#picker) button:hover{outline:2px solid #137051;outline-offset:1px}
+:is(#strip,#picker) button:focus-visible{outline:4px solid #227ae0;outline-offset:2px}
+#strip .active,#picker .active,.makeStrip{background:#ffda49;box-shadow:2px 3px #13293a}
+#strip .topline,#picker .topline{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#strip .eventGrid,#strip .panes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+#strip .eventGrid button{text-align:right;display:flex;align-items:center;gap:10px;font-size:18px;box-shadow:2px 3px #13293a}
+#strip .eventGrid i{font:26px Arial;background:#ffdf64;border-radius:10px;padding:6px}
+#strip .pane{display:flex;flex-direction:column;border:3px solid #13293a;border-radius:14px;overflow:hidden;background:radial-gradient(#13293a22 1px,transparent 1.5px) 0 0/7px 7px,var(--paper)}
+#strip .ribbon{background:#13293a;color:white;text-align:center;padding:7px;font-weight:bold}
+#strip .art{display:flex;align-items:center;gap:6px;flex:1;padding:10px 9px 0 0}
+#strip .kid{width:43%;overflow:hidden;align-self:flex-end;direction:ltr;background:none;border:none;padding:0;border-radius:0}
+#strip .kid img{width:300%;max-width:none;display:block}
+#strip .lines{display:grid;flex:1;gap:13px;padding:0 0 14px}
+#strip .lines button{position:relative;font-size:18px;padding:9px;box-shadow:2px 2px #13293a}
+#strip .lines small{display:block;font-size:14px;color:#245268;margin-bottom:3px}
+#strip .thought{border-radius:32px}
+#strip .thought:after,#strip .thought:before{content:"";position:absolute;border:2px solid;border-radius:50%;background:white;left:-8px;bottom:6px;width:10px;height:10px}
+#strip .thought:before{left:-16px;bottom:0;width:5px;height:5px}
+#strip .move:before{content:"";position:absolute;width:13px;height:13px;background:white;left:-9px;top:36%;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg)}
+#strip .feel{background:#ffed8a;border-radius:4px;transform:rotate(-2deg);margin:0 8px}
+#strip .routes,#picker .options{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#strip .routes button{flex:1}
+#strip .storyTitle{font-size:20px;text-align:right;background:transparent;border:0;padding:6px 0}
+#strip .hint{font-size:16px;margin:9px 0}
+#picker textarea{width:100%;padding:10px;font:18px Arial;border:2px solid;border-radius:10px;background:white;color:#13293a;resize:vertical;margin-bottom:10px}
+@media(max-width:680px){#strip .panes,#strip .eventGrid{grid-template-columns:1fr;gap:8px}#strip .lines button{font-size:16px}#strip .routes button{padding:6px}#strip .kid{max-width:170px}}
+@media print{body:has(#strip[open])>*:not(#strip),#strip .tools{display:none!important}#strip[open]{position:static;width:100%;max-height:none;overflow:visible;print-color-adjust:exact}#strip .pane{break-inside:avoid}#strip .panes{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+(()=>{
+const strip=document.getElementById('strip'),picker=document.getElementById('picker'),boy='boy.webp';
+const feelings=['כעסתי','הייתי מתוסכל','נעלבתי','הרגשתי חסר אונים','עדיין כעסתי','נרגעתי קצת'];
+const fields=[
+['איפה זה קרה?','במגרש','בהפסקה','באימון','בחצר','בבית'],
+['מי היה שם?','ילדים מהכיתה','ילדים גדולים יותר','חברים מהקבוצה','חבר','אחי','אחותי'],
+['מה קרה במשחק?','הם הוסיפו לעצמם גול שלא היה','לקחו לנו את המגרש באמצע המשחק','שינו את החוקים באמצע המשחק','הכנסתי גול והם אמרו שזה לא נחשב','לא נתנו לי לשחק כשהגיע התור שלי','לקחו לי את הכדור'],
+['מה עבר לי בראש?','הם מרמים!','זה לא הוגן!','הם עושים לי דווקא!','תמיד הם מחליטים הכול!'],
+['איך הרגשתי?',...feelings],
+['מה עשיתי או רציתי לעשות?','צעקתי עליהם','התחלתי להתווכח','לקחתי את הכדור והלכתי','רציתי לדחוף אותם','הפסקתי לשחק','קראתי למורה'],
+['מה כדאי לבדוק?','מה סיכמנו לפני המשחק?','מי עוד ראה מה קרה?','מה אני יודע בוודאות?'],
+['מה אני חושב אחרי הבדיקה?','זה עדיין לא הוגן. מותר לי להגיד שזה מפריע לי','אני יכול לכעוס ולבחור איך להגיב','אני עדיין לא בטוח מה קרה'],
+['מה אני מרגיש עכשיו?',...feelings],
+['מה אוכל לעשות או לומר?','בואו נעצור ונסכם מה עושים','אבקש עזרה מהמורה','אקח רגע להירגע']
+];
+const plays=[
+['הם מרמים כדי לנצח!','מה הייתה התוצאה לפני הגול הזה?','אולי ספרנו אחרת. כדאי לבדוק ביחד','בואו נספור יחד את הגולים מההתחלה'],
+['הם חושבים שהמגרש רק שלהם!','של מי התור עכשיו?','גם לנו מגיע זמן במגרש','עוד לא סיימנו את התור שלנו. בואו נקבע מתי מתחלפים'],
+['הם משנים את החוקים כי הם מפסידים!','על איזה חוק הסכמנו בהתחלה?','אני לא חייב להסכים לשינוי באמצע משחק','בואו נשחק לפי מה שקבענו עד סוף הסיבוב'],
+['הם פסלו לי בכוונה!','למה הם אומרים שהגול לא נחשב?','אני רוצה לשמוע למה פסלו לי לפני שאחליט','רגע, לפי איזה חוק הגול נפסל?'],
+['תמיד מדלגים עליי!','מה היה סדר התורות?','מגיע לי תור גם אם שכחו אותי','חיכיתי לתור שלי. עכשיו אני נכנס?'],
+['הם רוצים להעיף אותי מהמשחק!','מה קרה רגע לפני שלקחו לי את הכדור?','מותר לי לבקש את הכדור בחזרה','תחזירו לי בבקשה את הכדור']
+];
+
+const actions=['נספור יחד את הגולים מההתחלה','נקבע תורות עם טיימר','נחזור לחוקים שקבענו בהתחלה','נבקש ממי שראה את השער לעזור להחליט','נכתוב את סדר התורות','אבקש את הכדור בחזרה'];
+const alt=['אולי ספרנו אחרת','אולי הם לא ידעו שעוד לא סיימנו','אולי כל אחד זוכר חוק אחר','אולי הם ראו את המהלך מזווית אחרת','אולי דילגו עליי בטעות','אולי חשבו שסיימתי לשחק'];
+const enc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const button=(k,t,c='')=>'<button type="button" data-key="'+k+'" class="'+c+'">'+enc(t)+'</button>';
+let story,route,faces,index,key,options;
+function panel(n){
+ const i=n?7:3;
+ const line=(j,label,c)=>'<button data-key="edit'+j+'" class="'+c+'"><small>'+label+'</small>'+enc(story[j]||'לבחירה…')+'</button>';
+ return '<section class="pane" style="--paper:'+(n?'#85dfc1':'#ffc767')+'"><div class="ribbon">'+(n?['פותרים את הבעיה','בודקים עוד אפשרות'][route]:'מה קרה לי')+'</div><div class="art"><div class="lines">'+line(i,'חשבתי','thought')+line(i+1,'הרגשתי','feel')+line(i+2,n?'מה אנסה':'איך הגבתי','move')+'</div><button class="kid" aria-label="החלפת הבעה" data-key="face'+n+'"><img alt="" src="'+boy+'" style="transform:translateX(-'+faces[n]*100/3+'%)"></button></div></section>'
+}
+function draw(){
+ strip.innerHTML='<div class="topline tools"><b>הקומיקס שלי • חדר ה־VAR</b>'+button('close','סגירה')+'</div>'+
+ (!story?'<h2>מה קרה במשחק?</h2>בחרו רגע אמיתי או מומצא. אפשר לשנות כל משפט, בלי שמות ובלי ניקוד.<div class="eventGrid">'+fields[2].slice(1).map((x,i)=>'<button data-key="case'+i+'"><i>'+['⚽','🥅','📋','🚩','⏱️','🏃'][i]+'</i>'+x+'</button>').join('')+'</div>'+button('custom','+ סיפור משלי','active'):
+ button('edit2',story[2]||'מה קרה?','storyTitle')+'<div class="topline">'+button('edit0',story[0]||'איפה?')+button('edit1',story[1]||'עם מי?')+button('cases','בחירת סיפור אחר','tools')+'</div>'+
+ '<div class="routes tools">'+button('route0','פותרים את הבעיה',route===0?'active':'')+button('route1','בודקים עוד הסבר',route===1?'active':'')+'</div>'+
+ '<div class="hint tools">'+(route?'מה אנחנו יודעים בוודאות? '+enc(plays[index]?.[1]||'מה עוד כדאי לברר?'):'אפשר להישאר עם אותה מחשבה ואותו רגש ולנסות צעד אחר.')+'<br>אלו הצעות בלבד. לחצו על בועה כדי לשנות אותה או על הדמות להחלפת הבעה.</div>'+
+ '<div class="panes">'+panel(0)+panel(1)+'</div>'+button('edit6',story[6]?'אם זה לא יעבוד • '+story[6]:'אם זה לא יעבוד, מה עוד אפשר לנסות?',story[6]?'':'tools')+
+ '<div class="topline tools" style="margin-top:14px">'+button('clear','ניקוי הסיפור')+button('print','הדפסה / PDF')+button('close','חזרה למשחק','active')+'</div>');
+}
+function begin(i,title){
+ index=i;route=0;faces=[0,1];const idea=plays[i]?.[0]||'';
+ story=[i<0?'':'במגרש','',title,idea,i<0?'':'כעסתי',i<0?'':'התחלתי להתווכח','',idea,i<0?'':'כעסתי',actions[i]||''];draw();strip.scrollTop=0
+}
+function edit(i){
+ key=i;
+ const list=fields[i]?.slice(1)||[];
+ options=[...new Set((({
+  2:[],3:[plays[index]?.[0],...list],6:['אבקש עזרה ממבוגר','אציע שנעשה הפסקה קצרה','אבקש מחבר לעזור לנו להגיע להסכמה'],
+  7:[story?.[3],route?alt[index]:null,...list],8:[story?.[4],...list],
+  9:[actions[index],plays[index]?.[3],...list]
+ })[i]||list).filter(Boolean))];
+ const title=i===6?'אם זה לא יעבוד, מה עוד אפשר לנסות?':i===7?'מה אני חושב עכשיו?':fields[i][0];
+ picker.innerHTML='<div class="topline"><b id="pickTitle">'+title+'</b>'+button('cancel','ביטול')+'</div><div class="options">'+options.map((v,j)=>button('opt'+j,v,v===story?.[i]?'active':'')).join('')+'</div><textarea aria-label="במילים שלי" placeholder="במילים שלי…" maxlength="150" autocomplete="off" rows="2">'+enc(story?.[i]||'')+'</textarea>'+button('save','עדכון הקומיקס','active');
+ picker.showModal()
+}
+picker.onclick=e=>{
+ const k=e.target.dataset.key;if(!k)return;
+ if(k==='cancel')return picker.close();
+ const val=k==='save'?picker.querySelector('textarea').value.trim():options[+k.slice(3)];
+ if(!story&&!val)return;
+ picker.close();if(!story)return begin(-1,val);
+ if(key===3){if(!route&&story[7]===story[3])story[7]=val;if(route&&story.idea0===story[3])story.idea0=val}
+ if(key===4&&story[8]===story[4])story[8]=val;
+ story[key]=val;draw()
+};
+strip.onclick=e=>{
+ const k=e.target.closest('button')?.dataset.key;if(!k)return;
+ const i=+k.slice(-1);
+ if(k==='close')return strip.close();
+ if(k==='print')return window.print();
+ if(k==='custom'){index=-1;return edit(2)}
+ if(k==='cases'||k==='clear'){if(confirm('לנקות את הקומיקס הנוכחי?')){story=null;picker.innerHTML='';options=[];draw()}return}
+ if(k.startsWith('case'))return begin(i,fields[2][i+1]);
+ if(k.startsWith('edit'))return edit(i);
+ if(k.startsWith('face'))faces[i]=(faces[i]+1)%3;
+ if(k.startsWith('route')&&route!==i){story['idea'+route]=story[7];route=i;story[7]=story['idea'+route]??(route?alt[index]||'אני עוד לא בטוח':story[3])}
+ draw()
+};
+document.addEventListener('click',e=>{
+ if(e.target.closest('.makeStrip')){draw();strip.showModal();strip.scrollTop=0}
+ if(e.target.id==='again'){story=null;strip.innerHTML='';picker.innerHTML=''}
+})
+})();
+</script>
+
+
 </body>
 </html>
