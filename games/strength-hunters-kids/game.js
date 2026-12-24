@@ -573,13 +573,112 @@
       '<div class="treasure">' + cards + "</div>" +
       '<input class="name-in" id="nm" autocomplete="off" maxlength="20" placeholder="השם שלי" value="' + esc(name) + '">' +
       '<p class="mt" style="font-size:20px;font-weight:800">⭐ ' + st.gems + " כוכבים נאספו</p>" +
-      '<div class="row mt no-print">' + (window.self === window.top ? '<button class="btn" id="pr">🖨️ הדפסה</button>' : "") +
+      '<div class="row mt no-print"><button class="btn pink" id="toPhone">📲 שליחה לטלפון</button>' + (window.self === window.top ? '<button class="btn" id="pr">🖨️ הדפסה</button>' : "") +
       '<button class="btn ghost" id="map"><img class="mini-chest" src="kit/chest_ic.webp" alt=""> לתיבה</button><button class="btn ghost" id="again">🔄 משחקים שוב</button></div></div>';
     FUN.sfx("fanfare"); FUN.confetti(140); setTimeout(function () { FUN.confettiSides(50); }, 700); say(t);
     var pr = document.getElementById("pr"); if (pr) pr.onclick = function () { window.print(); };
     document.getElementById("map").onclick = function () { showMap(); };
+    document.getElementById("toPhone").onclick = function () { showQR(document.getElementById("nm").value, mine, st.grow, st.gems); };
     document.getElementById("again").onclick = function () { st = fresh(); st.seen = true; save(); gemsUI(0); showMap(); };
   }
 
-  if (st.seen) showMap(); else intro(0);
+  /* ===== שליחה לטלפון: ברקוד שפותח את התעודה בטלפון. הנתונים נמצאים רק בקישור (אחרי #), שום דבר לא נשמר באתר ===== */
+  function certLink(name, mine, grow, gems) {
+    var data = [String(name || "").replace(/\|/g, " ").trim().slice(0, 20), (mine || []).join("."), grow == null ? "" : grow, gems || 0].join("|");
+    return location.href.split("#")[0].split("?")[0] + "#cert=" + encodeURIComponent(data);
+  }
+  function readCert() {
+    var m = /#cert=([^&]*)/.exec(location.hash); if (!m) return null;
+    try {
+      var p = decodeURIComponent(m[1]).split("|");
+      var ok = function (x) { x = parseInt(x, 10); return x >= 0 && x < S.length ? x : null; };
+      return { name: (p[0] || "").slice(0, 20), mine: (p[1] || "").split(".").map(ok).filter(function (x) { return x != null; }).slice(0, 6), grow: p[2] === "" ? null : ok(p[2]), gems: parseInt(p[3], 10) || 0 };
+    } catch (e) { return null; }
+  }
+  function showQR(name, mine, grow, gems) {
+    var link = certLink(name, mine, grow, gems), qr = qrcode(0, "M"); qr.addData(link); qr.make();
+    var ov = document.createElement("div"); ov.className = "qr-ov";
+    ov.innerHTML = '<div class="qr-box" role="dialog" aria-label="שליחה לטלפון"><h3>📲 התעודה עוברת לטלפון</h3>' +
+      '<div class="qr-img">' + qr.createSvgTag({ cellSize: 6, margin: 3, scalable: true }) + "</div>" +
+      "<p>פותחים את <b>המצלמה בטלפון</b> ומכוונים לברקוד.<br>התעודה תיפתח בטלפון, ומשם אפשר לשלוח להורים בוואטסאפ.</p>" +
+      (String(name || "").trim() ? "" : '<p class="qr-note">💡 אפשר לכתוב קודם את שם הילד/ה בתעודה, והוא יופיע גם בטלפון.</p>') +
+      '<button class="btn pink" id="qrClose">סגירה</button></div>';
+    document.body.appendChild(ov); FUN.sfx("pop");
+    var close = function () { ov.remove(); };
+    document.getElementById("qrClose").onclick = close;
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+  }
+  function phoneCert(c) {
+    top(); var mission = c.grow != null ? M(S[c.grow]) : "";
+    var cards = c.mine.map(function (i) { return '<div class="tcard" style="--c:' + S[i].c + '"><img src="' + S[i].src + '" alt=""><b>' + S[i].n + "</b><small>⭐ החוזקה שלי</small></div>"; }).join("");
+    if (c.grow != null) cards += '<div class="tcard" style="--c:#8fd3b0"><img src="' + S[c.grow].src + '" alt=""><b>' + S[c.grow].n + "</b><small>🌱 בגדילה</small></div>";
+    app.innerHTML = '<div class="panel center"><img class="guide" src="' + GUIDE + '" alt="">' +
+      '<h2 class="hero-title" style="font-size:clamp(28px,8vw,46px)">' + (c.name ? "האוצר של " + esc(c.name) : "האוצר שלי") + " 💎</h2>" +
+      '<p class="all-msg">האוצר הוא <b>החוזקות שלי</b>!<br>ויש לי את <b>כולן</b> ✨</p><div class="treasure">' + cards + "</div>" +
+      (mission ? '<div class="mission tmission"><p>💪 המשימה שלי למחר: ' + esc(mission) + "</p></div>" : "") +
+      '<p class="mt" style="font-size:20px;font-weight:800">⭐ ' + c.gems + " כוכבים נאספו</p>" +
+      '<div class="row mt"><button class="btn pink big" id="shareImg">📤 שליחה כתמונה</button></div>' +
+      '<div class="row mt"><button class="btn ghost" id="saveImg">⬇️ שמירת התמונה</button><a class="btn ghost" id="playMe" href="' + location.href.split("#")[0] + '">🎮 למשחק</a></div>' +
+      '<p class="qr-note" id="shareMsg"></p></div>';
+    FUN.confetti(90);
+    var msg = document.getElementById("shareMsg");
+    document.getElementById("shareImg").onclick = function () {
+      certImage(c, mission).then(function (blob) {
+        var file = new File([blob], "תעודת-חוזקות.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: "האוצר שלי 💎" }).catch(function () {});
+        } else { download(blob); msg.textContent = "התמונה נשמרה. אפשר לשלוח אותה מהגלריה בוואטסאפ."; }
+      });
+    };
+    document.getElementById("saveImg").onclick = function () { certImage(c, mission).then(function (b) { download(b); msg.textContent = "התמונה נשמרה בהורדות או בגלריה."; }); };
+  }
+  function download(blob) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "תעודת-חוזקות.png";
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  function loadImg(src) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; }); }
+  function certImage(c, mission) {
+    var list = c.mine.map(function (i) { return { s: S[i], tag: "⭐ החוזקה שלי" }; });
+    if (c.grow != null) list.push({ s: S[c.grow], tag: "🌱 בגדילה" });
+    var fontP = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("800 60px Rubik"), document.fonts.load("400 30px Rubik")]).catch(function () {}) : Promise.resolve();
+    return fontP.then(function () { return Promise.all([loadImg(GUIDE)].concat(list.map(function (x) { return loadImg(x.s.src); }))); }).then(function (ims) {
+      var W = 1080, cols = list.length > 4 ? 3 : 2, rows = Math.ceil(list.length / cols) || 0, cw = cols === 3 ? 300 : 380, chh = cw + 90, gap = 30;
+      var H = 470 + rows * (chh + gap) + (mission ? 230 : 0) + 200;
+      var cv = document.createElement("canvas"); cv.width = W; cv.height = H; var x = cv.getContext("2d");
+      var bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#fff4dc"); bg.addColorStop(1, "#ffe1ec"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      x.strokeStyle = "#f7b733"; x.lineWidth = 16; rr(x, 22, 22, W - 44, H - 44, 50); x.stroke();
+      x.direction = "rtl"; x.textAlign = "center"; x.textBaseline = "middle";
+      if (ims[0]) x.drawImage(ims[0], W / 2 - 70, 60, 140, 140);
+      x.fillStyle = "#6b3fa0"; x.font = "800 66px Rubik, Arial, sans-serif"; x.fillText(c.name ? "האוצר של " + c.name + " 💎" : "האוצר שלי 💎", W / 2, 260);
+      x.fillStyle = "#3a2a55"; x.font = "700 40px Rubik, Arial, sans-serif"; x.fillText("האוצר הוא החוזקות שלי, ויש לי את כולן ✨", W / 2, 340);
+      var y0 = 410, totalW = cols * cw + (cols - 1) * gap;
+      list.forEach(function (it, k) {
+        var r = Math.floor(k / cols), col = k % cols, inRow = Math.min(cols, list.length - r * cols), rowW = inRow * cw + (inRow - 1) * gap;
+        var cx = W / 2 + rowW / 2 - cw - col * (cw + gap), cy = y0 + r * (chh + gap);
+        x.fillStyle = "#fff"; rr(x, cx, cy, cw, chh, 30); x.fill(); x.strokeStyle = it.s.c; x.lineWidth = 10; x.stroke();
+        var im = ims[k + 1]; if (im) x.drawImage(im, cx + 16, cy + 16, cw - 32, cw - 32);
+        x.fillStyle = "#3a2a55"; x.font = "800 " + (cols === 3 ? 30 : 36) + "px Rubik, Arial, sans-serif"; x.fillText(it.s.n, cx + cw / 2, cy + cw + 18);
+        x.fillStyle = "#7a6a90"; x.font = "400 " + (cols === 3 ? 24 : 28) + "px Rubik, Arial, sans-serif"; x.fillText(it.tag, cx + cw / 2, cy + cw + 60);
+      });
+      var y = y0 + rows * (chh + gap) + 10;
+      if (mission) {
+        x.fillStyle = "#eafaf1"; rr(x, 90, y, W - 180, 190, 30); x.fill(); x.strokeStyle = "#8fd3b0"; x.lineWidth = 5; x.stroke();
+        x.fillStyle = "#2d6a4f"; x.font = "800 36px Rubik, Arial, sans-serif"; x.fillText("💪 המשימה שלי למחר:", W / 2, y + 50);
+        x.font = "400 34px Rubik, Arial, sans-serif"; wrap(x, mission, W / 2, y + 105, W - 260, 44);
+        y += 230;
+      }
+      x.fillStyle = "#6b3fa0"; x.font = "800 40px Rubik, Arial, sans-serif"; x.fillText("⭐ " + c.gems + " כוכבים נאספו", W / 2, y + 30);
+      x.fillStyle = "#9a8ab0"; x.font = "400 28px Rubik, Arial, sans-serif"; x.fillText(document.title.split("|")[0].trim() + " · חגית כהן", W / 2, y + 85); x.direction = "ltr"; x.fillText("hagitcbt.co.il", W / 2, y + 125);
+      return new Promise(function (ok) { cv.toBlob(ok, "image/png"); });
+    });
+  }
+  function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+  function wrap(x, t, cx, y, maxW, lh) {
+    var words = t.split(" "), line = "", lines = [];
+    words.forEach(function (w) { var test = line ? line + " " + w : w; if (x.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; });
+    if (line) lines.push(line); lines.slice(0, 3).forEach(function (l, i) { x.fillText(l, cx, y + i * lh); });
+  }
+
+  var CERT0 = readCert();
+  if (CERT0) phoneCert(CERT0); else if (st.seen) showMap(); else intro(0);
 })();
