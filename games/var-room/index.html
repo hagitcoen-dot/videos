@@ -94,7 +94,33 @@ button.o,button.btn,.chip,input[type=text]{font-size:20px}
   <div class="prog" id="prog"></div>
 </div>
 <div class="conf" id="conf"></div>
+<style>#reaction{border:none;background:transparent;padding:10px;margin:auto;width:min(96vw,440px);max-width:100vw;max-height:100dvh;color:#101923;text-align:center}
+#reaction::backdrop{background:transparent}
+#portrait{direction:ltr;overflow:hidden;width:min(80vw,48dvh,350px);aspect-ratio:1;margin:12px auto 0;filter:drop-shadow(1px 4px 3px #0006)}
+#portrait img{display:block;width:300%;max-width:none;height:auto;transform:translateX(var(--shift))}
+#bubble{position:relative;background:white;border:4px solid #101923;border-radius:32px;padding:14px;box-shadow:4px 5px #101923;font:bold clamp(19px,4vw,25px)/1.2 Arial;z-index:1}
+#bubble:after{content:'';position:absolute;bottom:-14px;left:44%;background:white;width:20px;height:20px;border:solid #101923;border-width:0 4px 4px 0;transform:rotate(45deg)}
+#speaker{display:block;font:bold 17px Arial;color:var(--color);margin-bottom:5px}
+#resume{position:relative;margin-top:-14px;background:#ffda45;color:#121b25;border:3px solid;border-radius:16px;padding:11px 20px;font:bold 18px Arial;box-shadow:2px 3px #121b25;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){#reaction[open]{animation:jump .3s ease-out}@keyframes jump{from{transform:translateY(60px) scale(.7)}70%{transform:translateY(-6px) scale(1.025)}}}
+@media(max-height:490px) and (orientation:landscape){#reaction{width:94vw}#portrait{float:right;width:min(40vw,82dvh);margin:0}#bubble{margin:5vh 44% 24px 0}#bubble:after{display:none}}
+</style>
+<dialog id="reaction" aria-labelledby="speaker" aria-describedby="quote"><div id="bubble"><span id="speaker"></span><div id="quote"></div></div><div id="portrait"><img alt="" src="comic.png"></div><button id="resume">ממשיכים</button></dialog>
 <script>
+function reactToChoice(id,good,e,r,demo){
+ const d=document.getElementById('reaction'),ref=id==='cmsg',thought=id==='tfb',role=demo?demo[0]:ref?2:good?1:0;
+ d.style.setProperty('--shift',['0%','-33.333333%','-66.666667%'][role]);
+ d.style.setProperty('--color',['#92331c','#10623e','#144775'][role]);
+ const put=(key,value)=>document.getElementById(key).textContent=value;
+ put('speaker',['האוהד מהיציע','המאמן על הקווים','שופט המשחק'][role]);
+ put('quote',demo?demo[1]:ref?r.why:thought?document.querySelector('#cT .sel').textContent:(good?'מהלך של אלופים! ':'')+r.co[+document.querySelector('#cA .sel').dataset.a]);
+
+ put('resume',demo?'ממשיכים':good?'ממשיכים':ref?'חוזרים לכרטיסים':thought?'מחפשים מחשבה של מאמן':'בודקים מהלך אחר');
+ const v=document.querySelector('video'),playing=v&&!v.paused;if(playing)v.pause();
+ d.onclose=()=>{if(playing&&v.isConnected)v.play().catch(()=>{})};
+ document.getElementById('resume').onclick=()=>d.close();d.showModal();d.scrollTop=0;
+}
+</script><script>
 {
 const R=[
 {cs:"למגן",ok:"g",why:"המגן לא נגע בו. הוא לא עשה שום דבר רע.",co:["השופט נותן לו צהוב על ויכוח", "הוא חוזר לשחק, והקבוצה נשארת עם כל השחקנים", "הוא מקבל אדום, והקבוצה נשארת בעשרה"],w:"המגן שהואשם בפנדל",th:["לא נגעתי בו! זה לא הוגן", "טוב שיש VAR, האמת יצאה", "אני אראה לו מה זה"],ac:["צועק על השופט", "נושם וחוזר לשחק", "הולך לדחוף את מי שהעמיד פנים"],vid:"r1_live.mp4",vv:"r1_var.mp4",s:"שחקן נופל ברחבה ומחזיק את הרגל. השופט שורק פנדל.",o:["היה פה עבירה, מגיע פנדל","הוא העמיד פנים","הוא החליק לבד על הדשא"],t:1,v:"המגן בכלל לא נגע בו. הוא העמיד פנים. הפנדל מבוטל, והשחקן מקבל צהוב."},
@@ -126,12 +152,15 @@ function drawProg(){const rs=rounds();prog.innerHTML=rs.map((r,k)=>`<i class="${
 const pitch=`<img class="pitch" src="hero2.jpg" alt="">`;
 
 function start(){
- app.innerHTML=`${pitch}<div class="body"><div class="sit">פרשנים בטלוויזיה אומרים מה קרה תוך שנייה. אחר כך מגיע ה-VAR, ולפעמים מגלה שהם טעו לגמרי.</div>
+ const cast=['האוהד','המאמן','השופט'].map((n,i)=>'<button data-demo="'+i+'" style="flex:1;border:none;background:transparent;color:#103924;cursor:pointer;font:bold 18px Arial"><span style="direction:ltr;display:block;overflow:hidden;width:100%;max-width:125px;margin:auto"><img style="display:block;width:300%;max-width:none;transform:translateX(-'+i*100/3+'%)" src="'+document.querySelector('#portrait img').src+'"></span>'+n+'</button>').join('');
+
+ app.innerHTML=`<div class="body"><div style="text-align:center;font-weight:bold">לחצו על דמות כדי לראות מה היא אומרת</div><div style="display:flex;margin:10px auto 16px">${cast}</div><div class="sit">פרשנים בטלוויזיה אומרים מה קרה תוך שנייה. אחר כך מגיע ה-VAR, ולפעמים מגלה שהם טעו לגמרי.</div>
  <div class="frame"><b>רגע לפני שמתחילים:</b> זה משחק, לא כדורגל אמיתי. כאן השופט נותן כרטיסים גם על דברים שבמשחק אמיתי לא היו מקבלים עליהם כרטיס. הכדורגל הוא רק התפאורה. מה שבאמת מתרגלים פה הוא <b>המשולש</b>: מה חושבים, מה מרגישים ומה עושים, ואיך מחשבה מהירה יכולה לטעות.</div>
  <p>היום אתה הפרשן. בכל סיבוב: מנחשים מה קרה, מחפשים הסבר נוסף, ואז בודקים ב-VAR.</p>
  <p class="note">נקודה על כל אחד: ניחוש נכון, החלטת שופט נכונה אחרי ה-VAR, מחשבה של מאמן, ומהלך של אלופים.</p>
  <h2>שם הפרשן</h2><input type="text" id="nm" maxlength="24" placeholder="איך יקראו לך בשידור?" value="${esc(S.name)}">
  <div class="row"><button class="btn" id="go">לשידור</button></div></div>`;
+ app.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{const i=+b.dataset.demo;reactToChoice(null,null,null,null,[i,['רגע, לא בטוח שראיתי הכול מהיציע!','בוא נחשוב מה עוד יכול היה לקרות.','אני רוצה לראות את ההילוך החוזר לפני שאחליט.'][i]])});
  document.getElementById('go').onclick=()=>{S.name=document.getElementById('nm').value.trim();S.i=0;S.score=0;add(0);live()};
  drawProg();
 }
@@ -145,7 +174,7 @@ function live(){
  <div class="row"><button class="btn blue" id="chk" disabled>בדיקת VAR</button></div></div></div>`;
  app.querySelectorAll('video').forEach(v=>v.muted=muted||!!v.dataset.silent);
  app.querySelectorAll('.o').forEach(b=>b.onclick=()=>{S.pick=+b.dataset.k;app.querySelectorAll('.o').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('alt').hidden=false;tone(660,.08)});
- app.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{S.card=b.dataset.cd;app.querySelectorAll('[data-cd]').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('chk').disabled=false;tone(520,.08)});
+ app.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{S.card=b.dataset.cd;app.querySelectorAll('[data-cd]').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('chk').disabled=false;tone(520,.08);reactToChoice(null,null,null,null,[2,"בחרת בכרטיס "+CN[S.card]+". בוא נבדוק יחד מה רואים בהילוך החוזר!"])});
  document.getElementById('chk').onclick=rewind;
 }
 function rewind(){
@@ -169,14 +198,14 @@ function reveal(){
  </div>
  <div class="row"><button class="btn" id="nx">${S.i+1<rounds().length?'לסיבוב הבא':'סיום המשחק'}</button>${S.i+1<rounds().length?'<button class="btn ghost" id="end">לסיים כאן</button>':''}</div></div>`;
  app.querySelectorAll('video').forEach(v=>{v.muted=muted;v.play&&v.play().catch(()=>{})});
- let gotC=0,gotT=0,gotA=0;const fb=(id,html,good)=>{const e=document.getElementById(id);e.innerHTML=html;e.className='fb '+(good?'good':'try')};
+ let gotC=0,gotT=0,gotA=0;const fb=(id,html,good)=>{const e=document.getElementById(id);e.innerHTML=html;e.className='fb '+(good?'good':'try');reactToChoice(id,good,e,r)};
  app.querySelectorAll('[data-c2]').forEach(b=>b.onclick=()=>{S.card2=b.dataset.c2;app.querySelectorAll('[data-c2]').forEach(x=>x.classList.toggle('sel',x===b));
   if(S.card2===r.ok){if(!gotC){gotC=1;add(1);cheer()}fb('cmsg',`<b>החלטה של שופט מקצועי!</b> ${r.why}${S.card2!==S.card?' שינית החלטה כשהגיע מידע חדש, בדיוק כמו שופט טוב.':''}`,1)}
   else{tone(300,.15);fb('cmsg',`<b>ה-VAR מראה משהו אחר.</b> ${r.why} רוצה לבחור כרטיס אחר?`,0)}});
  const mark=(id)=>{document.getElementById(id).classList.add('done');tone(880,.08)};
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x===b));mark('cT');
   if(+b.dataset.t===1){if(!gotT){gotT=1;add(1);cheer()}fb('tfb','<b>זה המאמן על הקווים!</b> מחשבה שעוזרת לו להירגע ולהמשיך.',1)}
-  else{tone(300,.15);fb('tfb','<b>זה האוהד מהיציע.</b> המחשבה הזו מעצבנת ומורידה כוח. יש פה מחשבה של מאמן?',0)}});
+  else{tone(300,.15);fb('tfb','<b>זה האוהד מהיציע.</b> איזו מחשבה של מאמן יכולה לעזור לו?',0)}});
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=+b.dataset.a;app.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('sel',x===b));mark('cA');
   if(k===1){if(!gotA){gotA=1;add(1);cheer()}fb('afb',`<b>מה קורה אחר כך:</b> ${r.co[k]}. מהלך של אלופים!`,1)}
   else{tone(300,.15);fb('afb',`<b>מה קורה אחר כך:</b> ${r.co[k]}. שווה לו? אפשר לבחור מהלך אחר.`,0)}});
