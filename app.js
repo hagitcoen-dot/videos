@@ -1,60 +1,8 @@
 // ספריית הסרטונים: טוען data/videos.json (מתעדכן אוטומטית מהערוץ),
 // data/topics.json (נושאים ומילות מפתח) ו-data/materials.json (חומרים נלווים).
-(async function () {
-  const $ = (id) => document.getElementById(id);
-  const state = { videos: [], topics: [], materials: { videos: {}, topics: {} }, topic: null, lang: "all", kind: "all", q: "", sort: "relevance", onlyMat: false };
-
-  // נרמול עברית: בלי ניקוד, אותיות סופיות כרגילות, אותיות קטנות
-  const FINALS = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
-  const norm = (s) => (s || "").toLowerCase().replace(/[֑-ׇ]/g, "").replace(/[ךםןףץ]/g, (c) => FINALS[c]).replace(/[״"'׳`]/g, "").replace(/\s+/g, " ").trim();
-  // תחיליות נפוצות (ו, ה, ב, ל, מ, ש, כ) כדי ש"בכעס" ימצא גם "כעס"
-  const stripPrefix = (w) => w.replace(/^[והבלמשכ]{1,2}(?=.{3,})/, "");
-  // רבים/נסמך: "קלפים" ימצא גם "קלפי", "כרטיסים" גם "כרטיסי"
-  const stripSuffix = (w) => w.replace(/(?<=.{3,})(ימ|ות|י)$/, "");
-  const variants = (w) => [...new Set([w, stripPrefix(w), stripSuffix(w), stripSuffix(stripPrefix(w))])];
-  const hitAny = (s, w) => variants(w).some((x) => s.includes(x));
-
-  async function load(path, fallback) {
-    try { const r = await fetch(path, { cache: "no-cache" }); if (!r.ok) throw 0; return await r.json(); } catch { return fallback; }
-  }
-  const [vd, td, vt, md, sel, cfg, gd, fd, ad] = await Promise.all([
-    load("data/videos.json", { videos: [] }),
-    load("data/topics.json", { topics: [] }),
-    load("data/video_topics.json", { videos: {} }),
-    load("data/materials.json", { videos: {}, topics: {} }),
-    load("data/selection.json", {}),
-    load("data/config.json", {}),
-    load("data/games.json", { games: [] }),
-    load("data/featured.json", { items: [] }),
-    load("data/audience.json", { videos: {} }),
-  ]);
-  // קהל יעד: ילדים / נוער / מבוגרים / צוותים (צוותי חינוך וטיפול) (data/audience.json, ובמשחקים audience או age)
-  const AUD = ["ילדים", "נוער", "מבוגרים", "צוותים"];
-  try { state.aud = localStorage.getItem("aud") || "all"; } catch { state.aud = "all"; }
-  if (state.aud !== "all" && !AUD.includes(state.aud)) state.aud = "all";
-  const audOk = (list) => state.aud === "all" || list.includes(state.aud);
-  // מועדפים: נשמרים רק בדפדפן של המשתמש (בלי הרשמה). מפתחות "v:<id>" לסרטון, "g:<id>" למשחק
-  let favs; try { favs = new Set(JSON.parse(localStorage.getItem("favs") || "[]")); } catch { favs = new Set(); }
-  state.onlyFav = false;
-  const favOk = (k) => !state.onlyFav || favs.has(k);
-  // ספירת פתיחות (GoatCounter, בלי עוגיות)
-  function gc(path, title) { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path, title, event: true }); } catch {} }
-  function saveFavs() { try { localStorage.setItem("favs", JSON.stringify([...favs])); } catch {} }
-  function favBtn(key, title) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "favb";
-    const set = () => { const on = favs.has(key); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "♥" : "♡"; b.title = on ? "הסרה מהמועדפים" : "הוספה למועדפים"; b.setAttribute("aria-label", b.title + ": " + title); };
-    set();
-    b.onclick = (e) => {
-      e.preventDefault(); e.stopPropagation();
-      const add = !favs.has(key);
-      if (add) favs.add(key); else favs.delete(key);
-      saveFavs(); set(); updFavBtn();
-      if (add) { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: "מועדפים/" + title, title, event: true }); } catch {} }
-      if (state.onlyFav && !add) render();
-    };
-    return b;
-  }
-  function updFavBtn() { const n = favs.size; $("favN").textContent = n ? n : ""; }
+// Shared by the browser and scripts/search.cjs so excluded videos stay excluded.
+function buildCatalog(vd, td, vt, md, sel, ad, norm = normalizeText) {
+  const state = {};
   state.topics = td.topics || [];
   state.materials = { videos: md.videos || {}, topics: md.topics || {} };
 
@@ -104,6 +52,70 @@
     if (selKw.length && !selKw.some((k) => (v.nTitle + " " + v.nTags + " " + v.nDesc).includes(k))) return false;
     return true;
   });
+  return state;
+}
+const normalizeText = (() => {
+  // נרמול עברית: בלי ניקוד, אותיות סופיות כרגילות, אותיות קטנות
+  const FINALS = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+  const norm = (s) => (s || "").toLowerCase().replace(/[֑-ׇ]/g, "").replace(/[ךםןףץ]/g, (c) => FINALS[c]).replace(/[״"'׳`]/g, "").replace(/\s+/g, " ").trim();
+
+  return norm;
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = buildCatalog;
+else (async function () {
+  const $ = (id) => document.getElementById(id);
+  const state = { videos: [], topics: [], materials: { videos: {}, topics: {} }, topic: null, lang: "all", kind: "all", q: "", sort: "relevance", onlyMat: false };
+
+  const norm = normalizeText;
+  // תחיליות נפוצות (ו, ה, ב, ל, מ, ש, כ) כדי ש"בכעס" ימצא גם "כעס"
+  const stripPrefix = (w) => w.replace(/^[והבלמשכ]{1,2}(?=.{3,})/, "");
+  // רבים/נסמך: "קלפים" ימצא גם "קלפי", "כרטיסים" גם "כרטיסי"
+  const stripSuffix = (w) => w.replace(/(?<=.{3,})(ימ|ות|י)$/, "");
+  const variants = (w) => [...new Set([w, stripPrefix(w), stripSuffix(w), stripSuffix(stripPrefix(w))])];
+  const hitAny = (s, w) => variants(w).some((x) => s.includes(x));
+
+  async function load(path, fallback) {
+    try { const r = await fetch(path, { cache: "no-cache" }); if (!r.ok) throw 0; return await r.json(); } catch { return fallback; }
+  }
+  const [vd, td, vt, md, sel, cfg, gd, fd, ad] = await Promise.all([
+    load("data/videos.json", { videos: [] }),
+    load("data/topics.json", { topics: [] }),
+    load("data/video_topics.json", { videos: {} }),
+    load("data/materials.json", { videos: {}, topics: {} }),
+    load("data/selection.json", {}),
+    load("data/config.json", {}),
+    load("data/games.json", { games: [] }),
+    load("data/featured.json", { items: [] }),
+    load("data/audience.json", { videos: {} }),
+  ]);
+  // קהל יעד: ילדים / נוער / מבוגרים / צוותים (צוותי חינוך וטיפול) (data/audience.json, ובמשחקים audience או age)
+  const AUD = ["ילדים", "נוער", "מבוגרים", "צוותים"];
+  try { state.aud = localStorage.getItem("aud") || "all"; } catch { state.aud = "all"; }
+  if (state.aud !== "all" && !AUD.includes(state.aud)) state.aud = "all";
+  const audOk = (list) => state.aud === "all" || list.includes(state.aud);
+  // מועדפים: נשמרים רק בדפדפן של המשתמש (בלי הרשמה). מפתחות "v:<id>" לסרטון, "g:<id>" למשחק
+  let favs; try { favs = new Set(JSON.parse(localStorage.getItem("favs") || "[]")); } catch { favs = new Set(); }
+  state.onlyFav = false;
+  const favOk = (k) => !state.onlyFav || favs.has(k);
+  // ספירת פתיחות (GoatCounter, בלי עוגיות)
+  function gc(path, title) { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path, title, event: true }); } catch {} }
+  function saveFavs() { try { localStorage.setItem("favs", JSON.stringify([...favs])); } catch {} }
+  function favBtn(key, title) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "favb";
+    const set = () => { const on = favs.has(key); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "♥" : "♡"; b.title = on ? "הסרה מהמועדפים" : "הוספה למועדפים"; b.setAttribute("aria-label", b.title + ": " + title); };
+    set();
+    b.onclick = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const add = !favs.has(key);
+      if (add) favs.add(key); else favs.delete(key);
+      saveFavs(); set(); updFavBtn();
+      if (add) { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: "מועדפים/" + title, title, event: true }); } catch {} }
+      if (state.onlyFav && !add) render();
+    };
+    return b;
+  }
+  function updFavBtn() { const n = favs.size; $("favN").textContent = n ? n : ""; }
+  Object.assign(state, buildCatalog(vd, td, vt, md, sel, ad, norm));
   if (vd.updated) $("updated").textContent = "הרשימה עודכנה לאחרונה: " + new Date(vd.updated).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
 
   // נושאים
@@ -318,7 +330,13 @@
     const grid = $("grid"); grid.textContent = "";
     const frag = document.createDocumentFragment();
     list.forEach(({ v }) => {
-      const c = document.createElement("button"); c.type = "button"; c.className = "card"; c.onclick = () => openVideo(v.id);
+      const c = document.createElement("a");
+      c.className = "card"; c.href = "watch/v-" + v.id + "/"; c.style.textDecoration = "none";
+      c.onclick = (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+        event.preventDefault(); openVideo(v.id);
+      };
+      c.onkeydown = (event) => { if (event.key === " ") { event.preventDefault(); c.click(); } };
       const th = document.createElement("div"); th.className = "thumb";
       const img = document.createElement("img"); img.loading = "lazy"; img.alt = ""; img.src = v.thumbnail || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`; th.append(img);
       if (v.duration) { const d = document.createElement("span"); d.className = "dur"; d.textContent = fmtDur(v.duration); th.append(d); }

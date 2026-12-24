@@ -1,35 +1,76 @@
-name: עדכון רשימת הסרטונים
-
+name: עדכון סרטונים ועמודי חיפוש
 on:
   schedule:
-    - cron: "0 3 * * *"   # כל יום ב-05:00/06:00 שעון ישראל
-  workflow_dispatch:       # כפתור "Run workflow" להרצה ידנית
+    - cron: "0 3 * * *"
+  workflow_dispatch:
   push:
-    paths: ["scripts/fetch_videos.py", ".github/workflows/update-videos.yml", "data/selection.json"]
+    branches: [main]
+    paths:
+      - "scripts/fetch_videos.py"
+      - "scripts/search.cjs"
+      - ".github/workflows/update-videos.yml"
+      - "data/*.json"
+      - "games/**/index.html"
+      - "app.js"
 
 concurrency:
   group: update-videos
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 2
+      - id: refresh
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != push ] || ! git diff --quiet HEAD^ HEAD -- scripts/fetch_videos.py data/selection.json; then
+            echo "fetch=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - uses: actions/setup-python@v5
+        if: steps.refresh.outputs.fetch == 'true'
         with:
           python-version: "3.12"
-      - run: pip install -U yt-dlp
+      - if: steps.refresh.outputs.fetch == 'true'
+        run: pip install -U yt-dlp
       - name: Fetch videos
+        if: steps.refresh.outputs.fetch == 'true'
         env:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
         run: python scripts/fetch_videos.py
+      - run: node scripts/search.cjs
       - name: Commit if changed
+        id: commit
         run: |
           git config user.name "video-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/videos.json
-          git diff --cached --quiet || (git commit -m "עדכון רשימת הסרטונים" && git pull --rebase origin main && git push)
+          git add -A -- data/videos.json sitemap.xml robots.txt watch ':(glob)games/**/index.html'
+          if ! git diff --cached --quiet; then
+            git commit -m "עדכון סרטונים ועמודי חיפוש"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+  publish:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+    steps:
+      - name: Request Pages rebuild after bot push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
