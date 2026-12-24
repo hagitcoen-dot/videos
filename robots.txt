@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://hagitcbt.co.il/sitemap.xml
+Sitemap: https://hagitcbt.co.il/video-sitemap.xml

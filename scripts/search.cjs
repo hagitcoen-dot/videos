@@ -15,6 +15,7 @@ const write = (file, value) => {
   if (fs.existsSync(file) && read(file).replaceAll('\r\n','\n') === value.replaceAll('\r\n','\n')) return;
   fs.writeFileSync(file,value);
 };
+const videoEntries = [];
 const paths = [''];
 const unique = new Set();
 const titles = new Set(), descriptions = new Set();
@@ -121,6 +122,17 @@ ${raw?'<details><summary>תיאור הסרטון</summary><p class="desc" dir="a
   fs.mkdirSync(path,{recursive:true});
   write(path+'index.html',page.replace(/[ \t]+$/gm,''));
   paths.push(path);
+  const seconds = Math.round(v.duration);
+  const tags = [
+    ['thumbnail_loc', image], ['title', name], ['description', summary],
+    ['player_loc', embed], ['publication_date', v.published]
+  ];
+  if (seconds >= 1 && seconds <= 28800) tags.push(['duration', seconds]);
+  videoEntries.push([
+    '  <url>', '    <loc>'+esc(url(path))+'</loc>', '    <video:video>',
+    ...tags.map(([k,value])=>'      <video:'+k+'>'+esc(value)+'</video:'+k+'>'),
+    '    </video:video>', '  </url>'
+  ].join('\n'));
 }
 // Retire only generated pages for videos removed from the public selection.
 for(const dir of fs.readdirSync('watch',{withFileTypes:true})){
@@ -131,5 +143,11 @@ for(const dir of fs.readdirSync('watch',{withFileTypes:true})){
 }
 assert.equal(paths.length,new Set(paths).size);
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(p=>'  <url><loc>'+esc(url(p))+'</loc></url>').join('\n')+'\n</urlset>\n');
-write('robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+url('sitemap.xml')+'\n');
+assert.equal(videoEntries.length, videos.length);
+write('video-sitemap.xml', [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">',
+  ...videoEntries, '</urlset>', ''
+].join('\n'));
+write('robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+url('sitemap.xml')+'\nSitemap: '+url('video-sitemap.xml')+'\n');
 console.log(videos.length,'videos,',games.length,'games,',paths.length,'URLs');
