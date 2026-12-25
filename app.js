@@ -74,6 +74,33 @@ else (async function () {
   const variants = (w) => [...new Set([w, stripPrefix(w), stripSuffix(w), stripSuffix(stripPrefix(w))])];
   const hitAny = (s, w) => variants(w).some((x) => s.includes(x));
 
+  // באנר שקוף מאחורי הלוגו: תמונות מ-14 הסרטונים החדשים זזות לאט ברקע. נטען רק אחרי שהעמוד מוכן,
+  // לא נטען במצב חיסכון בנתונים, ונעצר בכפתור ⏸ או ב"עצירת אנימציות" בתפריט הנגישות
+  function startReel(videos) {
+    const box = $("bannerBox"), track = $("reelTrack"), btn = $("reelPause");
+    if (!box || !track) return;
+    try { if (navigator.connection && navigator.connection.saveData) return; } catch {}
+    const list = videos.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).slice(0, 14);
+    if (list.length < 4) return;
+    const go = () => {
+      const imgs = list.map((v) => `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`);
+      [...imgs, ...imgs].forEach((src) => { const im = new Image(); im.alt = ""; im.decoding = "async"; im.src = src; track.append(im); });
+      track.style.setProperty("--reel-dur", list.length * 7 + "s");
+      let paused = false;
+      try { paused = localStorage.getItem("reelPaused") === "1"; } catch {}
+      const set = (p) => { paused = p; box.classList.toggle("paused", p); btn.setAttribute("aria-pressed", String(p)); btn.firstChild.textContent = p ? "▶" : "⏸"; btn.lastChild.textContent = p ? "הפעלת הסרטונים שזזים ברקע" : "עצירת הסרטונים שזזים ברקע"; };
+      set(paused);
+      btn.hidden = false;
+      btn.addEventListener("click", () => { set(!paused); try { localStorage.setItem("reelPaused", paused ? "1" : "0"); } catch {} });
+      // הלוגו בגרסה שקופה (בלי הרקע האפור) כדי שהתמונות ייראו מאחוריו
+      const pic = box.querySelector("picture"), src = pic.querySelector("source"), img = pic.querySelector("img");
+      const mob = matchMedia(src.media).matches, clear = new Image();
+      clear.onload = () => { src.srcset = "banner-mobile-clear.webp"; img.src = "banner-desktop-clear.webp"; requestAnimationFrame(() => box.classList.add("has-reel")); };
+      clear.src = mob ? "banner-mobile-clear.webp" : "banner-desktop-clear.webp";
+    };
+    if (document.readyState === "complete") setTimeout(go, 300); else addEventListener("load", () => setTimeout(go, 300), { once: true });
+  }
+
   async function load(path, fallback) {
     try { const r = await fetch(path, { cache: "no-cache" }); if (!r.ok) throw 0; return await r.json(); } catch { return fallback; }
   }
@@ -116,6 +143,7 @@ else (async function () {
   }
   function updFavBtn() { const n = favs.size; $("favN").textContent = n ? n : ""; }
   Object.assign(state, buildCatalog(vd, td, vt, md, sel, ad, norm));
+  startReel(state.videos);
   if (vd.updated) $("updated").textContent = "הרשימה עודכנה לאחרונה: " + new Date(vd.updated).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
 
   // נושאים

@@ -19,18 +19,22 @@
 <meta property="og:locale" content="he_IL">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="style.css?v=20261126a">
+<link rel="stylesheet" href="style.css?v=20261225a">
 <script src="a11y.js?v=1" data-text="rem"></script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
 <nav class="homebar" id="homeBar" aria-label="סרגל עליון"><div class="wrap"><span class="hbname">מרחב לצמיחה רגשית חברתית</span><span class="hbbtns"><button type="button" class="sharebtn" data-share>🔗 שיתוף</button><button type="button" class="homebtn" id="homeBtn">🏠 דף הבית</button></span></div></nav>
+<div class="bannerbox" id="bannerBox">
+<div class="reel" aria-hidden="true"><div class="reel-track" id="reelTrack"></div></div>
 <a class="banner" href="https://www.youtube.com/@HagitC_SEL_CBT" target="_blank" rel="noopener" aria-label="חגית כהן, פסיכותרפיסטית, CBT | חברתי. לערוץ ביוטיוב">
   <picture>
     <source media="(max-width: 640px)" srcset="banner-mobile.jpg" width="1080" height="360">
     <img src="banner-desktop.jpg" alt="חגית כהן, פסיכותרפיסטית, CBT | חברתי" width="1500" height="500">
   </picture>
 </a>
+<button type="button" class="reel-pause" id="reelPause" aria-pressed="false" hidden>⏸<span class="sr-only">עצירת הסרטונים שזזים ברקע</span></button>
+</div>
 <header class="top">
   <div class="wrap">
     <h1><span class="sr-only">חגית כהן · </span>מרחב לצמיחה רגשית חברתית</h1>
@@ -130,7 +134,7 @@
   </div>
 </dialog>
 
-<script src="app.js?v=catalog2"></script>
+<script src="app.js?v=reel1"></script>
 <script data-goatcounter="https://hagitcbt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
