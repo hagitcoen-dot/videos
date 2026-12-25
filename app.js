@@ -83,15 +83,43 @@ else (async function () {
     const list = videos.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).slice(0, 14);
     if (list.length < 4) return;
     const go = () => {
-      const imgs = list.map((v) => `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`);
-      [...imgs, ...imgs].forEach((src) => { const im = new Image(); im.alt = ""; im.decoding = "async"; im.src = src; track.append(im); });
-      track.style.setProperty("--reel-dur", list.length * 7 + "s");
-      let paused = false;
+      // תמונה = כפתור לסרטון (לחיצה פותחת אותו בנגן של האתר). עם מקלדת מגיעים לסרטונים דרך הספרייה עצמה
+      [...list, ...list].forEach((v) => {
+        const im = new Image(); im.alt = ""; im.decoding = "async"; im.src = `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+        im.dataset.id = v.id; im.title = v.title; track.append(im);
+      });
+      const anim = track.animate([{ transform: "translateX(0)" }, { transform: "translateX(-50%)" }], { duration: list.length * 7000, iterations: Infinity });
+      // עצירה: כפתור ⏸, "עצירת אנימציות" בנגישות, או לחיצה ארוכה באצבע. מעבר עכבר מאט
+      let paused = false, held = false, slow = false;
       try { paused = localStorage.getItem("reelPaused") === "1"; } catch {}
-      const set = (p) => { paused = p; box.classList.toggle("paused", p); btn.setAttribute("aria-pressed", String(p)); btn.firstChild.textContent = p ? "▶" : "⏸"; btn.lastChild.textContent = p ? "הפעלת הסרטונים שזזים ברקע" : "עצירת הסרטונים שזזים ברקע"; };
+      const html = document.documentElement;
+      const sync = () => {
+        if (paused || held || html.classList.contains("a11y-motion")) anim.pause();
+        else { anim.updatePlaybackRate ? anim.updatePlaybackRate(slow ? 0.25 : 1) : (anim.playbackRate = slow ? 0.25 : 1); anim.play(); }
+      };
+      new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ["class"] });
+      const set = (p) => { paused = p; box.classList.toggle("paused", p); btn.setAttribute("aria-pressed", String(p)); btn.firstChild.textContent = p ? "▶" : "⏸"; btn.lastChild.textContent = p ? "הפעלת הסרטונים שזזים ברקע" : "עצירת הסרטונים שזזים ברקע"; sync(); };
       set(paused);
       btn.hidden = false;
       btn.addEventListener("click", () => { set(!paused); try { localStorage.setItem("reelPaused", paused ? "1" : "0"); } catch {} });
+      const zone = $("reelZone");
+      zone.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && matchMedia("(hover: hover)").matches) { slow = true; sync(); } });
+      zone.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { slow = false; sync(); } });
+      zone.addEventListener("mousemove", (e) => { const hit = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.dataset && el.dataset.id); zone.title = hit ? hit.title : ""; });
+      // לחיצה ארוכה (באצבע) עוצרת עד ששחררו; לחיצה קצרה פותחת את הסרטון
+      let holdT = 0, longPress = false;
+      const release = () => { clearTimeout(holdT); if (held) { held = false; sync(); } };
+      zone.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; longPress = false; held = true; sync(); holdT = setTimeout(() => { longPress = true; }, 450); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => zone.addEventListener(ev, release));
+      zone.addEventListener("contextmenu", (e) => { if (longPress) e.preventDefault(); });
+      zone.addEventListener("click", (e) => {
+        if (longPress) { longPress = false; return; }
+        // הלוגו באמצע עדיין מוביל לערוץ ביוטיוב
+        const logo = box.querySelector(".banner img").getBoundingClientRect(), cx = logo.left + logo.width / 2, w = Math.min(logo.width * 0.16, 200);
+        if (Math.abs(e.clientX - cx) < w) { box.querySelector(".banner").click(); return; }
+        const hit = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.dataset && el.dataset.id);
+        if (hit) openVideo(hit.dataset.id, true);
+      });
       // הלוגו בגרסה שקופה (בלי הרקע האפור) כדי שהתמונות ייראו מאחוריו
       const pic = box.querySelector("picture"), src = pic.querySelector("source"), img = pic.querySelector("img");
       const mob = matchMedia(src.media).matches, clear = new Image();
