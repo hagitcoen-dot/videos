@@ -78,7 +78,7 @@ for (const v of videos) {
   descriptions.add(summary);
   const embed = 'https://www.youtube-nocookie.com/embed/'+id+'?rel=0';
   const image = v.thumbnail || 'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';
-  const obj = {'@type':'VideoObject',name,description:summary,thumbnailUrl:image,uploadDate:v.published,embedUrl:embed,url:url(path),author:{'@type':'Person',name:brand},inLanguage:v.lang};
+  const obj = {'@type':'VideoObject',name,description:summary,thumbnailUrl:image,uploadDate:v.published,embedUrl:embed,url:url(path),author:{'@type':'Person',name:brand,url:base},inLanguage:v.lang};
   if(v.duration>0) obj.duration='PT'+Math.round(v.duration)+'S';
   if(v.topics.length) obj.about=v.topics;
   obj.audience={'@type':'Audience',audienceType:v.aud.join(', ')};
