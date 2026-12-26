@@ -157,6 +157,10 @@ body.view-games .filters,body.view-games .selects{display:none}
 .feat .fgo{display:inline-block;margin-top:6px;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
 @media (max-width:640px){.feat{grid-template-columns:minmax(0,1fr)}}
 .feat.off{display:none}
+.feat.memorial{border-color:#5b616d;background:#2b2f37;color:#f1f2f4}
+.feat.memorial .mpic{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block}
+.feat.memorial h2{font-size:1.35rem}
+.feat.memorial p{color:#d9dce1}
 .aud{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:0 0 12px}
 .aud .audl{font-weight:700;color:var(--muted);margin-inline-end:4px}
 .aud button{font:inherit;font-size:.95rem;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}

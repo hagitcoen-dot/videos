@@ -290,12 +290,22 @@ else (async function () {
   }
   // המלצת השבוע (data/featured.json): כרטיס בראש הדף לפי טווח תאריכים
   function renderFeatured() {
-    const box = $("feat"); box.textContent = ""; box.hidden = true;
+    const box = $("feat"); box.textContent = ""; box.hidden = true; box.classList.remove("memorial"); box.setAttribute("aria-label", "המלצת השבוע");
     const now = new Date(), today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
     // המלצות של מועד מיוחד (occasion: חג, יום או שבוע מיוחד) קודמות להמלצות הרגילות
     const items = (fd.items || []).filter((it) => it.occasion).concat((fd.items || []).filter((it) => !it.occasion));
     for (const it of items) {
       if (!(it.from <= today && today <= it.to)) continue;
+      // יום זיכרון: כרטיס שקט עם נר, בלי סרטון ובלי משחק, בשתי הלשוניות
+      if (it.kind === "memorial") {
+        box.classList.add("memorial");
+        const pic = document.createElement("img"); pic.src = it.image || "memorial-candle.svg"; pic.alt = ""; pic.className = "mpic";
+        const body = document.createElement("div"); body.className = "fbody";
+        const h = document.createElement("h2"); h.textContent = it.title || ""; body.append(h);
+        if (it.text) { const p = document.createElement("p"); p.textContent = it.text; body.append(p); }
+        box.setAttribute("aria-label", it.title || "יום זיכרון");
+        box.append(pic, body); box.hidden = false; return;
+      }
       // tab: "games" = המלצת השבוע של לשונית המשחקים; השאר מוצגות בלשונית הסרטונים
       if ((it.tab === "games") !== (state.view === "games")) continue;
       const v = it.kind === "video" ? state.videos.find((x) => x.id === it.id) : null;
