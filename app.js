@@ -292,7 +292,9 @@ else (async function () {
   function renderFeatured() {
     const box = $("feat"); box.textContent = ""; box.hidden = true;
     const now = new Date(), today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
-    for (const it of fd.items || []) {
+    // המלצות של מועד מיוחד (occasion: חג, יום או שבוע מיוחד) קודמות להמלצות הרגילות
+    const items = (fd.items || []).filter((it) => it.occasion).concat((fd.items || []).filter((it) => !it.occasion));
+    for (const it of items) {
       if (!(it.from <= today && today <= it.to)) continue;
       // tab: "games" = המלצת השבוע של לשונית המשחקים; השאר מוצגות בלשונית הסרטונים
       if ((it.tab === "games") !== (state.view === "games")) continue;
