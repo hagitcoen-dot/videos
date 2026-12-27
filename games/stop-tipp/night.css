@@ -1,0 +1,53 @@
+:root{--r:18px;--gold:#ffd193;--card:#f7faf9;--shadow:0 22px 65px #02112459}
+#sea .sky{background:radial-gradient(ellipse 56% 46% at 53% 59%,#749ca9,transparent 90%),linear-gradient(#06172e,#163957 40%,#58a2b1 66%,#0f3549)}
+#sea .clouds{filter:blur(35px);opacity:.28}
+#sea .stars{opacity:.9;background-size:430px 260px}
+#sea .moon{opacity:.8;top:21%;left:17%;width:clamp(28px,4vw,58px);height:auto;aspect-ratio:1;box-shadow:0 0 55px 18px #ffe8ba44}
+#sea .rain{opacity:calc(var(--storm)*.14);animation-duration:2s;mask-image:linear-gradient(#000,transparent 70%)}
+#flash{background:radial-gradient(ellipse at 85% 12%,#c2ebff55,transparent 65%)}
+#sea .w1{fill:#286d82}#sea .w2{fill:#124761}#sea .w3{fill:#082941}
+#sea .waves:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#04142be6)}
+#sea .far-lh{left:13%;width:clamp(39px,6vw,85px)}
+.t-intro #sea .waves{top:var(--line);height:42vh;background:linear-gradient(#4b99a7,#103c57 24%,#071c34 78%);box-shadow:0 38vh #071c34}
+.t-intro #sea .w{height:60%;opacity:.6}
+.t-intro #sea .far-lh{bottom:calc(100% - var(--line) - 2px)}
+.t-intro #sea .sky{background:radial-gradient(ellipse 42% 34% at 50% var(--line),#ffd59caa,transparent),linear-gradient(#06162e,#11405e calc(var(--line) - 16vh),#81b6be var(--line),#082941 var(--line))}
+.t-intro #sea .waves:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse 42% 35% at 50% 0,#ffedbb44 0 1px,transparent 2px 12px);mask-image:radial-gradient(ellipse 29% 32% at 50% 0,black,transparent)}
+.t-intro .brand{visibility:hidden}
+.hero{padding-top:clamp(0px,5vh,60px)}
+.hero .kicker{color:#a9e4e8;font-size:14px;font-weight:500}
+.logo{font-size:clamp(35px,10vw,67px);letter-spacing:-.04em;text-shadow:0 3px 16px #041e3677}
+.logo span{animation:none}
+.hero .sub{font-weight:400;font-size:19px;display:flex;align-items:center;justify-content:center;gap:14px}
+.hero .sub:before,.hero .sub:after{content:"";width:42px;height:1px;background:#b0dcdf80}
+.hero-art{height:clamp(173px,33vh,340px);margin:2vh auto 3vh}
+.hero-boat{height:100%;width:100%;background:url(sail.svg) center bottom/contain no-repeat;animation:floatboat 6s ease-in-out infinite alternate;transform-origin:50% 90%}
+.hero-boat svg{display:none}
+@keyframes floatboat{from{transform:translate(-50%,1%) rotate(-2deg)}to{transform:translate(-50%,-1%) rotate(2deg)}}
+.hero-bird{right:1%;width:20%;top:4%}
+.btn,.btn.big,#quick{border-radius:14px;min-height:46px;font-weight:600}
+.btn.primary{background:linear-gradient(115deg,#ffe0a7,#ffbb72);box-shadow:0 6px 18px #0c223328;color:#242434}
+.btn.primary:hover{filter:brightness(1.06)}
+#screen-intro #quick{width:min(360px,100%);border-radius:14px;background:#08233ddd;border-color:#8cc8cf99;min-height:53px}
+#screen-intro #quick:hover{background:#13465e;color:white}
+.credit{color:#e0f3ff}
+.card{padding:clamp(16px,4vw,29px);border:1px solid #ffffff85}
+#deck .chat{background:linear-gradient(135deg,#dbe9ed,#eaf2f3);text-align:start}
+#deck .chat small{font-weight:600;color:#285765}
+#deck .chat p{box-shadow:0 2px 4px #0e425414}
+#deck .chat p:after{content:"19:42";display:block;text-align:end;font-size:11px;color:#53707a}
+#deck .chat .draft{background:#fff4dd;border:1px dashed #bb8942}
+#deck .chat .draft:after{content:"טרם נשלח";color:#865321}
+#deck .chat:has(.draft) p:first-of-type{max-width:90%}
+body.lit #sea .far-lh{filter:drop-shadow(0 0 16px #ffdb83)}
+body.lit #sea .moon{opacity:1}
+@media(max-width:600px){#sea .moon{top:5%;left:22%}.hero-bird{right:0;width:18%}#sea .far-lh{left:3%}.hero-boat{background-size:auto 90%}.hero-art{max-height:66vw}}
+@media(prefers-reduced-motion:reduce){#sea *,#flash,.hero *{animation:none!important}}
+#deck .recap p:after{display:none}
+
+.voice-control{display:block;margin:12px auto;padding:10px 17px;min-height:44px;border-radius:24px;border:1px solid #98c4c7;background:#e6f5f4;color:#08485a;font-size:16px;font-weight:600}
+@media print{.voice-control{display:none}}
+.voice-tip{color:#fff;background:#0b2947;border-radius:14px;margin-block:10px;padding:10px 14px}
+.voice-tip summary{cursor:pointer;padding:4px}
+.closing{margin:12px auto;max-width:46ch;line-height:1.6}
+@media print{.closing{display:none}}

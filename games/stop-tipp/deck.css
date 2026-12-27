@@ -1,0 +1,23 @@
+#quick{display:block;margin:14px auto;padding:13px 21px;border:1px solid #72dfda;border-radius:30px;color:white;background:#0c304b;font-size:17px;font-weight:600}
+#deck{padding:0;border:0;border-radius:24px;width:min(490px,94vw);max-height:94dvh;background:#fffaf1;color:#10213a;box-shadow:0 18px 65px #0006}
+#deck::backdrop{background:#04152bd9;backdrop-filter:blur(5px)}
+#deck header{background:linear-gradient(125deg,#103557,#07565f);color:white;padding:10px 20px;display:flex;align-items:center;justify-content:space-between}
+#deck button{min-height:46px;font-weight:600;font-size:16px;border:0;border-radius:14px;padding:10px 14px;color:inherit;background:transparent}
+#deck article{padding:18px clamp(16px,5vw,28px);font-size:17px;line-height:1.45}
+#deck h2{font-size:24px;line-height:1.2;margin:12px 0}
+#deck p{margin:10px 0}
+#deck .chat{background:#e1eeef;border-radius:16px;padding:14px;color:#24495b}
+#deck .chat p{background:white;padding:9px 14px;border-radius:14px 2px 14px 14px;width:fit-content;margin-bottom:0;color:#142941}
+#deck .chat .draft{margin-inline-start:auto;background:#ffe5cf;border-radius:12px 12px 12px 0}
+#deck .opt{display:block;width:100%;margin:9px 0;background:white;border:1px solid #abc4c9;text-align:start;box-shadow:0 2px #d3dfdf}
+#deck .opt:hover,#quick:hover{background:#c6f6ee;color:#103557}
+#deck button:focus-visible,#quick:focus-visible{outline:3px solid #ed9436}
+#deck .go{background:#07565f;color:white;text-align:center}
+#deck nav{display:flex;gap:5px;margin-bottom:15px}
+#deck nav span{flex:1;text-align:center;background:#e4e9eb;padding:6px 0;border-radius:8px;font-size:14px}
+#deck nav .on{background:#09645f;color:white}
+#deck .cue{border-inline-start:4px solid #e8aa33;padding-inline-start:12px}
+#deck .wave{height:12px;background:#cddfe4;border-radius:12px;overflow:hidden;margin:22px 0}
+#deck .wave div{height:100%;background:#068079;transform-origin:right;animation:tide 8s linear 2}
+@keyframes tide{0%,100%{transform:scaleX(.05)}37.5%{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#deck .wave div{animation:none}}
