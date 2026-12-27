@@ -1,0 +1,47 @@
+#screen-intro .intro-card{padding:14px;max-width:550px;text-align:center;margin:auto}
+#introTitle,#mapBox h1{font-size:clamp(25px,5vw,36px);margin:4px auto 12px}
+#film{display:block;width:min(100%,54svh);margin:auto;border-radius:22px}
+.intro-actions{margin:12px 0 0!important;display:flex;justify-content:center;gap:8px}
+#skipBtn,#dots,#cardKicker,#gStep,.alt-note,#reflect,.answer small{display:none!important}
+.scene{background:url(img/reactions.webp) no-repeat;background-size:201% 201%;width:min(100%,36svh);aspect-ratio:1;border-radius:18px;margin:0 auto 10px}
+.s0{background-position:left top}.s1{background-position:right top}.s2{background-position:left bottom}.s3{background-position:right bottom}
+#card{padding:12px;min-height:0}.deck{min-height:0}#cardText{font-size:21px}
+#chainPic .scene{width:min(100%,23svh)}
+#lab .scene{width:min(100%,32svh)}
+#gScene{box-shadow:none}#gScene .g-layer{position:static;display:none;margin:4px auto;width:100%;max-width:none}
+#gScene .on{display:flex}
+#mapBox{margin:auto;text-align:center;color:white;width:min(100%,56svh,495px);background:radial-gradient(ellipse,#653598,#261953 75%);border:1px solid #ffffff44;padding:12px 6px 20px;border-radius:32px;box-shadow:0 12px 48px #210c5566}
+#mapBox h1{color:#ffedb5}
+.jewels{position:relative;aspect-ratio:360/365;overflow:hidden}
+.crown{position:absolute;top:15%;left:35%;width:30%;color:#ffd986;font:bold 22px Arial}
+.gem{position:absolute;transform:translate(-50%,-50%);border:none;background:none;width:27%;padding:0;cursor:pointer;color:white}
+.gem span{display:grid;place-items:center;width:84%;margin:auto;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 15%,white,var(--j) 38%,#231349 110%);border:5px solid #ffc654;box-shadow:0 3px 0 #a75c19,inset 1px 3px 4px white,0 6px 12px #170734;font-size:32px}
+.gem img{width:78%}.gem b{display:inline-block;background:#211047;padding:4px 7px;border-radius:12px;font:bold clamp(13px,3.6vw,17px) Arial;white-space:nowrap}
+.gem.locked{filter:grayscale(.89);opacity:.74;cursor:default}
+.lit span{box-shadow:0 0 20px #ffda67,inset 0 0 10px white}
+.current span{animation:shine 1.6s ease-in-out infinite alternate}
+.won{animation:join .85s ease-out}
+@keyframes join{from{transform:translate(-50%,-130%) scale(.35) rotate(-80deg)}}
+@keyframes shine{to{box-shadow:0 0 25px #ffe28a;transform:scale(1.09)}}
+@media(prefers-reduced-motion:reduce){.gem,.gem span{animation:none!important}}
+.jewels{overflow:visible;margin-top:14px}
+.crown{direction:ltr}
+.gem.locked{opacity:1;filter:grayscale(.85) brightness(.72)}
+#mapBox h1{margin-bottom:22px}
+#screen-map .gem{min-height:0}
+#clue{margin:8px auto;text-align:center;color:white;font-size:17px}
+#clue summary{cursor:pointer;font-weight:bold}
+#chainFeedback .alt[hidden]{display:none!important}
+#gScene .g-layer{display:none}
+#gScene .g-layer.on{display:flex;position:static;width:fit-content;max-width:100%;margin:4px auto}
+#gScene .scene{width:min(100%,27svh)}
+.inquiry{color:#35275c;text-align:center;font:18px/1.45 Arial;padding:8px;scroll-margin:14px}
+.inquiry h3{font-size:21px;margin:5px}
+.inquiry p{margin:10px 0}
+.inquiry blockquote{background:#e0f6f2;padding:12px;border-radius:14px;margin:12px 0;color:#174943}
+.inquiry button,#lab .inquiry button{display:block;width:100%;background:white;color:#413072;border:2px solid #cdc4ee;border-radius:15px;padding:11px;font:bold 17px/1.35 Arial;cursor:pointer;margin:7px 0;min-height:46px;white-space:normal}
+.inquiry button:hover,#lab .inquiry button:hover{background:#eee7ff}
+.inquiry button[data-move=next],#lab .inquiry button[data-move=next]{background:#5233a3;color:white}
+#chainNextBtn[hidden],#inquiryStart[hidden]{display:none!important}
+
+#repeatVoice:disabled{visibility:hidden}.inquiry{scroll-margin-bottom:60px} #chainFeedback{margin-bottom:55px}

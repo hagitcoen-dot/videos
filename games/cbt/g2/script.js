@@ -73,13 +73,7 @@
   var sGood = function () { FUN.sfx(state.streak >= 3 ? "combo" : "good", state.streak); };
   var sSoft = function () { FUN.sfx("soft"); };
   var sWin = function () { FUN.sfx("win"); };
-  FUN.bindMute($("soundBtn"));
-  $("soundBtn").addEventListener("click", function () {
-    state.sound = !state.sound;
-    this.textContent = state.sound ? "🔊" : "🔇";
-    this.setAttribute("aria-pressed", String(state.sound));
-    this.setAttribute("aria-label", state.sound ? "השתקת צלילים" : "הפעלת צלילים");
-    if (state.sound) sGood();
+  FUN.bindMute($("soundBtn"),on=>{if(on)narrate(...lastLine);else voice.pause();
   });
 
   /* ---------- intro ---------- */
@@ -97,7 +91,7 @@
   $("skipBtn").addEventListener("click", startGame);
   renderSlide();
 
-  var KEY = "stf-progress-v2";
+  var KEY = "magic-photo-v1";
   var prog = FUN.load(KEY, null) || { stars: [], unlocked: 1, score: 0, right: 0, total: 0, best: 0 };
   function saveProg() { prog.score = state.score; prog.right = state.right; prog.total = state.total; prog.best = state.bestStreak; FUN.save(KEY, prog); }
   function startGame() {
@@ -105,11 +99,11 @@
     $("hud").hidden = false; $("mapBtn").hidden = false; document.body.classList.add("in-game"); updateHud(); openMap();
   }
   function openMap(justUnlocked) {
-    show("screen-map");
-    FUN.renderMap({
+    show("screen-map"); narrate(prog.stars.some(Boolean)?null:"map");
+    necklace({
       el: $("mapBox"), title: D.MAP.title, story: D.MAP.story, guide: "img/levavi.svg",
       stations: D.MAP.stations, progress: prog, finalIcon: "🔗", finalName: D.MAP.finalName, justUnlocked: justUnlocked,
-      onPick: function (i) { state.stageIndex = i; openStage(); },
+      onPick: function (i) { state.stageIndex = i; $("startStageBtn").click(); },
       onFinal: finalScreen
     });
   }
@@ -135,19 +129,19 @@
   /* ---------- guided round: one picture, three layers ---------- */
   var GSTEPS = [
     { btn: "📷 מה קרה? (קמי)", step: "קמי המצלמה רואה ושומעת רק מה שקרה באמת. לחצו כדי לראות מה היא צילמה 👇" },
-    { btn: "💭 מה בועי אומר?", step: "קמי צילמה את מה שקרה. עכשיו בועי, שגר בראש של נועה, מוסיף מחשבה 👇" },
-    { btn: "❤️ מה לבבי מרגיש?", step: "בועי חשב: ״אולי היא לא שמעה אותי״. ומה נועה מרגישה בלב? 👇" },
+    { btn: "💭 מה בועי אומרת?", step: "קמי צילמה את מה שקרה. עכשיו בועי תראה לנו מה נועה חשבה 👇" },
+    { btn: "❤️ מה לבבי מרגיש?", step: "נועה חשבה: ״נראה לי שמאיה מתעלמת ממני״. מה נועה יכולה להרגיש? 👇" },
     { btn: "סיימנו! לתחנה הבאה ✨", step: "אותה תמונה, שלוש שכבות: מה קרה, מה הראש אומר, ומה מרגישים. ככה זה עובד גם אצלנו 💜" }
   ];
   function renderGuided(st) {
     state.g = 0;
-    $("gTitle").textContent = st.title;
+    $("gTitle").textContent = "מה קרה בחצר?";
     $("gSitT").textContent = st.layers.situation; $("gIntT").textContent = st.layers.interpretation; $("gEmoT").textContent = st.layers.emotion;
     ["gSit", "gInt", "gEmo"].forEach(function (id) { $(id).classList.remove("on"); });
     $("gFlow").hidden = true;
     paintGuided();
   }
-  function paintGuided() { var g = GSTEPS[state.g]; $("gStep").textContent = g.step; $("gNext").textContent = g.btn; }
+  function paintGuided() { $("gScene").querySelector(".scene").outerHTML=state.g===3?portrait(3,"עצב"):picture(3); narrate(...[["g0"],["introK","g1"],["thought","g2"],["introL","introB","g3"]][state.g]); var g = GSTEPS[state.g]; $("gStep").textContent = g.step; $("gNext").textContent = g.btn; }
   $("gNext").addEventListener("click", function () {
     var ids = ["gSit", "gInt", "gEmo"];
     if (state.g < 3) {
@@ -169,12 +163,12 @@
       box.appendChild(b);
     });
   }
-  function renderCard() {
+  function renderCard() {let st=D.STAGES[state.stageIndex];narrate(!state.pos?(state.stageIndex===3?"mask":"sort"):null,st.id+st.cards.indexOf(state.queue[state.pos]));
     var card = $("card"), c = state.queue[state.pos], n = state.queue.length;
     state.answered = false;
     card.className = "card"; void card.offsetWidth; card.classList.add("enter");
     var old = card.querySelector(".stamp"); if (old) old.remove();
-    $("cardText").textContent = c.text;
+    $("clue").open=false; $("clue").hidden=false; $("cardPic").innerHTML=c.answer==="emotion"?portrait(c.pic,stories[c.pic][3]):c.text===stories[c.pic][4]?portrait(c.pic,stories[c.pic][5]):picture(c.pic); $("cardText").textContent = c.text;
     $("cardKicker").textContent = "מצב, פרשנות או רגש?";
     $("bar").style.width = (state.pos / n * 100) + "%";
     $("progressLabel").textContent = "כרטיס " + (state.pos + 1) + " מתוך " + n;
@@ -200,7 +194,7 @@
     if (state.answered) return;
     state.answered = true;
     var c = state.queue[state.pos], ok = key === c.answer, cat = C[c.answer];
-    registerResult(ok);
+    let st=D.STAGES[state.stageIndex];narrate(ok?"yes":"no",c.answer[0],st.id+st.cards.indexOf(c)+"why");registerResult(ok);
     var card = $("card");
     card.classList.add("is-" + cat.color);
     var stamp = document.createElement("div"); stamp.className = "stamp"; stamp.textContent = cat.emoji + " " + cat.label; card.appendChild(stamp);
@@ -222,7 +216,7 @@
       interpretation: "לא. מצלמה לא רואה מה קורה בתוך הראש, ולכן זו פרשנות 💭",
       emotion: "לא. מצלמה לא רואה מה מרגישים בפנים. זה רגש ❤️"
     };
-    $("fbCam").hidden = ok;
+    $("clue").hidden=true; $("fbCam").hidden = true;
     $("fbCam").innerHTML = "<b>🔍 שאלה קטנה: האם מצלמה הייתה יכולה לקלוט את זה?</b><br>" + CAM[c.answer];
     $("answers").hidden = true;
     $("feedback").hidden = false;
@@ -243,7 +237,7 @@
   function renderChain() {
     var c = state.queue[state.pos], n = state.queue.length;
     state.chain = { step: 0, missed: {} };
-    $("chainTitle").textContent = c.title;
+    $("chainPic").innerHTML=picture(c.pic); $("inquiryBox").replaceChildren();$("inquiryStart").hidden=false;$("chainTitle").textContent = c.title;
     $("chainBar").style.width = (state.pos / n * 100) + "%";
     $("chainLabel").textContent = "שרשרת " + (state.pos + 1) + " מתוך " + n;
     $("chainFeedback").hidden = true;
@@ -262,7 +256,7 @@
     });
     markStep();
   }
-  function markStep() {
+  function markStep() {let j=state.chain.step,pic=state.queue[state.pos].pic;if(j<3)narrate(!j&&!state.pos?"chain":null,"q"+(j+1),...Array.from($("chips").children,b=>"chain"+pic+b.dataset.key));
     var step = state.chain.step;
     Array.prototype.forEach.call($("links").children, function (li, i) { li.classList.toggle("active", i === step); });
     $("chainAsk").textContent = step < 3 ? D.CHAIN_ASK[ORDER[step]] : "";
@@ -279,23 +273,25 @@
       ch.step++; markStep();
       if (ch.step > 2) chainComplete();
     } else {
-      if (!ch.missed[want]) { ch.missed[want] = true; registerResult(false); }
+      narrate("retry","q"+(ch.step+1));if (!ch.missed[want]) { ch.missed[want] = true; registerResult(false); }
       b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
       $("chainHint").textContent = D.CHAIN_HINTS[got] + " חפשו את ה" + C[want].label + " " + C[want].emoji;
     }
   }
-  function chainComplete() {
+  function chainComplete() {let item=state.queue[state.pos];$("chainPic").innerHTML=portrait(item.pic,item.emotion);narrate("check");
     var c = state.queue[state.pos];
     $("chips").hidden = true; $("chainHint").textContent = "";
-    var perfect = Object.keys(state.chain.missed).length === 0;
-    $("chainFbTitle").textContent = perfect ? pick(D.CHAIN_PRAISE) : "השרשרת מחוברת! 🔗";
-    $("chainWhy").textContent = c.why;
-    $("altInt").textContent = c.alt.interpretation;
-    $("altEmo").textContent = c.alt.emotion;
+    $("chainFbTitle").textContent="🔎 החוליה הרביעית";
+    $("chainWhy").textContent="איך נבדוק?";
+    $("inquiryStart").onclick=()=>{
+      $("inquiryStart").hidden=true;
+      $("chainWhy").textContent=c.interpretation;
+      investigate($("inquiryBox"),c.pic,()=> $("chainNextBtn").click())
+    };
     $("chainFeedback").hidden = false;
     $("chainBar").style.width = ((state.pos + 1) / state.queue.length * 100) + "%";
-    burst(perfect ? 14 : 6); FUN.confetti(perfect ? 90 : 40); FUN.sfx("unlock");
-    $("chainNextBtn").focus({ preventScroll: true });
+    FUN.sfx("unlock");
+    $("inquiryStart").focus(); $("chainFeedback").scrollIntoView({block:"nearest"});
   }
   $("chainNextBtn").addEventListener("click", function () {
     state.pos++;
@@ -314,11 +310,9 @@
     state._unlock = wasNew ? state.stageIndex + 1 : null;
     $("linkEarned").innerHTML = '<span class="mini int">🔗</span> מצאתם חוליה ' + (state.stageIndex + 1) + " מתוך " + D.STAGES.length + "!";
     $("doneTitle").textContent = stars === 3 ? "וואו, איזה דיוק! 🌟" : stars === 2 ? "יפה מאוד! 💫" : "התחלה טובה! 🌱";
-    $("doneText").textContent = (D.STAGES[state.stageIndex].type === "guided" ? "הכרתם את שלושת החלקים: מצב, פרשנות ורגש. " : "זיהיתם נכון " + state.stageRight + " מתוך " + state.stageTotal + ". ") +
-      (stars === 3 ? "קמי, בועי ולבבי גאים בכם." : "כל טעות היא עוד צעד באימון. ממשיכים!");
-    var last = prog.stars.filter(Boolean).length >= D.STAGES.length;
-    $("doneNextBtn").textContent = last ? "לשרשרת הקסם 🔗✨" : "חזרה למפה 🗺️";
-    show("screen-done"); sWin(); burst(stars * 6); FUN.confetti(60);
+    $("doneText").textContent = names[state.stageIndex]+" ✓"; var last = prog.stars.filter(Boolean).length >= D.STAGES.length;
+    $("doneNextBtn").textContent = last ? "לשרשרת הקסם 🔗✨" : "לשרשרת 🔗";
+    narrate("done");show("screen-done"); sWin(); burst(stars * 6); FUN.confetti(60);
   }
   $("doneNextBtn").addEventListener("click", function () { openMap(state._unlock); });
   function finalScreen() {
@@ -331,12 +325,12 @@
       : r >= 0.6
       ? "אתם בדרך מצוינת! להבדיל בין מצב, פרשנות ורגש זה לא פשוט, גם למבוגרים."
       : "זה באמת מבלבל, וזה בסדר גמור. כל פעם ששמים לב, המוח לומד עוד קצת 💜";
-    show("screen-final"); burst(20);
+    narrate("end","lab");show("screen-final"); burst(20);
     var tot = prog.stars.reduce(function (a, b) { return a + (b || 0); }, 0);
     FUN.renderCertificate({
       el: $("certBox"), title: "שומר/ת שרשרת הקסם 🔗",
       line: "החזרת את כל החוליות לשרשרת של לבבי, ועכשיו את/ה יודע/ת להבחין בין:",
-      skill: "📷 מה קרה &nbsp;·&nbsp; 💭 מה הראש אומר &nbsp;·&nbsp; ❤️ מה מרגישים",
+      skill: "📷 מה קרה &nbsp;·&nbsp; 💭 מה הראש אומר &nbsp;·&nbsp; ❤️ מה מרגישים &nbsp;·&nbsp; 🔎 מה בודקים ועושים",
       stars: tot, maxStars: D.STAGES.length * 3, chars: ["img/kami.svg", "img/buei.svg", "img/levavi.svg"],
       onMap: function () { openMap(); },
       onAgain: function () { prog = { stars: [], unlocked: 1, score: 0, right: 0, total: 0, best: 0 }; saveProg(); slideIdx = 0; renderSlide(); startGame(); }
@@ -347,24 +341,4 @@
     if (navigator.share) { navigator.share(data).catch(function () {}); }
     else if (navigator.clipboard) { navigator.clipboard.writeText(data.url).then(function () { toast("הקישור הועתק 📋"); }); }
   });
-
-  /* ---------- preview hooks for screenshots (?screen=...) ---------- */
-  var q = new URLSearchParams(location.search).get("screen");
-  if (q === "og") { document.body.classList.add("og-mode"); show("screen-og"); }
-  else if (q === "play" || q === "feedback" || q === "trap") {
-    startGame(); state.stageIndex = q === "trap" ? 3 : 1; $("startStageBtn").click();
-    if (q === "trap") { var tr = D.STAGES[3].cards[0]; state.queue = [tr].concat(state.queue.filter(function (x) { return x !== tr; })); renderCard(); answer("emotion"); }
-    if (q === "feedback") answer(state.queue[0].answer);
-  } else if (q === "chain" || q === "chaindone") {
-    startGame(); state.stageIndex = 4; $("startStageBtn").click();
-    if (q === "chaindone") {
-      var cc = state.queue[0];
-      ORDER.forEach(function (k, i) { var b = Array.prototype.find.call($("chips").children, function (x) { return x.dataset.key === k; }); pickChip(b); });
-    } else {
-      var first = Array.prototype.find.call($("chips").children, function (x) { return x.dataset.key === "situation"; }); pickChip(first);
-      var wrong = Array.prototype.find.call($("chips").children, function (x) { return x.dataset.key === "emotion"; }); pickChip(wrong);
-    }
-  } else if (q === "final") {
-    startGame(); state.score = 412; state.right = 44; state.total = 51; state.bestStreak = 11; finalScreen();
-  }
 })();
