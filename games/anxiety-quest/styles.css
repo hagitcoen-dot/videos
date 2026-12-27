@@ -524,3 +524,24 @@ body:has(#play:not([hidden]) .answered) canvas{clip-path:polygon(0 0,3% 0,3% 100
 }
 #play .t-choice .opt[data-k]{padding-inline-end:62px;min-height:78px}
 #play .t-choice .opt[data-k]::after{position:absolute;inset-inline-end:9px;width:42px;top:50%;transform:translateY(-50%)}
+#play .illustrated.escape-art .art-wrap, #play .illustrated.escape-art:not(.t-learn)>.kicker:before{background:#040c24 url(img/escape.webp) center/contain no-repeat}
+
+#printPack{width:100%;margin:8px 0;min-height:46px}
+#printPack:disabled{opacity:.6;cursor:default}
+@media print{
+ @page{margin:14mm}
+ body:has(#pack:not([hidden])) > :not(#pack),body:has(#pack:not([hidden]))::before,body:has(#pack:not([hidden]))::after,
+ #pack :is(#packClose,#printPack,#printHint,.locked,.pack-sub,.badges){display:none!important}
+ html:has(#pack:not([hidden])),body:has(#pack:not([hidden])),#pack:not([hidden]),#pack .pack-panel{
+ display:block!important;position:static!important;overflow:visible!important;width:auto;max-width:none;height:auto;min-height:0;max-height:none;margin:0;padding:0;animation:none;transform:none;background:white!important;border:none;color:#142337}
+ #pack *{animation:none!important;box-shadow:none;text-shadow:none}
+ #pack .pack-head{border-bottom:2pt solid #23566a;padding-bottom:3mm}
+ #packTitle{font-size:21pt;color:#16485d}
+ #pack .soft{color:#223344;font-size:12pt;margin-block:3mm}
+ #pack .anchors{display:block}
+ #pack .acard{break-inside:avoid;background:white;border:1pt solid #79939d;border-inline-start:4pt solid #216075;padding:3mm 4mm;margin-bottom:3mm;border-radius:3mm;display:flow-root}
+ #pack .ai{font-size:19pt}
+ #pack .acard b{color:#16485d;font-size:14pt}
+ #pack .acard p{color:#142337;font-size:12pt;line-height:1.4}
+ #pack .pack-panel::after{content:"מבצע אזעקת שווא  ·  חגית כהן CBT";display:block;text-align:center;font-size:10pt;color:#475569;margin-top:5mm}
+}

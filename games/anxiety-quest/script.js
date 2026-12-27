@@ -335,7 +335,7 @@
     const idx=atlas.indexOf(c.art || R[run.ri].cards[0].art);
     if(idx>=0){
       card.style.setProperty("--tile", (idx%3)*50+"% "+Math.floor(idx/3)*100/3+"%");
-      card.classList.add("illustrated");
+      card.classList.add("illustrated"); if(atlas[idx]==="escape") card.classList.add("escape-art");
       const wrap=card.querySelector(".art-wrap");
       if(wrap)wrap.replaceChildren();
     }
@@ -622,12 +622,14 @@
       var from = id === "place" ? "מסתתר איפשהו במפה… ✨" : "נפתח באזור: " + R.filter(function (r) { return r.anchor === id; })[0].name;
       g.appendChild(el("div", "acard" + (have ? "" : " locked"), have ? '<span class="ai">' + a.icon + '</span><b>' + esc(a.name) + "</b><p>" + esc(a.line) + "</p>" : '<span class="ai">🔒</span><b>עוגן נעול</b><p>' + esc(from) + "</p>"));
     });
+    $("printPack").disabled = !g.querySelector(".acard:not(.locked)"); $("printHint").hidden = !$("printPack").disabled; $("pack").firstElementChild.scrollTop = 0;
     var bg = $("badgeGrid"); bg.innerHTML = "";
     Object.keys(D.BADGES).forEach(function (id) { var b = D.BADGES[id], have = save.badges.indexOf(id) >= 0; bg.appendChild(el("span", "bchip sm" + (have ? "" : " off"), (have ? b.icon : "❔") + " " + esc(b.name))); });
     $("pack").hidden = false; save.seenPack = true; persist(); $("packDot").hidden = true; $("packClose").focus();
   }
   function closePack() { $("pack").hidden = true; SFX.tap(); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   ["packBtn", "packBtn2", "openPackFinal"].forEach(function (id) { $(id).addEventListener("click", openPack); });
+  $("printPack").addEventListener("click", function () { window.print(); });
   $("packClose").addEventListener("click", closePack);
   $("pack").addEventListener("click", function (e) { if (e.target === $("pack")) closePack(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("pack").hidden) closePack(); });
