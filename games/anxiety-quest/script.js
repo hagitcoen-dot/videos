@@ -331,6 +331,15 @@
     var host = $("cardHost"); host.innerHTML = "";
     var card = el("div", "card qcard t-" + c.t); card.dataset.t = c.t; host.appendChild(card);
     ({ learn: cLearn, choice: cChoice, sort: cSort, match: cMatch, multi: cMulti, order: cOrder, breath: cBreath, boss: cBoss })[c.t](card, c);
+        const atlas = ["amyg","smoke","gas","fff","pfc","loud","brake","vagus","exhale","escape","learnamyg","stairs"];
+    const idx=atlas.indexOf(c.art || R[run.ri].cards[0].art);
+    if(idx>=0){
+      card.style.setProperty("--tile", (idx%3)*50+"% "+Math.floor(idx/3)*100/3+"%");
+      card.classList.add("illustrated");
+      const wrap=card.querySelector(".art-wrap");
+      if(wrap)wrap.replaceChildren();
+    }
+    $("steps").dataset.count=(run.ci+1)+" / "+R[run.ri].cards.length;
     restart(card, "enter");
   }
   function nextCard() {
@@ -363,7 +372,7 @@
     qhead(card, "שאלה", c.q);
     var list = el("div", "opts"), done = false; card.appendChild(list);
     shuffle(c.opts.map(function (o, i) { return [o, i]; })).forEach(function (p) {
-      var o = p[0], b = el("button", "opt"); b.type = "button"; b.dataset.i = p[1];
+      var o = p[0], b = el("button", "opt"); if(o.reaction) b.dataset.k=o.reaction; b.type = "button"; b.dataset.i = p[1];
       b.innerHTML = '<span class="ot">' + esc(o.x) + '</span>';
       b.addEventListener("click", function () {
         if (done || b.disabled) return;
@@ -530,7 +539,7 @@
       stage.appendChild(el("p", "hint", "בחרו את התגובה של חוקר מוח:"));
       var list = el("div", "opts"); stage.appendChild(list); var done = false;
       shuffle(r.opts.map(function (o, i) { return [o, i]; })).forEach(function (p) {
-        var o = p[0], b = el("button", "opt"); b.type = "button"; b.dataset.i = p[1]; b.innerHTML = '<span class="ot">' + esc(o.x) + "</span>";
+        var o = p[0], b = el("button", "opt"); if(o.reaction) b.dataset.k=o.reaction; b.type = "button"; b.dataset.i = p[1]; b.innerHTML = '<span class="ot">' + esc(o.x) + "</span>";
         b.addEventListener("click", function () {
           if (done || b.disabled) return;
           var bw = $("bossWrap");
@@ -629,3 +638,5 @@
   if (doneCount() > 0 || save.xp > 0) openMap(); else { theme("intro"); show("intro"); }
   window.__game = { save: function () { return save; }, run: run };
 })();
+
+
