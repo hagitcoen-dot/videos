@@ -15,7 +15,7 @@
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="gfonts/fonts.css">
-<script src="audio/recorded.js?v=4"></script>
+<script src="audio/recorded.js?v=5"></script>
 <style>
 /* Layout: a storybook kids' game. Intro story with Ori the owl, then a winding trail map of 6 stations, then card-sorting at each station. Single bright daytime theme by choice. */
 :root{
@@ -236,6 +236,39 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 
 @media (max-width:420px){.owl{width:84px}.stn .disc{width:58px;height:58px;font-size:27px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#play .oritxt p,.bubble p,.opt,#fbText,.key span,#mapMsg,#miss li{font-size:clamp(20px,4.7vw,24px);line-height:1.4}
+#play #play .choice small{font-size:17px;line-height:1.25}
+#stmt{font-size:clamp(30px,7vw,42px)}
+#stmt.q{font-size:clamp(24px,6vw,31px)}
+#fb{position:relative;z-index:51;display:grid;grid-template-columns:clamp(145px,26vw,202px) minmax(0,1fr);align-items:center;gap:12px;padding:14px;box-shadow:0 6px 0 #193b3826,0 10px 22px #20374018;scroll-margin:16px 0 58px;margin-bottom:54px}
+#fb[hidden]{display:none}
+#cast{display:grid;justify-items:center;align-items:center;position:relative}
+#cast img{grid-area:1/1;width:100%;display:block;transform-origin:50% 80%}
+#cast.pair img{width:72%}
+#cast.pair img:first-child{margin-right:32%;margin-top:12%}
+#cast.pair img:nth-child(2){margin-left:35%;margin-bottom:17%}
+#cast b{font:700 19px var(--display);background:#fff;color:#48316c;padding:3px 14px;border-radius:22px;box-shadow:0 3px 0 #35255720}
+#speech{position:relative;background:white;border-radius:22px;padding:16px;box-shadow:0 4px 0 #35255718}
+#speech:before{content:'';position:absolute;right:-14px;top:39%;border-block:13px solid transparent;border-left:16px solid white}
+#fbTitle{font-size:25px;margin-bottom:6px}
+#next{display:block;margin:12px auto 0 0;font-size:22px}
+#next[hidden]{display:none}
+@media(max-width:560px){
+#fb{grid-template-columns:1fr;gap:14px;padding:10px}
+#cast{width:146px;justify-self:center;margin-top:-8px}
+#cast b{margin-top:-9px;font-size:17px}
+#speech:before{right:calc(50% - 12px);top:-12px;border:12px solid transparent;border-top:0;border-bottom:13px solid white}
+#speech{padding:12px 15px}
+#fbTitle{font-size:22px}
+}
+@media(prefers-reduced-motion:no-preference){
+.spring #speech{animation:feedbackIn .38s ease-out}
+.spring #cast{animation:arrive .56s ease-out}
+.spring #cast img{animation:cheer 1.95s .55s ease-in-out infinite}
+.spring #cast img:nth-child(2){animation-delay:.92s}
+@keyframes arrive{0%{transform:translateY(28px) scale(.55) rotate(-13deg);opacity:0}60%{transform:translateY(-6px) scale(1.06) rotate(5deg)}100%{transform:none}}
+@keyframes cheer{0%,65%,100%{transform:none}25%{transform:translateY(-7px) rotate(-4deg)}45%{transform:rotate(3deg)}}
+@keyframes feedbackIn{0%{transform:scale(.9);opacity:0}70%{transform:scale(1.02)}100%{transform:none}}}
 </style>
 
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -282,17 +315,17 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
     <p class="swipe" id="swipeHint" hidden><span>עובדה ➡</span><span>החליקו את המשפט</span><span>⬅ מחשבה</span></p>
   <div class="choices">
     <button class="choice f" id="pickF" type="button"><span class="ic-f"></span>עובדה<small>קמי: מה ידוע?</small></button>
-    <button class="choice t" id="pickT" type="button"><span class="ic-t"></span>מחשבה<small>בועי: מה הראש אומר?</small></button>
+    <button class="choice t" id="pickT" type="button"><span class="ic-t"></span>מחשבה<small>מה בועי חושבת?</small></button>
     <button class="choice x" id="pickX" type="button" hidden><span class="ic-x"></span>חוויה אישית<small>מה הרגשתי או שמתי לב בגוף?</small></button>
   </div>
   <div class="opts" id="opts" hidden></div>
   </div>
-  <div class="fb" id="fb" hidden>
-    <img class="fbchar" id="fbChar" alt="" hidden>
+  <div class="fb" id="fb" aria-live="polite" hidden>
+    <div id="cast"></div><div id="speech">
     <h3 id="fbTitle"></h3>
     <span class="costume" id="fbCostume" hidden></span>
     <p id="fbText"></p>
-    <button class="big" id="next" type="button">הבא</button>
+    <button class="big" id="next" type="button">הבא</button></div>
   </div>
 </section>
 
@@ -318,7 +351,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
     <div class="bigstars" id="finalStars"></div>
     <p id="finalCount"></p>
   </div>
-  <div class="scene" style="width:100%"><div id="owlFinal2"></div><div class="bubble"><p><b>מחשבות הן לא רעות! הן פשוט לא עובדות.</b> ✨</p><p>הטריק הסודי שלנו: כשמחשבה נשמעת אמיתית מאוד, עוצרים רגע ושואלים: <b>"מי מדבר עכשיו, קמי או בועי?"</b></p></div></div>
+  <div class="scene" style="width:100%"><div id="owlFinal2"></div><div class="bubble"><p><b>מחשבות הן לא רעות! הן פשוט לא עוּבְדוֹת.</b> ✨</p><p>הטריק הסודי שלנו: כשמחשבה נשמעת אמיתית מאוד, עוצרים רגע ושואלים: <b>"קמי או בועי?"</b></p></div></div>
   <button class="big" id="finalMap" type="button">חזרה למפה</button>
 </section>
 
@@ -413,35 +446,29 @@ const STATIONS=[
    {s:'הקבוצה שלנו הפסידה 2:1',a:F,e:'זו התוצאה על הלוח.'},
    {s:'אני מרגיש מאוכזב',a:X,e:'רגש הוא חוויה אישית. מותר להרגיש מאוכזב אחרי הפסד.'}]},
  ]},
- {name:'ההצגה',icon:'🎭',three:true,intro:'כאן נשתמש בכל מה שלמדנו כדי לבדוק מחשבה. אחרי התחנה הזו מחכה תחנת בונוס!',qs:[
+ {name:'ההצגה',icon:'🎭',three:false,intro:'בחרו לכל משפט עובדה או מחשבה. למשל, ״קיבלתי דף״ זו עובדה. ״בטח אשכח הכול״ זו מחשבה.',qs:[
   {sc:'קיבלנו את הדפים של ההצגה.',it:[
    {s:'יש לי שלוש שורות בהצגה',a:F,e:'כתוב בדף. אפשר לספור.'},
    {s:'אם אשכח שורה, הקהל יצחק',a:T,e:'זו תחזית על משהו שעוד לא קרה.'}]},
-  {sc:'בחזרה הראשונה המורה אמרה לי: "זה עוד לא מספיק טוב".',it:[
-   {s:'המורה אמרה לי "זה עוד לא מספיק טוב"',a:F,e:'מפתיע? המצלמה הייתה מקליטה את המשפט, אז זו עובדה שהיא אמרה אותו. אם המשפט עצמו נכון, זו כבר שאלה אחרת.'},
-   {s:'בטח המורה חושבת שאני לא יודע לשחק',a:T,e:'זה ניחוש על מה שעובר למורה בראש. אולי היא רק רצתה לעזור לי להשתפר.'}]},
   {sc:'אחרי החזרה האחרונה המורה אמרה לי: "כל הכבוד".',it:[
    {s:'המורה אמרה לי "כל הכבוד"',a:F,e:'המורה אמרה את המילים האלה. אפשר היה להקליט אותן.'},
    {s:'בטח המורה חושבת שאני שחקן טוב',a:T,e:'המילים של המורה הן ראיה טובה, אבל מה שהיא חושבת בראש עדיין פתוח.'}]},
-  {sc:'רגע לפני שעליתי לבמה.',it:[
-   {s:'הידיים שלי רועדות קצת',a:X,e:'זו תחושה בגוף. היא קורה כשמתרגשים.'}]},
   {sc:'לפני החזרה חשבתי: "אם אעצור לרגע באמצע השורה, כולם יצחקו."',it:[],
-   f:[{q:'מה במשפט הזה הוא תחזית שאפשר לבדוק?',o:['"לפני החזרה"','"כולם יצחקו אם אעצור"','"חשבתי"'],ans:1,h:'תחזית אומרת מה יקרה בעתיד.',e:'זה החלק שמנבא מה יקרה. ואת זה אפשר לבדוק!'},
-      {q:'מה יכול לתת לי מידע חדש על התחזית?',o:['לנחש מי יצחק ראשון','לתרגל שורה אחת מול חבר בחזרה, לעצור לרגע ולשים לב איך הוא מגיב','להחליט מראש שאף אחד לא יצחק'],ans:1,h:'איזו אפשרות היא ניסוי, שבו רואים מה קורה באמת?',e:'התרגול נותן מידע על מה שקרה בחזרה מול החבר. עדיין אי אפשר לדעת בוודאות איך הקהל יגיב בהצגה, אבל עכשיו יש לנו עוד ראיה.'}]},
+   f:[{q:'איך אפשר לבדוק אם חבר יצחק?',o:['לנחש מי יצחק ראשון','לתרגל מול חבר, לעצור לרגע ולראות מה הוא עושה'],ans:1,h:'באיזו דרך אפשר לראות מה החבר עושה?',e:'אפשר לומר לחבר ״פעם אחת…״ ולעצור. הוא צחק? הוא חיכה להמשך? עכשיו יודעים איך הוא הגיב.'}]},
  ]},
- {name:'בונוס: מה המצלמה ראתה?',icon:'📷',intro:'תחנת בונוס! בועי מספר מחשבה, ואתם מחפשים את הרגע האמיתי שממנו היא התחילה. מה קמי המצלמה ראתה?',qs:[
-  {sc:'בועי אומר: "דני כועס עליי"',it:[],f:[{q:'מה המצלמה ראתה?',o:['דני בטח לא רוצה לדבר איתי','דני עבר לידי ולא אמר שלום','דני חושב שאני משעמם'],ans:1,h:'מה קמי הייתה מצלמת? חפשו משהו שקרה, לא ניחוש.',e:'זה מה שקרה באמת. מהרגע הזה בועי בנה את הסיפור "דני כועס עליי".'}]},
-  {sc:'בועי אומר: "המבחן בחשבון יהיה קשה"',it:[],f:[{q:'מה המצלמה ראתה?',o:['המורה אמרה שמחר יש מבחן בחשבון','המורה בטח תשים שאלות קשות','לא אספיק ללמוד'],ans:0,h:'מה נאמר באמת בכיתה?',e:'זה מה שנאמר. "יהיה קשה" זו תחזית שבועי הוסיף.'}]},
-  {sc:'בועי אומר: "נועה לא רוצה לשחק איתי"',it:[],f:[{q:'מה המצלמה ראתה?',o:['נועה כועסת עליי','נועה מעדיפה לשחק עם מיכל','נועה אמרה שהיא כבר באמצע משחק אחר'],ans:2,h:'איזו אפשרות היא משהו שאפשר היה להקליט?',e:'זה מה שנועה אמרה. "היא לא רוצה לשחק איתי" זה הפירוש.'}]},
-  {sc:'בועי אומר: "המורה רוצה לנזוף בי"',it:[],f:[{q:'מה המצלמה ראתה?',o:['המורה ביקשה שאשאר אחרי השיעור','המורה חושבת שהפרעתי','המורה בטח כועסת'],ans:0,h:'מה המורה עשתה או אמרה?',e:'זה מה שהמצלמה הייתה רואה ושומעת. הסיבה לבקשה היא ניחוש.'}]},
-  {sc:'בועי אומר: "המאמן מרוצה ממני"',it:[],f:[{q:'מה המצלמה ראתה?',o:['המאמן יבחר בי גם למשחק הבא','המאמן אמר לי "שיחקת יפה היום"','המאמן בטח מספר עליי לכולם'],ans:1,h:'גם מחשבה נעימה מתחילה מרגע אמיתי. מה המאמן אמר?',e:'אלה המילים שנאמרו. "מרוצה ממני" זו מחשבה נעימה, אבל היא עדיין מה שבועי הוסיף.'}]},
-  {sc:'בועי אומר: "אחי לקח את הכדור כדי לעצבן אותי"',it:[],f:[{q:'מה המצלמה ראתה?',o:['אחי לקח את הכדור שלי לחצר','אחי לא מכבד את הדברים שלי','אחי רצה שאני אתעצבן'],ans:0,h:'מה אחי עשה, בלי הסיבה?',e:'זה המעשה. "כדי לעצבן אותי" זו הסיבה שבועי ניחש.'}]},
+ {name:'בונוס: מה המצלמה ראתה?',icon:'📷',intro:'תחנת בונוס! בועי משתפת מחשבה. מצאו מה קרה לפני כן. מה קמי המצלמה ראתה?',qs:[
+  {sc:'בועי אומרת: "דני כועס עליי"',it:[],f:[{q:'מה המצלמה ראתה?',o:['דני בטח לא רוצה לדבר איתי','דני עבר לידי ולא אמר שלום','דני חושב שאני משעמם'],ans:1,h:'מה קמי הייתה מצלמת? חפשו משהו שקרה, לא ניחוש.',e:'זה מה שקרה באמת. מהרגע הזה בועי בנתה את הסיפור "דני כועס עליי".'}]},
+  {sc:'בועי אומרת: "המבחן בחשבון יהיה קשה"',it:[],f:[{q:'מה המצלמה ראתה?',o:['המורה אמרה שמחר יש מבחן בחשבון','המורה בטח תשים שאלות קשות','לא אספיק ללמוד'],ans:0,h:'מה נאמר באמת בכיתה?',e:'זה מה שנאמר. "יהיה קשה" זו תחזית שבועי הוסיפה.'}]},
+  {sc:'בועי אומרת: "נועה לא רוצה לשחק איתי"',it:[],f:[{q:'מה המצלמה ראתה?',o:['נועה כועסת עליי','נועה מעדיפה לשחק עם מיכל','נועה אמרה שהיא כבר באמצע משחק אחר'],ans:2,h:'איזו אפשרות היא משהו שאפשר היה להקליט?',e:'זה מה שנועה אמרה. "היא לא רוצה לשחק איתי" זה הפירוש.'}]},
+  {sc:'בועי אומרת: "המורה רוצה לנזוף בי"',it:[],f:[{q:'מה המצלמה ראתה?',o:['המורה ביקשה שאשאר אחרי השיעור','המורה חושבת שהפרעתי','המורה בטח כועסת'],ans:0,h:'מה המורה עשתה או אמרה?',e:'זה מה שהמצלמה הייתה רואה ושומעת. הסיבה לבקשה היא ניחוש.'}]},
+  {sc:'בועי אומרת: "המאמן מרוצה ממני"',it:[],f:[{q:'מה המצלמה ראתה?',o:['המאמן יבחר בי גם למשחק הבא','המאמן אמר לי "שיחקת יפה היום"','המאמן בטח מספר עליי לכולם'],ans:1,h:'גם מחשבה נעימה מתחילה מרגע אמיתי. מה המאמן אמר?',e:'אלה המילים שנאמרו. "מרוצה ממני" זו מחשבה נעימה, אבל היא עדיין מה שבועי הוסיפה.'}]},
+  {sc:'בועי אומרת: "אחי לקח את הכדור כדי לעצבן אותי"',it:[],f:[{q:'מה המצלמה ראתה?',o:['אחי לקח את הכדור שלי לחצר','אחי לא מכבד את הדברים שלי','אחי רצה שאני אתעצבן'],ans:0,h:'מה אחי עשה, בלי הסיבה?',e:'זה המעשה. "כדי לעצבן אותי" זו הסיבה שבועי ניחשה.'}]},
  ]},
 ];
 const INTRO=[
  {t:['שלום! אני <b>אורי</b>, ינשוף בלש. 🔍','אני גר ביער המחשבות, שנמצא ממש בתוך הראש שלנו.']},
- {t:['ביער גרים שני חברים שלי.','<b>קמי</b> 📷 היא מצלמה. היא רואה ושומעת רק מה שקורה באמת. <b>בועי</b> 💭 גר בתוך הראש, ואוהב לנחש, לפרש ולספר סיפורים.'],key:true},
- {t:['לפעמים בועי מספר סיפור שנשמע ממש כמו עובדה, ומבלבל אותנו. 🎭','<b>מחשבות הן לא רעות! הן פשוט לא עובדות.</b> ✨ הבלשים שלנו יודעים מתי מדבר קמי, ומתי מדבר בועי.']},
+ {t:['<b>קמי</b> היא מצלמה. היא רואה ושומעת רק מה שקורה באמת.','<b>בועי</b> היא בועת מחשבה. היא אוהבת לנחש ולספר סיפורים.'],key:true},
+ {t:['מחשבות הן לא רעות! הן פשוט לא עוּבְדוֹת.','<b>מה קמי ראתה? מה בועי אומרת?</b>']},
  {t:['עזרו לי לעבור את המסלול ביער. בכל תחנה נמיין משפטים ונאסוף ⭐ כוכבים.','אבל קודם, בואו נתאמן ביחד על משהו אחד שקרה!']},
 ];
 
@@ -470,11 +497,23 @@ const SFX={
  shutter:()=>{const a=ac();if(!a||muted)return;const t=a.currentTime;[0,.07].forEach((d,k)=>{const n=Math.floor(a.sampleRate*.05),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=k?2400:3600;f.Q.value=.8;g.gain.value=k?.35:.5;s.connect(f).connect(g).connect(a.destination);s.start(t+d)})}
 };
 /* ---- recorded voices (Hagit's recordings: Uri, narrator, Kami, Buei) ---- */
-let voice=null,vq=[];
+let voice=null,vq=[],voiceTimer,viewTimers=[];
+function later(fn,ms){viewTimers.push(setTimeout(fn,ms))}
 const vnorm=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\u2B50\uFE0F]/gu,'').replace(/\s+/g,' ').trim();
 const vsrc=f=>(window.REC_URL&&window.REC_URL[f])||'audio/rec/'+f+'.mp3';
-const voFile=txt=>window.VO&&window.VO[vnorm(txt)];
-function stopRec(){vq=[];if(voice){try{voice.pause()}catch(e){}voice=null}}
+const edits={uri_f27b1219:'body',uri_ef53c358:'football',uri_31492f32:'bonus',uri_89191eec:'short89191eec',uri_213dbf62:'short213dbf62',uri_d9076fdf:'shortd9076fdf',uri_05eb55b8:'short05eb55b8'};
+const voFile=txt=>{
+ const key=vnorm(txt);
+ if(key.startsWith('קמי היא מצלמה'))return 'friends';
+ if(key.startsWith('מחשבות הן לא רעות'))return key.includes('הטריק')?'final':'facts';
+ if(key.startsWith('מה בועי חושבת?'))return 'hint';
+ if(key.startsWith('תחנת בונוס!'))return 'bonus';
+ if(key.startsWith('בחרו לכל משפט'))return 'uri_aa5907b7';
+ if(key.startsWith('לתרגל מול חבר'))return 'narr_2fcee918';
+ const f=window.VO?.[key.replace('בנתה','בנה').replace('הוסיפה','הוסיף').replace('ניחשה','ניחש')];
+ return edits[f]||f
+};
+function stopRec(){clearTimeout(voiceTimer);vq=[];if(voice){try{voice.pause()}catch(e){}voice=null}}
 function vnext(){if(muted){vq=[];return}const f=vq.shift();if(!f){voice=null;return}const a=new Audio(vsrc(f));voice=a;a.onended=()=>{if(voice===a)setTimeout(()=>{if(voice===a)vnext()},250)};a.play().catch(()=>{if(voice===a)voice=null})}
 function playFiles(fs,keep){if(!keep)stopRec();fs=fs.filter(Boolean);if(!fs.length||muted)return;const idle=!voice;vq.push(...fs);if(idle||!keep)vnext()}
 function speak(...txts){playFiles(txts.map(voFile))}
@@ -485,7 +524,7 @@ function speakMap(txt){let f=voFile(txt);if(f)return playFiles([f]);
   const m=String(txt).replace(/^התחנה פתוחה · /,'');f=voFile(m);if(f)return playFiles([f]);
   const sfx=' לחצו עליה כדי להמשיך.';if(m.endsWith(sfx))playFiles([voFile(m.slice(0,-sfx.length)),voFile(sfx.trim())])}
 function cardFiles(q,first){const fs=[];if(first)fs.push(voFile(cur().intro));
-  if(q.firstInScene){if(q.kind==='f'&&window.REC&&window.REC[q.sc])fs.push(window.REC[q.sc]);else fs.push(voFile(q.sc))}
+  if(q.firstInScene){if(q.kind==='f'&&window.REC&&window.REC[q.sc.replace('בועי אומרת:', 'בועי אומר:')])fs.push(window.REC[q.sc.replace('בועי אומרת:', 'בועי אומר:')]);else fs.push(voFile(q.sc))}
   if(q.kind==='f'){fs.push(voFile(q.q));q.o.forEach(o=>fs.push(voFile(o)))}else if(!(q.firstInScene&&echoes(q.s,q.sc)))fs.push(voFile(q.s));return fs}
 const vwords=s=>vnorm(s).replace(/[^\u05d0-\u05ea0-9 ]/g,' ').split(/\s+/).filter(Boolean);
 function echoes(s,sc){const w=vwords(s),c=new Set(vwords(sc));return w.length&&w.filter(x=>c.has(x)).length/w.length>=.7} // card repeats the scene just read: say it once
@@ -515,7 +554,7 @@ document.querySelectorAll('.ic-f').forEach(e=>e.innerHTML=charImg(KAMI_IMG));
 document.querySelectorAll('.ic-x').forEach(e=>e.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56C10 40 4 28 10 18c6-10 18-8 22 2 4-10 16-12 22-2 6 10 0 22-22 38z" fill="currentColor"/></svg>');
 ['owlIntro','owlMap','owlPlay','owlDone','owlFinal','owlFinal2'].forEach(id=>$(id).outerHTML=owl(id));
 
-function show(id){['intro','mapView','play','done','finale'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
+function show(id){stopRec();viewTimers.forEach(clearTimeout);viewTimers=[];['intro','mapView','play','done','finale'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
 function bounce(id,cls){const o=$(id);o.classList.remove('hop','tilt');void o.getBoundingClientRect();o.classList.add(cls)}
 function starStr(n){return [0,1,2].map(k=>k<n?'⭐':'<span class="off">⭐</span>').join('')}
 
@@ -531,7 +570,7 @@ function renderIntro(){
 }
 $('introNext').onclick=()=>{if(introI<INTRO.length-1){introI++;renderIntro()}else{prog.seenIntro=true;store.set(prog);startStation(-1)}};
 $('introSkip').onclick=()=>{prog.seenIntro=true;store.set(prog);openMap()};
-$('replayIntro').onclick=()=>{introI=0;renderIntro();show('intro')};
+$('replayIntro').onclick=()=>{introI=0;show('intro');renderIntro()};
 $('reset').onclick=()=>{if($('reset').dataset.sure){prog={stars:[],seenIntro:true,points:0,muted};store.set(prog);$('reset').textContent='להתחיל מחדש';delete $('reset').dataset.sure;openMap()}else{$('reset').dataset.sure=1;$('reset').textContent='בטוחים? לחצו שוב כדי למחוק את הכוכבים'}};
 
 /* map */
@@ -573,11 +612,11 @@ function openMap(){
   const n=Math.min(done,STATIONS.length-1);
   const info=()=>{if(done>=STATIONS.length){$('mapTitle').textContent='🏆 עברתם את כל היער!';say('mapMsg','אפשר לחזור לכל תחנה ולאסוף עוד כוכבים.')}else{$('mapTitle').textContent=`${n+1} · ${STATIONS[n].name}`;say('mapMsg','התחנה פתוחה · '+DESC[n])}};
   info();
-  if(done===0&&prog.tutDone&&!prog.tutMsg){prog.tutMsg=1;store.set(prog);$('mapTitle').textContent='ראיתם? 🔍';say('mapMsg','באותו רגע עצמו, הראש הוסיף פירוש. עכשיו לחצו על תחנה 1!');setTimeout(info,6000)}
+  if(done===0&&prog.tutDone&&!prog.tutMsg){prog.tutMsg=1;store.set(prog);$('mapTitle').textContent='ראיתם? 🔍';say('mapMsg','באותו רגע עצמו, הראש הוסיף פירוש. עכשיו לחצו על תחנה 1!');later(info,6000)}
   m.querySelectorAll('.stn').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k>unlocked){$('mapTitle').textContent=`${k+1} · ${STATIONS[k].name} 🔒`;say('mapMsg','התחנה הזו עוד נעולה. קודם עוברים את התחנה הקודמת!');bounce('owlMap','tilt');return}startStation(k)});
   if(prog.justUnlocked!=null){
     const b=m.querySelector(`.stn[data-k="${prog.justUnlocked}"]`);delete prog.justUnlocked;store.set(prog);
-    if(b){b.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});setTimeout(()=>{b.classList.add('unlocking');SFX.unlock();const [x,y]=center(b.querySelector('.disc'));burst(x,y,40,7);$('mapTitle').textContent='🔓 תחנה חדשה נפתחה!';say('mapMsg',DESC[n]+' לחצו עליה כדי להמשיך.');bounce('owlMap','hop')},600)}
+    if(b){b.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});later(()=>{b.classList.add('unlocking');SFX.unlock();const [x,y]=center(b.querySelector('.disc'));burst(x,y,40,7);$('mapTitle').textContent='🔓 תחנה חדשה נפתחה!';say('mapMsg',DESC[n]+' לחצו עליה כדי להמשיך.');bounce('owlMap','hop')},600)}
   }
 }
 function say(id,txt){$(id).textContent=txt;if(id==='mapMsg'&&!$('mapView').hidden||id==='mapMsg')speakMap(txt);if(id==='doneMsg'){const p=['בלשים אמיתיים!','כמעט מושלם!','כל ניסיון מחזק את השריר של הבלש. אפשר לשחק שוב ולאסוף עוד כוכבים.'].find(x=>txt.endsWith(x));if(p)speak(p)}}
@@ -586,7 +625,7 @@ function say(id,txt){$(id).textContent=txt;if(id==='mapMsg'&&!$('mapView').hidde
 const PRAISE=['בול! 🎯','מדויק! ✨','עין של בלש! 🔍','צילום מושלם! 📸','יפה מאוד! 🌟','כל הכבוד! 💫'];
 const GENTLE=['כמעט! 🌱','זה מבלבל, נכון? 🤔','לא נורא, בשביל זה מתאמנים 💛','שאלה טובה להתבלבל בה 🌙'];
 const NAME={fact:'עובדה',thought:'מחשבה',exp:'חוויה אישית'},BTN={fact:'pickF',thought:'pickT',exp:'pickX'};
-const HINT={fact:'מה קמי המצלמה הייתה קולטת? האם זה משהו שקרה, שנאמר, או משהו נכון עליי, כמו מה אני אוהב?',thought:'האם זה בועי שמדבר? ניחוש מה מישהו חושב, למה משהו קרה, מה יקרה, או דעה?',exp:'האם זה משהו שאני מרגיש בפנים, או שם לב אליו בגוף שלי?'};
+const HINT={fact:'מה קמי המצלמה הייתה קולטת? האם זה משהו שקרה, שנאמר, או משהו נכון עליי, כמו מה אני אוהב?',thought:'מה בועי חושבת? ניחוש מה מישהו חושב, למה משהו קרה, מה יקרה, או דעה?',exp:'האם זה משהו שאני מרגיש בפנים, או שם לב אליו בגוף שלי?'};
 function startStation(k){
   stIdx=k;const s=cur();
   deck=[];s.qs.forEach(g=>{(k>=0&&Math.random()<.5?g.it.slice().reverse():g.it).forEach((q,j)=>deck.push(Object.assign({kind:'c',sc:g.sc,firstInScene:j===0},q)));(g.f||[]).forEach((f,j)=>deck.push(Object.assign({kind:'f',sc:g.sc,firstInScene:!g.it.length&&j===0},f)))});
@@ -609,22 +648,35 @@ function deal(first){
   if(isF){$('opts').innerHTML='';q.o.forEach((t,k)=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=`<span class="let">${'אבג'[k]}</span><span></span>`;b.lastChild.textContent=t;b.onclick=()=>answer(b,k===q.ans);$('opts').append(b)})}
   const c=$('card');c.classList.remove('deal','right','shake');void c.offsetWidth;c.classList.add('deal');
   $('qDots').innerHTML=deck.map((_,k)=>`<i class="${k<=qi?'on':''}"></i>`).join('');$('qLabel').textContent=`${isF?'שאלת בלש':'משפט'} ${qi+1} מתוך ${deck.length}`;
-  if(!first)say('owlSays',isF?'שאלת בלש! 🔍 חשבו על הסצנה.':q.firstInScene?'סצנה חדשה! מה ידוע כאן?':'ועכשיו, עוד משפט מאותו רגע.');
+  if(stIdx===5&&isF)say('owlSays','בחרו דרך אחת לבדוק את המחשבה.');else if(!first)say('owlSays',isF?'שאלת בלש! 🔍 חשבו על הסצנה.':q.firstInScene?'סצנה חדשה! מה ידוע כאן?':'ועכשיו, עוד משפט מאותו רגע.');
   $('fb').hidden=true;
-  {const fs=cardFiles(q,first);stopRec();setTimeout(()=>playFiles(fs),first?350:250)}
+  {const fs=cardFiles(q,first);stopRec();voiceTimer=setTimeout(()=>playFiles(fs),first?350:250)}
 }
 function mark(b,good){b.classList.add(good?'mark-ok':'mark-no');const m=document.createElement('span');m.className='mk '+(good?'ok':'no');m.textContent=good?'✓':'✗';m.setAttribute('aria-hidden','true');b.append(m)}
 function pick(cat){const q=deck[qi];if(cat===F&&!answered)SFX.shutter();answer($(BTN[cat]),cat===q.a)}
 function correctBtn(q){return q.kind==='f'?$('opts').children[q.ans]:$(BTN[q.a])}
+function showCast(q){
+ const cast=$('cast'),fb=$('fb');
+ const who=q.kind==='f'?(stIdx===6?F:null):q.a;
+ const both=who!==T&&who!==F;
+ cast.classList.toggle('pair',both);
+ cast.replaceChildren();
+ for(const src of both?[KAMI_IMG,BUEI_IMG]:[who===T?BUEI_IMG:KAMI_IMG]){
+   const img=new Image();img.alt='';img.src=src;cast.append(img)
+ }
+ const label=document.createElement('b');
+ label.textContent=both?'קמי ובועי':who===T?'בועי':'קמי';cast.append(label);
+ fb.hidden=false;fb.classList.remove('spring');void fb.offsetWidth;fb.classList.add('spring')
+}
 function answer(btn,ok){
   if(answered||btn.disabled)return;const q=deck[qi],isF=q.kind==='f';
   const card=$('card');card.classList.remove('deal','shake','right');void card.offsetWidth;
   if(!ok){
     tries++;streak=0;$('combo').hidden=true;SFX.wrong();card.classList.add('shake');mark(btn,false);btn.disabled=true;
     if(tries===1){ // hint + another try
-      $('fb').className='fb hint';$('fbTitle').textContent='🔍 רמז מאורי';{const c=isF?'fact':q.a;$('fbChar').hidden=c===X;if(c!==X)$('fbChar').src=c===T?BUEI_IMG:KAMI_IMG}
+      $('fb').className='fb hint';$('fbTitle').textContent='🔍 רמז קטן';
       $('fbText').textContent=isF?q.h:HINT[q.a];
-      $('next').hidden=true;$('fb').hidden=false;
+      $('next').hidden=true;showCast(q);
       {const g=GENTLE[Math.floor(Math.random()*GENTLE.length)];say('owlSays',g+' נסו שוב, יש לכם עוד ניסיון.');speak(g,'נסו שוב, יש לכם עוד ניסיון.',isF?q.h:HINT[q.a])}bounce('owlPlay','tilt');
       $('fb').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});
       return;
@@ -643,7 +695,7 @@ function answer(btn,ok){
     if(streak>=2){$('combo').hidden=false;$('combo').className='pill fire';$('combo').textContent='🔥 x'+streak;popEl($('combo'));SFX.combo(streak)}
     if(streak===3)banner('רצף של 3! 🔥');else if(streak===5)banner('על האש! 🔥🔥');else if(streak===deck.length)banner('מושלם! 🌟');
   }
-  $('fb').className='fb '+(ok?'ok':'no');$('fbChar').hidden=isF||q.a===X;if(!isF&&q.a!==X)$('fbChar').src=q.a===T?BUEI_IMG:KAMI_IMG;
+  $('fb').className='fb '+(ok?'ok':'no');
   const what=isF?'':'זו '+NAME[q.a];
   const praise=PRAISE[Math.floor(Math.random()*PRAISE.length)];
   $('fbTitle').textContent=ok?(first?'✓ '+praise+' ':'✓ מצאתם! ')+(what||''):'התשובה הנכונה מסומנת ב־✓'+(what?'. '+what+'.':'');
@@ -652,7 +704,7 @@ function answer(btn,ok){
   say('owlSays',ok?(first?'כל הכבוד, בלשים!':'הרמז עזר! ככה עובדים בלשים.'):'לא נורא! בואו נקרא יחד למה.');
   bounce('owlPlay',ok?'hop':'tilt');
   $('next').textContent=qi===deck.length-1?'לסיום התחנה':'הבא';
-  $('fb').hidden=false;$('next').focus({preventScroll:true});
+  showCast(q);$('next').focus({preventScroll:true});
   $('fb').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});
 }
 $('pickT').onclick=()=>pick(T);$('pickF').onclick=()=>pick(F);$('pickX').onclick=()=>pick(X);
@@ -683,15 +735,18 @@ function finishStation(){
   missed.forEach(q=>{const li=document.createElement('li');const b=document.createElement('b');b.textContent=q.kind==='f'?`${q.q} ${q.o[q.ans]}`:`"${q.s}" זו ${NAME[q.a]}`;li.append(b,document.createTextNode(q.e));$('miss').append(li)});
   const all=prog.stars.filter(x=>x!=null).length>=STATIONS.length;
   $('doneMap').textContent=(all&&firstTime&&stIdx===STATIONS.length-1)?'לתעודה! 🏆':'חזרה למפה';
-  $('doneMap').onclick=(all&&firstTime&&stIdx===STATIONS.length-1)?showFinale:openMap;
+  if(stIdx===4){
+    $('doneMap').textContent='להצגה 🎭';
+    $('doneMap').onclick=()=>{delete prog.justUnlocked;store.set(prog);startStation(5)};
+  }else $('doneMap').onclick=(all&&firstTime&&stIdx===STATIONS.length-1)?showFinale:openMap;
   show('done');bounce('owlDone','hop');
   // star reveal, points count-up, celebration
   const sp=[...$('doneStars').children];
-  sp.forEach((el,k)=>{if(k<stars)setTimeout(()=>{el.classList.add('lit');SFX.star(k);const [x,y]=center(el);burst(x,y,22,6)},450+k*450)});
+  sp.forEach((el,k)=>{if(k<stars)later(()=>{el.classList.add('lit');SFX.star(k);const [x,y]=center(el);burst(x,y,22,6)},450+k*450)});
   const from=prog.points-stationPts,to=prog.points,t0=performance.now();
   (function count(t){const f=Math.min(1,(t-t0)/1200);$('donePts').textContent=`💎 ${Math.round(from+(to-from)*f)}  (+${stationPts})`;if(f<1)requestAnimationFrame(count)})(t0);
-  setTimeout(()=>{if(stars>=2){SFX.fanfare();rain(stars===3?90:45)}},450+stars*450);
-  if(stars===3)setTimeout(()=>banner('3 כוכבים! 🌟'),500+stars*450);
+  later(()=>{if(stars>=2){SFX.fanfare();rain(stars===3?90:45)}},450+stars*450);
+  if(stars===3)later(()=>banner('3 כוכבים! 🌟'),500+stars*450);
 }
 $('retry').onclick=()=>startStation(stIdx);
 function showFinale(){
@@ -699,11 +754,11 @@ function showFinale(){
   $('finalStars').textContent='⭐'.repeat(Math.min(total,18));
   $('finalCount').textContent=`אספתם ${total} כוכבים מתוך ${STATIONS.length*3}`;
   $('finalCount').textContent+=` ו־${prog.points} יהלומים 💎`;
-  show('finale');SFX.fanfare();setTimeout(()=>speak('עברתם את כל יער המחשבות וגיליתם מחשבות מחופשות!',$('owlFinal2').parentElement.querySelector('.bubble').textContent),1800);setTimeout(SFX.fanfare,900);rain(150);setTimeout(()=>banner('בלשי מחשבות! 🏆'),300);
+  show('finale');SFX.fanfare();voiceTimer=setTimeout(()=>speak('עברתם את כל יער המחשבות וגיליתם מחשבות מחופשות!',$('owlFinal2').parentElement.querySelector('.bubble').textContent),1800);setTimeout(SFX.fanfare,900);rain(150);setTimeout(()=>banner('בלשי מחשבות! 🏆'),300);
 }
 $('finalMap').onclick=openMap;
 
-if(prog.seenIntro)openMap();else{renderIntro();show('intro')}
+if(prog.seenIntro)openMap();else{show('intro');renderIntro()}
 </script>
 <a class="series-home" href="../" onclick="if(document.referrer&&history.length>1){history.back();return false}" style="position:fixed;z-index:80;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));background:#fff;color:#2b2350;font:600 14px Rubik,system-ui,sans-serif;padding:7px 12px;border-radius:99px;box-shadow:0 3px 10px rgba(0,0,0,.25);text-decoration:none" dir="rtl">🏠 כל המשחקים</a>
 <script src="../../brand.js" defer></script>
