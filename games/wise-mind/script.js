@@ -12,7 +12,7 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function center(node) { var r = node.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   function restart(node, cls) { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
-  function show(id) {
+  function show(id) { document.querySelector(".breath")?._stop?.();
     SCREENS.forEach(function (s) { $(s).hidden = s !== id; });
     window.scrollTo(0, 0);
   }
@@ -44,7 +44,7 @@
   var actx = null, master = null;
   function ac() {
     if (!actx) {
-      try { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = 0.55; master.connect(actx.destination); } catch (e) { actx = null; }
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = 0.32; master.connect(actx.destination); } catch (e) { actx = null; }
     }
     if (actx && actx.state === "suspended") actx.resume();
     return actx;
@@ -84,9 +84,9 @@
     star: function (i) { note([784, 988, 1319][i] || 1319, 0, 0.3, "triangle", 0.16); note(([784, 988, 1319][i] || 1319) * 2, 0.04, 0.3, "sine", 0.05); },
     whoosh: function () { noise(0, 0.35, 900, 0.18); }
   };
-  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function buzz(p) { try { if (soundOn && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   function setSound(on) {
-    soundOn = on; var b = $("soundBtn");
+    soundOn = on; if(master) master.gain.setTargetAtTime(on ? 0.32 : 0, actx.currentTime, .012); var b = $("soundBtn");
     b.textContent = on ? "🔊" : "🔇"; b.setAttribute("aria-pressed", String(on));
     b.setAttribute("aria-label", on ? "השתקת צלילים" : "הפעלת צלילים");
     try { localStorage.setItem(STORE + "-sound", on ? "on" : "off"); } catch (e) {}
@@ -164,10 +164,10 @@
     sparks(node, 26, { colors: ["#ffd75e", "#7ef0cf", "#ffffff", "#7fdcf2"] });
     sparks(node, 9, { glyphs: ["✨", "⭐", "💫"], size: 5, speed: 6, life: 55, g: 0.06 });
     speedLines(false); burst(first ? pick(D.BURST) : "יפה!");
-    if (run.streak >= 2 && first) { restart($("streakPill"), "pop"); SFX.combo(run.streak); }
+    if (run.streak >= 2 && first) { restart($("streakPill"), "pop");  }
     var cheer = first && D.STREAK_CHEERS[run.streak];
     if (cheer) { toast(cheer); setTimeout(function () { confetti(true); }, 150); buzz([20, 40, 20, 40, 60]); }
-    else setTimeout(function () { confetti(false); }, 120);
+
     if (run.streak > save.best) save.best = run.streak;
     updateHud();
   }
@@ -204,7 +204,7 @@
   }
   function buildMap() {
     var path = $("stagePath"); path.innerHTML = "";
-    var open = doneCount();
+    var open = doneCount(); $("journey").dataset.level=open;
     $("mapStars").textContent = totalStars();
     $("mapSub").textContent = open >= N ? "סיימתם את כל השלבים 🏆" : open === 0 ? "מתחילים בשלב הראשון" : "השלב הבא מחכה";
     D.STAGES.forEach(function (st, si) {
@@ -279,9 +279,21 @@
   function renderCard() {
     var c = run.stage.cards[run.idx], box = $("stage");
     run.cardMistakes = 0; run.lastWrong = null; run.solved = false;
+
     box.innerHTML = ""; setTop(); window.scrollTo(0, 0);
-    if (c.t !== "learn") setTimeout(function () { speedLines(false); }, 120);
+
     ({ learn: renderLearn, choice: renderChoice, sort: renderSort, missing: renderMissing, fix: renderFix, pause: renderPause })[c.t](c, box);
+    box.tabIndex=-1; box.focus({preventScroll:true});
+    const guideNode=$("guideBar"); if(guideNode)guideNode.setAttribute("aria-live","polite");
+    if(c.t==="learn" && run.stage.cards[run.idx+1]?.t==="learn"){
+      const quick=el("button","btn ghost small","ישר לתרגול");
+      quick.onclick=()=>{run.idx=run.stage.cards.findIndex(x=>x.t!=="learn");renderCard()};
+      box.appendChild(quick);
+    } else if(c.opts || c.ans){
+      const hint=el("button","btn ghost small","💡 רמז");
+      hint.onclick=()=>{guide(c.t==="sort"?"מה מוביל את ההחלטה? רגש, חישוב או שילוב ביניהם?":c.t==="missing"?"האם המחשבה מנחשת מה קרה, או דוחקת הצידה את ההרגשה?":c.ask.includes("בוודאות")?"מה אפשר לראות בלי לנחש כוונות?":"חפשו צעד שמתחשב גם במה שקרה וגם במה שחשוב לדמות.","");guideNode.scrollIntoView({block:"nearest"})};
+      box.appendChild(hint);
+    }
   }
   function nextCard() {
     SFX.tap();
@@ -308,7 +320,7 @@
       if (b.dataset.done) return; b.dataset.done = "1";
       SFX.learn(); addPts(b, 5); sparks(b, 16, { colors: ["#7fdcf2", "#ffffff", "#ffd75e"] });
       restart(card, "solved");
-      setTimeout(nextCard, reduceMotion ? 100 : 650);
+      setTimeout(()=>{if(b.isConnected && !$("screen-play").hidden) nextCard()}, reduceMotion ? 0 : 190);
     });
     var row = el("div", "learn-actions"); row.appendChild(b); box.appendChild(row);
   }
@@ -336,7 +348,7 @@
     b.addEventListener("click", function () {
       if (st.classList.contains("merged")) { mergeAnim(st); return; }
       b.disabled = true;
-      mergeAnim(st, function () { b.disabled = false; b.textContent = "↻ עוד פעם"; toast("זה מוח חכם ✨"); confetti(false); });
+      mergeAnim(st, function () { timers=[]; b.disabled = false; b.textContent = "↻ עוד פעם"; toast("זה מוח חכם ✨"); confetti(false); });
     });
     w.appendChild(st); w.appendChild(b); return w;
   }
@@ -347,7 +359,8 @@
     var timers = [];
     function stop() { timers.forEach(clearTimeout); timers = []; ring.className = "breath-ring"; }
     b.addEventListener("click", function () {
-      stop(); SFX.tap(); b.disabled = true; var t = 0;
+      if(timers.length){stop(); ring.lastChild.textContent="בקצב שלכם"; b.textContent="▶ להתחיל שוב";return}
+      SFX.tap(); b.textContent="עצירה"; var t = 0;
       for (var i = 0; i < 3; i++) (function (i) {
         timers.push(setTimeout(function () { if (!document.body.contains(ring)) return stop(); ring.className = "breath-ring inhale"; ring.lastChild.textContent = "שואפים… " + (i + 1) + "/3"; note(392, 0, 0.3, "sine", 0.06, 523); }, t)); t += 4000;
         timers.push(setTimeout(function () { if (!document.body.contains(ring)) return stop(); ring.className = "breath-ring exhale"; ring.lastChild.textContent = "נושפים לאט…"; note(523, 0, 0.5, "sine", 0.06, 330); }, t)); t += 6000;
@@ -364,13 +377,13 @@
     guide(text + " <b>נסו שוב.</b>", "oops");
   }
   function solve(btn, yes, others, opts) {
-    run.solved = true; opts = opts || {};
+    document.querySelector("#stage > .ghost")?.remove(); run.solved = true; opts = opts || {};
     if (btn) btn.classList.add("right");
     if (!opts.reveal) { good(btn || $("stage")); SFX.solved(); }
     var g = $("guideBar"); if (g) g.hidden = true;
     var sc = document.querySelector("#stage .sit-card"); if (sc) restart(sc, "solved");
     if (opts.collapse) opts.collapse();
-    var why = el("div", "why-big");
+    var why = el("div", "why-big"); why.setAttribute("role","status");
     why.appendChild(el("p", "why-cheer" + (opts.reveal ? " reveal" : ""), opts.reveal ? "התשובה: " + opts.reveal : pick(D.GOOD)));
     why.appendChild(el("h3", null, '<span class="bulb">💡</span> למה זה עוזר?'));
     why.appendChild(el("p", "why-yes", yes));
@@ -379,19 +392,21 @@
       var less = el("div", "why-less");
       less.appendChild(el("h4", null, "🤔 " + (o.title || "ולמה האפשרות האחרת פחות עוזרת?")));
       less.appendChild(el("p", null, o.text));
-      why.appendChild(less);
+      var more=el("details","why-more");
+      more.appendChild(el("summary",null,"למה בחירה אחרת פחות עוזרת?"));
+      more.appendChild(less);why.appendChild(more);
       if (others.length > 1) {
         var det = el("details", "why-more");
         det.appendChild(el("summary", null, "ומה עם שאר האפשרויות? 👀"));
         others.slice(1).forEach(function (x) { det.appendChild(el("p", null, "<b>" + x.label + ":</b> " + x.text)); });
-        why.appendChild(det);
+        more.appendChild(det);
       }
     }
     var nb = el("button", "btn primary big", nextLabel()); nb.type = "button";
     nb.addEventListener("click", nextCard);
     why.appendChild(nb);
     $("stage").appendChild(why);
-    setTimeout(function () { scrollToNode(why, 70); }, opts.collapse ? 380 : 60);
+    setTimeout(function () { if(why.isConnected && !$("screen-play").hidden) why.scrollIntoView({block:"nearest",behavior:reduceMotion?"instant":"smooth"}); }, opts.collapse ? 195 : 30);
   }
   function lessList(pickedWrong, all, labelOf) {
     // all: [{key,label,text}]; the one the player tapped wrongly goes first
@@ -404,7 +419,7 @@
   function collapseOthers(container, keep) {
     return function () {
       [].forEach.call(container.children, function (ch) { if (ch !== keep) ch.classList.add("gone"); });
-      setTimeout(function () { [].forEach.call(container.children, function (ch) { if (ch !== keep) ch.hidden = true; }); container.classList.add("collapsed"); }, reduceMotion ? 0 : 320);
+      setTimeout(function () { [].forEach.call(container.children, function (ch) { if (ch !== keep) ch.hidden = true; }); container.classList.add("collapsed"); }, reduceMotion ? 0 : 170);
     };
   }
 
@@ -420,7 +435,7 @@
         if (it.o.ok) {
           var all = c.opts.map(function (o, i) { return { key: i, label: o.x, text: o.no, ok: o.ok }; }).filter(function (x) { return !x.ok; });
           [].forEach.call(list.children, function (x) { x.disabled = true; });
-          solve(b, it.o.yes, lessList(run.lastWrong, all), { collapse: collapseOthers(list, b) });
+          solve(b, it.o.yes + c.opts.filter(o=>o.ok && o!==it.o).map(o=>"<br><br><b>גם זו דרך אפשרית</b><br>"+o.x+"<br>"+o.yes).join(""), lessList(run.lastWrong, all), { collapse: collapseOthers(list, b) });
         } else { run.lastWrong = it.i; wrongAnswer(b, it.o.no); }
       });
       list.appendChild(b);
@@ -521,16 +536,16 @@
     box.appendChild(card);
     box.appendChild(guideBar(c.tip));
     br.onDone = function () { restart(qb, "glow"); };
-    var b = el("button", "btn primary big", "מצאתי רגע של מוח חכם"); b.type = "button";
+    var b = el("button", "btn primary big", "להמשיך כשמתאים לי"); b.type = "button";
     b.addEventListener("click", function () {
       if (b.dataset.done) return; b.dataset.done = "1";
       if (br._stop) br._stop();
       ta.value = "";
-      SFX.solved(); addPts(b, 15); burst("שקט!"); confetti(false);
+      SFX.solved(); addPts(b, 15);
       sparks(b, 24, { colors: ["#c58cff", "#ffffff", "#ffd75e"] });
       sparks(b, 10, { glyphs: ["✨", "💜", "🪨"], size: 5, speed: 6, life: 60, g: 0.05 });
       restart(card, "solved"); toast("רגע של שקט זה גם הצלחה");
-      setTimeout(nextCard, reduceMotion ? 150 : 1100);
+      setTimeout(()=>{if(b.isConnected && !$("screen-play").hidden) nextCard()}, reduceMotion ? 0 : 240);
     });
     var row = el("div", "learn-actions"); row.appendChild(b); box.appendChild(row);
   }
@@ -546,7 +561,7 @@
     if (firstTime) justDone = si;
     $("playBar").style.width = "100%";
     var last = si === N - 1;
-    $("doneTitle").textContent = stars === 3 ? "מושלם" : stars === 2 ? "כל הכבוד" : "עברתם את השלב";
+    $("doneTitle").textContent = stars === 3 ? "שלושה כוכבים" : stars === 2 ? "כל הכבוד" : "עברתם את השלב";
     $("doneSub").textContent = "סיימתם את " + run.stage.name + ". " + (stars === 3 ? "שלושה כוכבים." : "אפשר לחזור ולשפר.");
     $("doneScore").textContent = run.score; $("doneStreak").textContent = run.bestStreak;
     $("stageBadge").innerHTML = "נפתח: <b>" + run.stage.badge + "</b>";

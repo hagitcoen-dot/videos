@@ -275,3 +275,63 @@ body.teen .og-art img{width:340px; height:340px}
   body.teen .learn-title{font-size:30px}
 }
 @media (prefers-reduced-motion:reduce){ body.teen .msg, body.teen .sys{opacity:1; animation:none} }
+
+body.teen .sky .doodles{display:none}
+#stage:focus{outline:none}
+body.teen .why-big{background:#fff9ec;padding:20px;line-height:1.55}
+body.teen .why-more summary{color:#443278;padding:10px;cursor:pointer}
+body.teen .guide-bar p{color:#eeeaff}
+#journey{position:relative;display:flex;justify-content:center;align-items:center;margin:15px auto;direction:rtl}
+#journey span{width:160px;height:120px;display:grid;place-items:center;border-radius:50%;font-size:21px;border:2px solid #ff80af;background:#d4256377;padding-left:38px}
+#journey span+span{margin-right:-55px;background:#367bee88;border-color:#83bfff;padding:0 38px 0 0}
+#journey strong{position:absolute;max-width:58px;text-align:center;color:#ffed9e;font-size:18px;line-height:1.1}
+#journey[data-level="0"] strong{opacity:.68}
+#journey[data-level="2"] strong,#journey[data-level="3"] strong{background:#ffdb52;color:#201947;padding:10px 3px;border-radius:50%;box-shadow:0 0 24px #ffda5288}
+#journey[data-level="3"] span{border-color:#ffdb52}
+body.teen #stage .guide-bar:not(.oops) p{font-size:17px}
+@media(min-width:940px){
+body.teen main:has(#screen-intro:not([hidden]),#screen-play:not([hidden]) #visual:not([hidden]),#screen-map:not([hidden])){max-width:1140px}
+#screen-intro:not([hidden]),#screen-play:not([hidden]):has(#visual:not([hidden])),#screen-map:not([hidden]){display:grid;grid-template-columns:1.12fr 1fr;gap:12px 36px;align-items:center;padding-top:clamp(12px,4vh,50px)}
+.scene{grid-column:2;grid-row:1;align-self:center}
+.intro-card,#stage{grid-column:1;grid-row:1;min-width:0}
+#screen-play .play-top{grid-column:1/-1;grid-row:1}
+#screen-play #stage,#visual{grid-row:2}
+#screen-map .map-head{grid-column:2;grid-row:1;align-self:start}
+#journey{grid-column:2;grid-row:1;align-self:center;margin-top:140px;transform:scale(1.4)}
+#stagePath{grid-column:1;grid-row:1}
+}
+@media(max-width:939px){
+.scene{max-width:440px;margin:6px auto 14px;aspect-ratio:2.15}
+.scene:before{top:68%}
+#visual{aspect-ratio:2.55}
+#visual:before{top:80%}
+#screen-play:has(.why-big) #visual{display:none}
+body.teen .slides{min-height:0}
+body.teen .intro-card{padding:12px}
+body.teen .chat-demo .msg{font-size:16px;margin-top:5px;padding:6px 10px}
+body.teen .play-top{margin:4px 0 8px}
+body.teen .opt{padding-block:9px}
+}
+body.teen .chat-demo .msg,body.teen .chat-demo .sys{animation-delay:0s!important}
+body.teen .chat-demo .m-r{animation-delay:.35s!important}
+body.teen .chat-demo .sys{animation-delay:.65s!important}
+body.teen .chat-demo .m-w{animation-delay:.95s!important}
+@media(max-width:939px){
+body.teen #stage .sit,body.teen #stage .ask,body.teen #stage .opt{font-size:18px;line-height:1.36}
+body.teen #stage .sit-card{padding:12px;margin-bottom:10px}
+body.teen #stage .ask{margin:12px auto}
+body.teen #stage .opt{min-height:52px}
+#visual{max-height:125px}
+}
+@media(min-width:940px){
+body.teen #screen-play{padding-top:0}
+body.teen #screen-play .play-top{margin-bottom:0}
+body.teen #stage .sit,body.teen #stage .ask{font-size:22px}
+body.teen #stage .opt{font-size:20px;padding-block:11px}
+}
+
+
+body.teen main:has(#screen-intro:not([hidden]),#screen-play:not([hidden])){max-width:760px}
+body.teen #screen-intro:not([hidden]),body.teen #screen-play:not([hidden]){display:block;padding-top:10px}
+#screen-intro .intro-card{max-width:620px;margin:auto}
+@media(min-width:940px){body.teen #screen-play .play-top{margin-bottom:20px}}
