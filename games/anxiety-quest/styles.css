@@ -545,3 +545,16 @@ body:has(#play:not([hidden]) .answered) canvas{clip-path:polygon(0 0,3% 0,3% 100
  #pack .acard p{color:#142337;font-size:12pt;line-height:1.4}
  #pack .pack-panel::after{content:"מבצע אזעקת שווא  ·  חגית כהן CBT";display:block;text-align:center;font-size:10pt;color:#475569;margin-top:5mm}
 }
+.extras{display:flex;align-items:center;justify-content:center;gap:8px;order:2;margin:8px auto}
+.extras .field,#map .extras .field{margin:0;padding:8px;font-size:15px}
+.waveLaunch{background:#103750;color:#92fff0;border:1px solid #6bf4dc;border-radius:16px;font:600 16px Rubik,Arial;min-height:46px;cursor:pointer;padding:8px 12px}
+.waveLaunch:hover,.waveLaunch:focus-visible{background:#215670}
+.extras .waveLaunch{white-space:nowrap;font-size:15px;padding:8px}
+.qcard .waveLaunch{width:100%;margin-top:10px}
+#waveDialog{width:min(100%,1060px);height:96dvh;max-width:100%;max-height:100dvh;margin:auto;padding:0;border:1px solid #476688;border-radius:22px;background:#071126;overflow:hidden}
+#waveDialog[open]{display:flex;flex-direction:column}
+#waveDialog form{padding:6px 12px}
+#waveDialog iframe{width:100%;border:none;flex:1;min-height:0}
+#waveDialog::backdrop{background:#03071ae8}
+body:has(#waveDialog[open]){overflow:hidden}
+@media(max-width:700px){#waveDialog{border:none;border-radius:0;height:100dvh}}

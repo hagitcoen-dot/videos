@@ -358,12 +358,20 @@
   function feedLine(card) { var f = el("p", "feed"); f.setAttribute("aria-live", "polite"); card.appendChild(f); return f; }
   function setFeed(f, ok, text) { f.className = "feed show " + (ok ? "ok" : "no"); f.innerHTML = (ok ? "✔ " : "✋ ") + esc(text); }
 
+  const waveDialog = $("waveDialog");
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest(".waveLaunch") || waveDialog.open) return;
+    const frame = waveDialog.querySelector("iframe");
+    if (!frame.hasAttribute("src")) frame.src="wave.html?v=1";
+    waveDialog.showModal();
+  });
   function cLearn(card, c) {
     card.appendChild(art(c.art) ? el("div", "art-wrap", art(c.art)) : el("div"));
     card.appendChild(el("p", "kicker", "תחנת למידה"));
     card.appendChild(el("h2", "q", esc(c.title)));
     card.appendChild(el("p", "body", esc(c.body)));
     if (c.fact) card.appendChild(el("p", "fact", "🧠 ידעתם? " + esc(c.fact)));
+    if (c.art === "escape") card.appendChild(el("button", "waveLaunch", "🌊 להתנסות בגל החרדה"));
     var b = el("button", "btn primary big next-btn", "הבנתי ➜"); b.type = "button";
     b.addEventListener("click", function () { if (b.disabled) return; b.disabled = true; SFX.learn(); addXP(b, 5); setTimeout(nextCard, 280); });
     bar([b]);
