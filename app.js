@@ -493,6 +493,20 @@ else (async function () {
     const tags = $("pTags"); tags.textContent = "";
     v.topics.forEach((t) => { const s = document.createElement("span"); s.className = "tag"; s.textContent = t; tags.append(s); });
     const mw = $("pMaterials"); mw.textContent = "";
+    // סרטונים קשורים (data/selection.json תחת related), למשל שיר שהוא חלק מסרטון
+    const rel = ((sel.related || {})[id] || []).map((r) => ({ r, rv: state.videos.find((x) => x.id === r.id) })).filter((o) => o.rv);
+    if (rel.length) {
+      const box = document.createElement("div"); box.className = "materials related";
+      const h = document.createElement("h3"); h.textContent = rel.length > 1 ? "🎬 סרטונים קשורים" : "🎬 סרטון קשור"; box.append(h);
+      rel.forEach(({ r, rv }) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "relv";
+        const im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.src = rv.thumbnail || `https://i.ytimg.com/vi/${rv.id}/mqdefault.jpg`;
+        const tx = document.createElement("span"); const t = document.createElement("b"); t.textContent = rv.title.split("|")[0].split("#")[0].trim(); tx.append(t);
+        if (r.label) { const k = document.createElement("small"); k.textContent = r.label; tx.append(k); }
+        b.append(im, tx); b.onclick = () => openVideo(rv.id); box.append(b);
+      });
+      mw.append(box);
+    }
     if (v.mats.length) {
       const box = document.createElement("div"); box.className = "materials";
       const h = document.createElement("h3"); h.textContent = "חומרים נלווים"; box.append(h);
