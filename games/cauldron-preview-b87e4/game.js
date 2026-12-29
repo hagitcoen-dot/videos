@@ -111,7 +111,7 @@
   }
   var roombg = el("div", "roombg"); document.body.insertBefore(roombg, document.body.firstChild.nextSibling);
   function screen(room) {
-    stage.innerHTML = ""; stage.scrollTop = 0;
+    halt();stage.innerHTML = ""; stage.scrollTop = 0;
     document.body.classList.toggle("room", !!room);
     if (room) { roombg.style.backgroundImage = "url(img/" + room + ".webp)"; roombg.classList.add("on"); } else roombg.classList.remove("on");
     var w = el("div", "wrap"); stage.appendChild(w); restart(w, "enter"); return w;
@@ -119,7 +119,7 @@
   function charImg() { return "img/" + (isM() ? "boy" : "girl") + ".webp"; }
 
   /* ---------- intro ---------- */
-  function intro() {
+  function intro() { queue=["intro"];
     var w = screen();
     w.appendChild(el("p", "kicker", "MY CAULDRON · חלק 1 מתוך 2"));
     w.appendChild(el("h1", "", "הקדרה שלי"));
@@ -130,6 +130,7 @@
   }
   function story(i) {
     var w = screen();
+    narrate('story'+i);
     var say = el("div", "say"); say.innerHTML = '<img src="img/ember.webp" alt="">' + "<span>" + (i === 0 ? "אני <b>אמבר</b>, עוף החול שמחמם את הקדרה. בואו נתחיל." : "אמבר מספר:") + "</span>";
     w.appendChild(say);
     w.innerHTML += cauldronSVG(i < 2 ? 0.55 : (i === 2 ? 0.25 : 0.85), { cls: "big", label: "קדרה" });
@@ -141,6 +142,7 @@
   }
   function setup() {
     var w = screen();
+    narrate('setup');
     w.appendChild(el("h2", "", "מי נכנס למגדל?"));
     var pk = el("div", "pick");
     [["f", "girl", "קוסמת"], ["m", "boy", "קוסם"]].forEach(function (o) {
@@ -172,6 +174,7 @@
   var SPOTS = [{ x: 49, y: 64 }, { x: 49, y: 49 }, { x: 49, y: 34 }], TOP = { x: 49, y: 23 };
   function map() {
     var w = screen();
+    narrate('map');
     var nx = nextStation();save.setup=true;persist();
     w.appendChild(el("h2", "", "מגדל הקוסמים"));
     const menu=el('div','rooms');
@@ -216,6 +219,7 @@
   function stateKey(si,mode){return S[si].id+'-'+mode}
   function room(si){
     const w=screen('room'+(si+1)),s=S[si];
+    narrate('room'+si, save.done[si]||save.bonus[si]?'bonus':null);
     w.appendChild(el('h2','',s.title));
     w.innerHTML+=cauldronSVG(.6,{cls:'mini',name:myName});
     w.appendChild(el('p','lead','בחרו רמה. אפשר לחזור לכאן בכל מפגש.'));
@@ -261,6 +265,7 @@
   function card() {
     var s = S[run.si], c = run.list[run.i];
     var w = screen("room" + (run.si + 1));
+    narrate(prefix(),c.item?prefix()+'item':null);
     var top = el("div", "prog");
     top.innerHTML = '<span>' + (run.champ ? "אלוף · " : run.bonus ? "✨ לחש מתקדם · " : s.icon + " ") + s.title + '</span><span class="bar"><i style="width:' + Math.round(run.i / run.list.length * 100) + '%"></i></span><span>' + (run.i + 1) + "/" + run.list.length + "</span>";
     w.appendChild(top);
@@ -274,12 +279,12 @@
     if (c.t === "sort") {
       box.innerHTML = '<p class="q">' + c.q + '</p><div class="bottle' + (s.id === "me" ? " vellum" : "") + '" id="bottle">' + c.item + "</div>";
       var row = el("div", c.set.length === 2 ? "opts two" : "opts");
-      shuffle(c.set).forEach(function (o) { var b = el("button", "opt", o[1]); b.type = "button"; b.dataset.k = o[0]; b.onclick = function () { answer(b, o[0] === c.ans, c.why, row, o[0]); }; row.appendChild(b); });
+      shuffle(c.set).forEach(function (o) { var b = el("button", "opt", o[1]); b.type = "button"; b.dataset.k = o[0]; b.onclick = function () { answer(b, o[0] === c.ans, c.why, row, o[0]); }; option(row,b,prefix()+'s'+o[0]); });
       box.appendChild(row);
     } else {
       box.innerHTML = c.scene ? '<p class="situation">'+c.scene+'</p><p class="q">'+c.q+'</p>' : s.id === "me" ? '<div class="bottle vellum">' + c.q + "</div>" : '<p class="q">' + c.q + "</p>";
       var colm = el("div", "opts");
-      shuffle(c.opts).forEach(function (o) { var b = el("button", "opt", o.x); b.type = "button"; if (o.ok) b.dataset.ok = "1"; b.onclick = function () { answer(b, !!o.ok, c.exp, colm, null); }; colm.appendChild(b); });
+      shuffle(c.opts).forEach(function (o) { var b = el("button", "opt", o.x); b.type = "button"; if (o.ok) b.dataset.ok = "1"; b.onclick = function () { answer(b, !!o.ok, c.exp, colm, null); }; option(colm,b,prefix()+'o'+c.opts.indexOf(o)); });
       box.appendChild(colm);
     }
     w.insertBefore(mini,box);
@@ -288,8 +293,8 @@
   var MOVE = { fill: "fly", drain: "mist", keep: "book", go: "leaf", check: "book", free: "fly", cond: "chain", yes: "book", no: "mist" };
   function answer(btn, ok, why, group, key) {
     if(btn.disabled)return;run.answered++;var c = run.list[run.i];
-    Array.prototype.forEach.call(group.children, function (b) { b.disabled = true; });
-    var rightBtn = Array.prototype.filter.call(group.children, function (b) { return b.dataset.ok === "1" || (c.ans && b.dataset.k === c.ans); })[0];
+    Array.prototype.forEach.call(group.querySelectorAll(".opt"), function (b) { b.disabled = true; });
+    var rightBtn = Array.prototype.filter.call(group.querySelectorAll(".opt"), function (b) { return b.dataset.ok === "1" || (c.ans && b.dataset.k === c.ans); })[0];
     var fb = el("div", "fb " + (ok ? "good" : "bad"));
     var mini = stage.querySelector(".mini-wrap");
     if (ok) {
@@ -310,8 +315,8 @@
     checkpoint(run.i+1);
     mini.innerHTML=progressPot();mini.querySelector('.vessel').classList.add('boil');
     if(rightBtn)rightBtn.classList.add("right");
-    Array.prototype.forEach.call(group.children, function (b) { if (b !== btn && b !== rightBtn) b.classList.add("gone"); });
-    group.parentNode.appendChild(fb);if(run.champ)group.after(fb);
+    Array.prototype.forEach.call(group.querySelectorAll(".opt"), function (b) { if (b !== btn && b !== rightBtn) b.classList.add("gone"); });
+    narrate(ok?'right':'try',!ok&&rightBtn?rightBtn.dataset.read:null,prefix()+'why');group.parentNode.appendChild(fb);if(run.champ)group.after(fb);
     setTimeout(function () { fb.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 200);
     persist(); hud(ok ? "hudStars" : null);
     action(run.i === run.list.length - 1 ? (run.bonus ? "סיום הלחש ✨" : "לערבב את הקדרה 🌀") : "הבא ←", next);
@@ -322,6 +327,7 @@
   function stir(si, finalBrew) {
     var s = si != null ? S[si] : null;
     var w = screen(si != null ? "room" + (si + 1) : null);
+    narrate('stir');
     w.appendChild(el("h2", "", finalBrew ? "השיקוי הגדול" : "מוסיפים: " + s.ingredient.name));
     var ing = el("div", "ing-float", finalBrew ? S.map(function (x) { return x.ingredient.icon; }).join(" ") : s.ingredient.icon); w.appendChild(ing);
     var box = el("div", "stirbox"); box.setAttribute("role", "img"); box.setAttribute("aria-label", "קדרה לערבוב");
@@ -354,7 +360,7 @@
         if(!box.isConnected)return;if(!finalBrew){save.done[si]=true;checkpoint(run.i,true);save.stars[si]=Math.max(save.stars[si],run.right);persist()}
         box.innerHTML = cauldronSVG(1, { cls: "boil", name: myName });
         SFX.brew(); sparks(box, 50, { up: 4, speed: 6, life: 70 }); shower(true); hud("hudIng");
-        hint.innerHTML = finalBrew ? "השיקוי מוכן! 🧪" : "<b>" + s.ingredient.line + "</b>";
+        if(w.isConnected)narrate(finalBrew?'ready':'ing'+si);hint.innerHTML = finalBrew ? "השיקוי מוכן! 🧪" : "<b>" + s.ingredient.line + "</b>";
         action(finalBrew ? "לראות את הלחש שלי 📜" : "המשך ←", finalBrew ? spellView : stationDone, { cls: "primary" });
       }, 650);
     }
@@ -367,6 +373,7 @@
     else { save.stars[si] = Math.max(save.stars[si], stars); save.done[si] = true; addBadge(s.badge); }
     persist(); hud("hudStars");
     var b = run.champ ? {name:"אלוף · "+s.title,icon:s.ingredient.icon}:bonus ? s.bonusBadge : s.badge, w = screen("room" + (si + 1));
+    narrate('done'+si+run.mode,bonus?null:'ing'+si);
     w.appendChild(el("div", "badge-big", b.icon));
     w.appendChild(el("h2", "", "תג חדש: " + b.name));
     w.appendChild(el("p", "lead", "⭐ " + stars + " כוכבים" + (bonus ? " (כפול!)" : "") + " · " + run.right + " מתוך " + run.qs + " נכונות"));
@@ -382,11 +389,11 @@
   }
 
   /* ---------- secret ---------- */
-  function secret() {
+  function secret() { narrate('secret');$('secretClose').before(bar);
     var first = !save.secret; save.secret = true; addBadge({ icon: "🔎", name: "מגלה סודות" }); persist();
     $("secretArt").innerHTML = '<img src="img/ember.webp" alt="">';
     $("secret").hidden = false; SFX.shimmer(); shower(true);
-    $("secretClose").onclick = function () { $("secret").hidden = true; map(); }; $("secretClose").focus();
+    $("secretClose").onclick = function () { stage.before(bar);$("secret").hidden = true; map(); }; $("secretClose").focus();
     if (!first) toast("כבר גילית את הסוד 😉");
   }
 
@@ -394,6 +401,7 @@
   function finale() { if (save.brewed) spellView(); else spellPick(); }
   function spellPick() {
     var w = screen();
+    narrate('pick');
     w.appendChild(el("h2", "", "📜 הלחש שלי: ״אני זה אני״"));
     w.appendChild(el("p", "lead", "בחרו עד 4 משפטים ללחש, או משפט לתרגול 🌱. אותם נערבב לתוך השיקוי הגדול."));
     var g = el("div", "gtoggle");
@@ -403,13 +411,13 @@
     G.CARD_LINES.forEach(function (pair, i) {
       var on = save.lines.indexOf(i) >= 0, b = el("button", "line" + (on ? " on" : ""), pair[isM() ? 0 : 1]); b.type = "button"; b.setAttribute("aria-pressed", on);
       b.onclick = function () { var k = save.lines.indexOf(i); if (k >= 0) save.lines.splice(k, 1); else { if (save.lines.length >= 4) { toast("עד 4 משפטים 🙂"); return; } save.lines.push(i); SFX.star(save.lines.length % 3); sparks(b, 8); } persist(); b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on")); upd(); };
-      list.appendChild(b);
+      option(list,b,'line'+i);
     });
     var pb = el("button", "line" + (save.lines.indexOf(PR) >= 0 ? " on" : ""), "🌱 " + G.PRACTICE); pb.type = "button";
     var pin = el("input", "txt"); pin.maxLength = 60; pin.autocomplete = "off"; pin.placeholder = gw("כתוב כאן את המשפט שלך", "כתבי כאן את המשפט שלך"); pin.value = save.practice || ""; pin.hidden = save.lines.indexOf(PR) < 0; pin.setAttribute("aria-label", "משפט לתרגול");
     pin.oninput = function () { save.practice = pin.value.trim(); persist(); upd(); };
     pb.onclick = function () { var k = save.lines.indexOf(PR); if (k >= 0) { save.lines.splice(k, 1); pin.hidden = true; } else { if (save.lines.length >= 4) { toast("עד 4 משפטים 🙂"); return; } save.lines.push(PR); pin.hidden = false; pin.focus(); SFX.star(1); } persist(); pb.classList.toggle("on"); upd(); };
-    list.appendChild(pb); w.appendChild(list); w.appendChild(pin);
+    option(list,pb,'practice'); w.appendChild(list); w.appendChild(pin);
     function ready() { return save.lines.filter(function (i) { return i !== PR || (save.practice || "").length; }).length; }
     function upd() { var n = ready(); action(n ? "לבשל את השיקוי הגדול 🌀" : "בחרו לפחות משפט אחד", n ? function () { stir(null, true); } : null, { disabled: !n, cls: n ? "magic" : "primary" }); }
     upd();
@@ -417,6 +425,7 @@
   function spellView() {
     save.brewed = true; persist();
     var w = screen();
+    narrate('spell',...save.lines.filter(i=>i>=0).map(i=>'line'+i),'mission','other');
     var c = el("div", "scroll-card");
     c.innerHTML = '<p class="kicker" style="color:#8a6a3a">I AM ME</p><h2>' + gw("הלחש של הקוסם", "הלחש של הקוסמת") + "</h2>" + cauldronSVG(1, { cls: "mini", name: myName }) + "<ul>" +
       save.lines.filter(function (i) { return i >= 0; }).map(function (i) { return "<li>✦ " + G.CARD_LINES[i][isM() ? 0 : 1] + "</li>"; }).join("") +
@@ -429,6 +438,7 @@
   }
   function cert() {
     var w = screen();
+    narrate('cert');
     var inp = el("input", "txt"); inp.maxLength = 24; inp.placeholder = "השם שלי לתעודה"; inp.value = myName; inp.autocomplete = "off"; inp.setAttribute("aria-label", "שם לתעודה");
     w.appendChild(inp);
     var c = el("div", "scroll-card");
@@ -448,8 +458,56 @@
   var toastT = null;
   function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 1800); }
   function soundBtn() { $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; $("soundBtn").setAttribute("aria-label", soundOn ? "השתקה" : "הפעלת צליל"); }
-  $("soundBtn").onclick = function () { soundOn = !soundOn; try { localStorage.setItem(STORE + "-sound", soundOn ? "on" : "off"); } catch (e) {} soundBtn(); if (soundOn) SFX.tap(); };
+  $("soundBtn").onclick = function () { halt();soundOn = !soundOn; try { localStorage.setItem(STORE + "-sound", soundOn ? "on" : "off"); } catch (e) {} soundBtn(); if (soundOn) SFX.tap(); };
   $("brandBtn").onclick = function () { SFX.tap(); map(); };
+    const player=el('audio'), bar=el('div','readbar'), replay=el('button'), auto=el('button');
+  player.id='reader';bar.append(replay,auto,player);stage.before(bar);
+  let automatic=true, queue=[], generation=0, current=null;
+  try{automatic=localStorage.getItem(STORE+'-auto')!=='off'}catch{}
+  function label(){auto.innerText='הקראה אוטומטית '+(automatic?'✓':'כבויה');auto.setAttribute('aria-pressed',automatic)}
+  function halt(){
+    generation++;player.onended=player.onerror=null;player.pause();
+    if(current)current.classList.remove('speaking');
+    current=null;replay.textContent='▶ להאזנה';
+  }
+  function listen(keys){
+    halt();const token=generation;
+    let i=0;
+    function fail(){if(token===generation){halt();replay.textContent='↻ לנסות שוב'}}
+    function step(){
+      if(token!==generation)return;
+      if(current)current.classList.remove('speaking');
+      if(i===keys.length)return halt();
+      const key=keys[i++],id=window.clips[key][isM()?0:1];
+      current=stage.querySelector('[data-read="'+key+'"]');
+      if(current)current.classList.add('speaking');
+      replay.textContent='■ עצירה';
+      player.src='audio/'+id+'.mp3';player.onended=step;player.onerror=fail;
+      player.play().catch(fail);
+    }
+    step()
+  }
+  function narrate(...keys){
+    halt();queue=keys.filter(Boolean);
+    const token=generation;
+    queueMicrotask(()=>{if(token===generation&&automatic&&soundOn)listen(queue)})
+  }
+  function option(parent,b,key){
+    let pair=el('div','voicepair'),hear=el('button','hear','🔊');
+    b.dataset.read=key;hear.type='button';hear.setAttribute('aria-label','האזנה בלבד. '+b.textContent);
+    hear.onclick=()=>listen([key]);pair.append(b,hear);parent.append(pair);queue.push(key)
+  }
+  function prefix(){return run.si+run.mode+run.i}
+  replay.onclick=()=>player.paused?listen(queue):halt();
+  auto.onclick=()=>{
+    automatic=!automatic;
+    try{localStorage.setItem(STORE+'-auto',automatic?'on':'off')}catch{}
+    label();if(automatic){if(!soundOn)$('soundBtn').click();listen(queue)}else halt()
+  };
+  label();halt();
+  window.addEventListener('pagehide',halt);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
+
   applyColor(); soundBtn(); hud();
   window.__game = { map: map, play: play, stir: stir, finale: finale, cert: cert, spellView: spellView, save: function () { return save; } };
   intro();

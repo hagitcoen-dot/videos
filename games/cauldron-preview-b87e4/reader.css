@@ -1,0 +1,8 @@
+.readbar,.voicepair{display:flex;gap:8px;align-items:center;justify-content:center}
+.readbar{padding:5px;position:relative;z-index:3;flex:none}
+.readbar button,.hear{background:#291944;border:1.5px solid #e1b865;border-radius:22px;color:#ffedbd;font-family:inherit;font-weight:700;font-size:16px;min-height:44px;padding:6px 13px;cursor:pointer}
+.hear{flex:0 0 44px;padding:0;font-size:20px}
+.voicepair>:first-child{flex:1;min-width:0;align-self:stretch}
+.voicepair:has(.gone){display:none}
+.voicepair .speaking{outline:3px solid #1abfae;outline-offset:1px}
+@media(max-width:600px){.stage .opts.two{grid-template-columns:1fr}.readbar button{font-size:15px;padding:5px 9px}}
