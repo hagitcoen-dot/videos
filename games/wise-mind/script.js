@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var SCREENS = ["screen-intro", "screen-map", "screen-howto", "screen-play", "screen-done", "screen-final", "screen-og"];
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var STORE = "wise-mind-v2";
+  var STORE = "wise-mind-challenge";
 
   /* ---------- helpers ---------- */
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -158,9 +158,9 @@
   function addPts(node, pts) { run.score += pts; floater(node, "+" + pts); restart($("scorePill"), "pop"); updateHud(); }
   function good(node) {
     var first = run.cardMistakes === 0;
-    if (first) { run.streak++; if (run.streak > run.bestStreak) run.bestStreak = run.streak; }
+    if (first) { run.correct++; run.streak++; if (run.streak > run.bestStreak) run.bestStreak = run.streak; }
     var pts = first ? 10 + Math.min(run.streak - 1, 6) * 3 : 5;
-    addPts(node, pts);
+    if(first)addPts(node, pts);
     sparks(node, 26, { colors: ["#ffd75e", "#7ef0cf", "#ffffff", "#7fdcf2"] });
     sparks(node, 9, { glyphs: ["✨", "⭐", "💫"], size: 5, speed: 6, life: 55, g: 0.06 });
     speedLines(false); burst(first ? pick(D.BURST) : "יפה!");
@@ -178,7 +178,7 @@
     restart(b, "on");
   }
   function speedLines(hot) { var s = $("speed"); if (reduceMotion) return; s.classList.toggle("hot", !!hot); restart(s, "on"); }
-  function bad() { run.mistakes++; run.cardMistakes++; run.streak = 0; SFX.soft(); buzz([12, 50, 12]); updateHud(); }
+  function bad() { if(!run.cardMistakes)run.missed.push(run.stage.cards[run.idx]); run.mistakes++; run.cardMistakes++; run.streak = 0; SFX.soft(); buzz([12, 50, 12]); updateHud(); }
 
   /* ---------- intro ---------- */
   var slides = [].slice.call(document.querySelectorAll(".slide")), slideIdx = 0;
@@ -248,9 +248,12 @@
   $("howGo").addEventListener("click", function () { SFX.whoosh(); startStage(howStage); });
 
   /* ---------- play ---------- */
-  function startStage(si) {
+  function startStage(si, review) {
     var st = D.STAGES[si]; theme(st.theme);
-    run = { si: si, stage: st, idx: 0, score: 0, streak: 0, bestStreak: 0, mistakes: 0, cardMistakes: 0 };
+    const pool=review || st.cards;
+    const sorts=shuffle(pool.filter(c=>c.t==="sort")),missing=shuffle(pool.filter(c=>c.t==="missing"));
+    const round=pool.map(c=>c.t==="sort"?sorts.pop():c.t==="missing"?missing.pop():c);
+    run = { missed:[], correct:0, review:!!review, si: si, stage: {...st,cards:round}, idx: 0, score: 0, streak: 0, bestStreak: 0, mistakes: 0, cardMistakes: 0 };
     $("hud").hidden = false; updateHud(); show("screen-play"); renderCard();
   }
   function setTop() {
@@ -318,7 +321,7 @@
     var b = el("button", "btn primary big", "הבנתי ✓"); b.type = "button";
     b.addEventListener("click", function () {
       if (b.dataset.done) return; b.dataset.done = "1";
-      SFX.learn(); addPts(b, 5); sparks(b, 16, { colors: ["#7fdcf2", "#ffffff", "#ffd75e"] });
+      SFX.learn();  sparks(b, 16, { colors: ["#7fdcf2", "#ffffff", "#ffd75e"] });
       restart(card, "solved");
       setTimeout(()=>{if(b.isConnected && !$("screen-play").hidden) nextCard()}, reduceMotion ? 0 : 190);
     });
@@ -453,7 +456,7 @@
     return box;
   }
   function tileGrid(c, box, items, cls, keyName, render, guideTxt) {
-    var grid = el("div", cls);
+    var grid = el("div", cls); items=shuffle(items);
     items.forEach(function (s) {
       var b = el("button", "mind-tile", render(s)); b.type = "button";
       b.addEventListener("click", function () {
@@ -462,12 +465,6 @@
           var all = items.filter(function (x) { return x.k !== c.ans; }).map(function (x) { return { key: x.k, label: x.icon + " " + x.he, text: c.no[x.k] }; });
           [].forEach.call(grid.children, function (x) { x.disabled = true; });
           solve(b, c.yes, lessList(run.lastWrong, all), { collapse: collapseOthers(grid, b) });
-        } else if (items.length === 2) {
-          run.lastWrong = s.k; b.classList.add("wrong"); restart(b, "shake"); bad();
-          var right = [].filter.call(grid.children, function (x) { return x !== b; })[0];
-          var rs = items.filter(function (x) { return x.k === c.ans; })[0];
-          [].forEach.call(grid.children, function (x) { x.disabled = true; });
-          solve(right, c.yes, [], { reveal: rs.he, collapse: collapseOthers(grid, right) });
         } else { run.lastWrong = s.k; wrongAnswer(b, c.no[s.k]); }
       });
       grid.appendChild(b);
@@ -541,7 +538,7 @@
       if (b.dataset.done) return; b.dataset.done = "1";
       if (br._stop) br._stop();
       ta.value = "";
-      SFX.solved(); addPts(b, 15);
+      SFX.solved();
       sparks(b, 24, { colors: ["#c58cff", "#ffffff", "#ffd75e"] });
       sparks(b, 10, { glyphs: ["✨", "💜", "🪨"], size: 5, speed: 6, life: 60, g: 0.05 });
       restart(card, "solved"); toast("רגע של שקט זה גם הצלחה");
@@ -553,7 +550,16 @@
   /* ---------- stage done ---------- */
   function finishStage() {
     var si = run.si, m = run.mistakes;
-    var stars = m <= 2 ? 3 : m <= 5 ? 2 : 1;
+    const total=run.stage.cards.filter(c=>c.opts||c.ans).length;
+    if(run.correct*3<total*2 && run.missed.length){
+      const retry=shuffle(run.missed);
+      const panel=el("div","learn-card");
+      panel.appendChild(el("h2","learn-title","עוד סיבוב קצר"));
+      panel.appendChild(el("p","learn-body","בבחירה הראשונה דייקתם ב־"+run.correct+" מתוך "+total+". נחזור רק למצבים שבהם ניסיתם שוב. כדי לסיים צריך לדייק בשני שלישים מהשאלות בניסיון הראשון."));
+      const btn=el("button","btn primary big","לתרגול חוזר");
+      btn.onclick=()=>startStage(si,retry); panel.appendChild(btn);$("stage").replaceChildren(panel);window.scrollTo(0,0);return;
+    }
+    var stars=run.review?1:run.correct===total?3:2;
     var firstTime = save.stars[si] === 0;
     save.stars[si] = Math.max(save.stars[si], stars);
     save.scores[si] = Math.max(save.scores[si], run.score);
@@ -562,7 +568,7 @@
     $("playBar").style.width = "100%";
     var last = si === N - 1;
     $("doneTitle").textContent = stars === 3 ? "שלושה כוכבים" : stars === 2 ? "כל הכבוד" : "עברתם את השלב";
-    $("doneSub").textContent = "סיימתם את " + run.stage.name + ". " + (stars === 3 ? "שלושה כוכבים." : "אפשר לחזור ולשפר.");
+    $("doneSub").textContent = (run.review?"בתרגול החוזר":"בשלב הזה")+" דייקתם בניסיון הראשון ב־"+run.correct+" מתוך "+total+".";
     $("doneScore").textContent = run.score; $("doneStreak").textContent = run.bestStreak;
     $("stageBadge").innerHTML = "נפתח: <b>" + run.stage.badge + "</b>";
     $("doneBtn").textContent = last ? "לכרטיס הסיום" : "לשלב הבא ⬅";
