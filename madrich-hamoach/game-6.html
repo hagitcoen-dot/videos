@@ -78,6 +78,9 @@ p.lead{font-size:clamp(17px,2.6vw,22px);max-width:640px;text-align:center;line-h
 
 .word{font-family:'Secular One',Assistant,sans-serif;font-size:clamp(70px,13vw,140px);background:var(--cream);border-radius:28px;min-width:min(520px,90vw);min-height:190px;display:flex;align-items:center;justify-content:center;margin:14px 0;border:10px solid transparent}
 .word.stop{border-color:#E0362C;box-shadow:0 0 0 6px #fff inset}
+.rule{background:#FFF3C4;color:#1E2A4A;border-radius:14px;padding:8px 18px;font-size:clamp(18px,2.6vw,26px);font-weight:700;margin:4px 0}
+.ex{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap;background:#ffffff14;border-radius:18px;padding:12px 18px;margin:6px auto 14px;max-width:760px;font-size:21px}
+.exw{font-family:'Secular One',Assistant,sans-serif;font-size:52px;background:var(--cream);border-radius:14px;padding:2px 22px;border:6px solid transparent}.exw.stop{border-color:#E0362C}
 .btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .cb{background:var(--cream);color:var(--navy);border-radius:20px;padding:12px 18px;font-size:20px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:110px}
 .cb span{width:64px;height:64px;border-radius:50%;display:block}
@@ -110,9 +113,9 @@ const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const COLORS=[{n:'אדום',c:'#E0362C'},{n:'כחול',c:'#2F6FE0'},{n:'צהוב',c:'#F2B705'},{n:'סגול',c:'#8A4FD3'}];
 const MODES={normal:{name:'🙂 חוקר/ת',trials:10,limit:3200},expert:{name:'😎 מומחה/ית',trials:14,limit:2400},legend:{name:'👑 אלוף/ה',trials:18,limit:1700}};
 const ROUNDS=[
- {id:'easy',emoji:'🙂',name:'חימום',intro:'מילה מופיעה בצבע. לוחצים על העיגול בצבע של הדיו. בחימום המילה והצבע תמיד מתאימים.'},
- {id:'stroop',emoji:'🛑',name:'הבלמים',intro:'עכשיו המילה והצבע לא מתאימים! לוחצים על צבע הדיו, לא על מה שכתוב. המוח רוצה לקרוא, והבלם צריך לעצור אותו.'},
- {id:'stop',emoji:'🚦',name:'רמזור',intro:'כמו קודם, אבל: כשמסביב למילה מופיעה מסגרת עצור, לא לוחצים כלום! מחכים שהיא תעבור.'}
+ {id:'easy',emoji:'🙂',name:'חימום',intro:'מופיעה מילה צבועה. <b>לוחצים על הצבע של האותיות.</b> בחימום המילה והצבע תמיד מתאימים, אז זה קל.',ex:[0,0]},
+ {id:'stroop',emoji:'🛑',name:'הבלמים',intro:'עכשיו המילה והצבע לא מתאימים! <b>לוחצים על הצבע של האותיות, לא על מה שכתוב.</b> המוח רוצה לקרוא, והבלם צריך לעצור אותו.',ex:[1,0]},
+ {id:'stop',emoji:'🚦',name:'רמזור',intro:'כמו קודם, <b>לוחצים על הצבע של האותיות.</b> אבל כשמסביב למילה יש מסגרת אדומה של עצור, לא לוחצים כלום! מחכים שהיא תעבור.',ex:[2,3,1]}
 ];
 let res={};
 function showStart(){main.innerHTML=`<div style="font-size:70px">🚦</div><h1>רמזור הבלמים</h1>
@@ -121,10 +124,12 @@ function showStart(){main.innerHTML=`<div style="font-size:70px">🚦</div><h1>�
  <div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mode ${mode===k?'sel':''}" data-m="${k}"><b>${m.name}</b><span>${m.trials} מילים · ${(m.limit/1000).toFixed(1)} שנ׳ לכל אחת</span></button>`).join('')}</div>
  <button class="big" id="go">מתחילים ←</button>`;
  main.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;showStart()});$('#go').onclick=()=>{res={};intro(0)}}
-function intro(r){const R=ROUNDS[r];main.innerHTML=`<div style="font-size:72px">${R.emoji}</div><h1>סבב ${r+1}: ${R.name}</h1><p class="lead">${R.intro}</p><button class="big" id="go">מוכנים ←</button>`;$('#go').onclick=()=>play(r)}
+function exBox(ex){const [w,ink,k2]=ex;const stop=ex.length===3;
+ return `<div class="ex"><span class="exl">דוגמה:</span><span class="exw${stop?' stop':''}" style="color:${COLORS[ink].c}">${COLORS[w].n}</span><span class="exa">${stop?'יש מסגרת עצור ← <b>לא לוחצים</b> 🛑':`כתוב "${COLORS[w].n}"${w===ink?' והאותיות':', אבל האותיות'} ב${COLORS[ink].n} ← לוחצים <b style="color:${COLORS[ink].c}">● ${COLORS[ink].n}</b>`}</span></div>`}
+function intro(r){const R=ROUNDS[r];main.innerHTML=`<div style="font-size:72px">${R.emoji}</div><h1>סבב ${r+1}: ${R.name}</h1><p class="lead">${R.intro}</p>${exBox(R.ex)}<button class="big" id="go">מוכנים ←</button>`;$('#go').onclick=()=>play(r)}
 function play(r){const my=++runId;const R=ROUNDS[r],M=MODES[mode];let i=0,ok=0,bad=0,rts=[],stopsOK=0,stops=0,timer=null,shownAt=0,cur=null;
  main.innerHTML=`<div class="hud"><span class="pill">${R.emoji} ${R.name}</span><span class="pill" id="rd"></span><span class="pill" id="sc">✓ 0</span><button class="ghost" id="rs" style="margin:0;padding:6px 14px;font-size:17px">🔄 מתחילים מחדש</button></div>
- <div id="word" class="word"></div><div class="btns">${COLORS.map((c,k)=>`<button class="cb" data-k="${k}"><span style="background:${c.c}"></span>${c.n}</button>`).join('')}</div><div class="msg" id="msg"></div>`;
+ <div class="rule">👀 לוחצים על <b>הצבע של האותיות</b>, לא על מה שכתוב${r===2?' · 🛑 מסגרת אדומה = לא לוחצים':''}</div><div id="word" class="word"></div><div class="btns">${COLORS.map((c,k)=>`<button class="cb" data-k="${k}"><span style="background:${c.c}"></span>${c.n}</button>`).join('')}</div><div class="msg" id="msg"></div>`;
  $('#rs').onclick=()=>{clearTimeout(timer);play(r)};
  const W=$('#word');
  function next(){if(my!==runId)return;clearTimeout(timer);if(i>=M.trials){finish();return}i++;$('#rd').textContent=`${i} מתוך ${M.trials}`;
