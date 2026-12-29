@@ -55,21 +55,25 @@ h+=lead(page==='end'?'המניפה שלנו':names[m])+fan(list.length,done)+'<d
 }else{
 h+='<div class=tag>'+title+' • '+(i+1)+' מתוך '+list.length+'</div>'
 if(page==='story')h+=box(base,parts.map(t=>'<p>'+t+'</p>').join(''))+row(go('פותחים את המניפה','case',20),button('דילוג ←',i+1<list.length?'enter('+(i+1)+')':"show('end')",'small'))
-let target=opts.find(o=>o[2]===3),goal=['גשר שלם ומסלול במרכז','עזרה לרחפן והגעה להסעה','מתנה פתוחה וריקודים בלי הפסקה','קוסם לבד על הבמה וקהל שמשתתף','תיפוף עכשיו ועשר דקות שקט'][i]
-let answer=()=>box(act(opts.indexOf(target)),target[0]+'<br><small>'+target[1]+'</small>')
+let goal=['גשר שלם ומסלול במרכז','עזרה לרחפן והגעה להסעה','מתנה פתוחה וריקודים בלי הפסקה','קוסם לבד על הבמה וקהל שמשתתף','תיפוף עכשיו ועשר דקות שקט'][i]
+const clues=['איך אפשר לשמור גם על הגשר וגם על המקום של המסלול?','מה צריך להספיק לפני שההסעה יוצאת?','מה תמר צריכה לדעת גם כשהמוזיקה ממשיכה?','האם להשתתף בקסם מחייב לעלות לבמה?','מה צריך להשתנות כדי שהתופים לא יפריעו לשחמט?']
 if(page==='case')h+=lead(m?'איזה פתרון יעזור לשני הצדדים?':'מה ננסה?')+(m?'<div class=tag>'+goal+'</div>':'')+spread(opts,act,s)+row(go('רעיון משלי','idea',21,'small'),go('חזרה לסיפור','story',base,'small'))
 if(page==='idea')h+=box(21,'מה עוד אפשר לנסות?')+'<input aria-label="רעיון" placeholder="אפשר לספר בקול" maxlength=150>'+(ideas[id()]?'<article>'+escapeText(ideas[id()])+'<br>מה יכול לקרות?</article>':'')+row(button('שמירה בסבב הזה','save()','go'),go('חזרה','case',23,'small'))
 if(k>=0){
 let [t,out,type]=opts[k]
 if(page==='predict')h+=box(act(k),t)+lead(m?'מה יקבל כל צד?':'מה לדעתכם יקרה?')+row(button(icon(22)+'מגלים סוף אפשרי','reveal()','go'),go('רעיון אחר','case',23,'small'))+recap
 if(page==='result'||page==='solved'){
-if(page==='solved')h+=lead('התוצאה של הבחירה שלכם')+'<div class=line>'+icon(bowls[type])+types[type]+'</div>'+(type===3?lead('הפתרון עונה על שני הרצונות')+answer():'<article>'+out+'</article>'+lead('פתרון שעוזר לשני הצדדים')+answer())
+if(page==='solved'){
+h+='<div class=line>'+icon(bowls[type])+types[type]+'</div>'
+if(type===3)h+=lead('מצאתם פתרון שעוזר לשני הצדדים!')+box(act(k),t+'<br><small>'+out+'</small>')
+else h+=lead(type===2?'מצאתם פשרה. ננסה גם דרך בלי ויתור?':'ננסה רעיון נוסף?')+'<article>'+clues[i]+'</article>'+row(go('חזרה למניפה','case',23),button('דילוג ←',i+1<list.length?'enter('+(i+1)+')':"show('end')",'small'))
+}
 else h+=box(act(k),out)+(m?'<div class=tag>המטרה שלנו • '+goal+'</div>':'')
-if(m&&page==='result')h+=lead('מה קרה לשני הצדדים?')+'<div id=hint role=status></div>'+grid(order.map(j=>button(icon(bowls[j])+labels[j],'guess('+j+')')))+details('גלו את התשובה וההסבר','<div class=line>'+icon(bowls[type])+types[type]+'</div>'+(type===3?'שני הרצונות התמלאו.':('<b>פתרון שמתאים לשניהם</b><div class=line>'+icon(act(opts.indexOf(target)))+target[0]+'</div>'+target[1])))+details('מה מסמלות הקערות?',types.map((v,j)=>'<div class=line>'+icon(bowls[j])+v+'</div>').join(''))+recap+row(go('רעיון אחר','case',23,'small'))
-else h+=row(go('עוד רעיון','case',23,'small'),next)+details('ואם נשנה משהו?',prompts[m][i])
+if(m&&page==='result')h+=lead('מה קרה לשני הצדדים?')+'<div id=hint role=status></div>'+grid(order.map(j=>button(icon(bowls[j])+labels[j],'guess('+j+')')))+details('מה מסמלות הקערות?',types.map((v,j)=>'<div class=line>'+icon(bowls[j])+v+'</div>').join(''))+recap+row(go('רעיון אחר','case',23,'small'))
+else if(!m||type===3)h+=row(go('עוד רעיון','case',23,'small'),next)+details('ואם נשנה משהו?',prompts[m][i])
 }}
 if(m&&page==='case')h+=details('מה בדיוק עושים בכל אפשרות?',opts.map((o,j)=>'<div class=line>'+icon(act(j))+actionsFull[i][j]+'</div>').join(''))
-if(s.length&&['case','solved','result'].includes(page))h+=details('הסופים שגילינו ('+s.length+')',s.map(j=>'<div class=line>'+icon(act(j))+opts[j][1]+'</div>').join(''))
+if(s.length&&(!m||(page==='solved'&&opts[k][2]===3))&&['case','solved','result'].includes(page))h+=details('הסופים שגילינו ('+s.length+')',s.map(j=>'<div class=line>'+icon(act(j))+opts[j][1]+'</div>').join(''))
 }
 h+=details('למנחה',page==='home'?'בחרו תיק אחד. הדגימו ניחוש בקול, ואז הזמינו את הילדים להציע סוף אחר.':page==='end'?'איזה רעיון מהתיקים אפשר לנסות במצב חדש?':m?'כל משתתף מדבר בשם צד אחד. מה רציתי ומה קיבלתי? במשחק פשרה היא ויתור הדדי, ו־Win-Win הוא מענה מלא לשני הרצונות. גם פשרה יכולה להיות טובה לשניהם.':'בקשו סוף מצחיק וסוף סביר. מה הפתיע אתכם? נסו עוד פתרון והשוו.')
 app.innerHTML=h;arrange()}
