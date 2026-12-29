@@ -1,0 +1,34 @@
+.vessel{position:relative;aspect-ratio:1;isolation:isolate;filter:drop-shadow(0 5px 9px #0a031d75);flex:none}
+.vessel.big{width:min(255px,55vw,33vh)}
+.vessel img{display:block;width:100%}
+.vessel .liquid{position:absolute;inset:8.5% 18% auto;height:16%;border-radius:50%;background:#160b22;overflow:hidden;clip-path:ellipse(50% 48%);box-shadow:inset 0 2px 7px #10091d}
+.liquid:before{content:"";display:block;position:absolute;bottom:0;height:var(--fill);width:100%;transition:height .65s ease;background:radial-gradient(ellipse at 30% 70%,white -30%,var(--p1) 15%,var(--p2) 54%,var(--p3));border-top:1px solid #f0ffff}
+.swirl{position:absolute;border:2px solid #ffffff80;bottom:0;left:19%;width:62%;height:32%;border-radius:50%;box-shadow:0 0 9px #fff;transform:scaleY(.6)}
+.gauge{position:absolute;left:8%;bottom:14%;height:52%;width:9%;border-radius:40px;border:2px solid #f8cd73;box-shadow:0 0 0 2px #5d2f15,inset 0 0 6px #000;background:#120b2ef7;overflow:hidden}
+.gauge i{display:block;position:absolute;bottom:0;width:100%;height:var(--fill);background:linear-gradient(90deg,var(--p3),var(--p1),var(--p2));box-shadow:0 -2px 7px var(--p1);border-top:2px solid white;transition:height .7s}
+.gauge:after{content:"";position:absolute;inset:0 0 0 65%;background:repeating-linear-gradient(transparent 0 18%,#fff9 19% 20%)}
+.spark{position:absolute;top:15%;left:35%;background:var(--p1);border:1px solid white;box-shadow:0 0 10px var(--p1);width:5%;aspect-ratio:1;border-radius:50%;animation:fizz 2.5s infinite ease-out}
+.spark.later{animation-delay:-1.3s;left:56%;width:3%}
+@keyframes fizz{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{transform:translateY(-3rem);opacity:0}}
+.etch{position:absolute;bottom:17%;right:50%;transform:translateX(50%);color:#ffeabc;background:#311432;border:1px solid #f6c368;padding:1px 8px;border-radius:12px;max-width:68%;font-size:1rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.stirbox{width:min(260px,68vw,34vh);margin-top:26px}
+.wand i{height:27%}
+.rooms,.trial>div{display:flex;gap:8px;justify-content:center}
+.room-link,.path,.trial button{background:linear-gradient(145deg,#34235e,#191336);color:#fff8e0;border:1px solid #d5aa59;border-radius:17px;padding:13px;font:600 18px/1.4 Rubik,Arial;cursor:pointer}
+.room-link{flex:1}.room-link span,.path small,.answering small{display:block;font-size:16px;color:#e6def8}
+.room-link b,.path b,.answering b{color:#ffdc8c;display:block}
+.path{padding:18px 20px;text-align:right}.path b{font-size:24px}.path.champ{background:linear-gradient(125deg,#412050,#6d265a)}
+.path span{display:block;margin-bottom:4px}
+.trial{text-align:center}.trial p{margin:0 0 8px;font-weight:700}.trial strong{display:block;margin-top:9px;color:#fde292}
+.trial button[aria-pressed=true],.path:hover,.room-link:hover{background:#4f357b;box-shadow:0 0 0 2px #ffe7a1}
+.answering{align-items:center;gap:18px;line-height:1.5;font-size:18px}.answering .vessel{margin:0;width:100px}
+.card .q{font-size:clamp(21px,3vw,26px);line-height:1.35}
+.card .body,.card .opt,.card .fb,.situation{font-size:19px;line-height:1.5}
+.situation{margin:0 0 14px;padding:12px 14px;background:#fffbef;border-radius:14px;border-inline-start:5px solid #935420}
+#hcBack{position:static!important;display:block;align-self:center;margin:3px auto;flex:none}
+@media(max-width:600px){.rooms{display:grid}.room-link{padding:9px 12px;display:grid;grid-template-columns:1fr 1fr;text-align:center}.room-link b{grid-column:1/-1}.room-link span{font-size:15px}.answering .vessel{width:78px}.card .opt,.card .fb,.situation{font-size:17px}.trial button{font-size:16px;padding:9px}}
+@media(max-height:700px){.answering .vessel{width:65px}.wrap{gap:9px}.vessel.big{width:165px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.spark{display:none}}
+@supports (height:100dvh){body{height:100dvh}}
+@media(max-width:600px){.rooms{width:100%}.room-link{width:100%;padding:11px 15px}.room-link span{font-size:16px}.room-link span+span{border-right:1px solid #ffde8933}.stage{padding-right:25px}}
+@media(min-width:601px){.rooms{width:100%}.room-link{min-width:0}}
