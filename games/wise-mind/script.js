@@ -264,13 +264,13 @@
   }
   function guide(text, mood) {
     var bar = $("guideBar"), p = $("guideSay");
-    bar.classList.remove("good", "oops"); void bar.offsetWidth; if (mood) bar.classList.add(mood);
+    bar.classList.add("revealed"); bar.classList.remove("good", "oops"); void bar.offsetWidth; if (mood) bar.classList.add(mood);
     p.innerHTML = text; restart(p, "say");
   }
   function sitCard(c) {
     var box = el("div", "sit-card");
     if (c.tag) box.appendChild(el("span", "tag", c.tag));
-    box.appendChild(el("div", "th-head", '<span class="th-av">📍</span><b>מה קורה</b>'));
+
     box.appendChild(el("p", "sit", c.sit));
     return box;
   }
@@ -286,7 +286,7 @@
     box.innerHTML = ""; setTop(); window.scrollTo(0, 0);
 
     ({ learn: renderLearn, choice: renderChoice, sort: renderSort, missing: renderMissing, fix: renderFix, pause: renderPause })[c.t](c, box);
-    box.tabIndex=-1; box.focus({preventScroll:true});
+    box.dataset.task=c.t; box.tabIndex=-1; box.focus({preventScroll:true});
     const guideNode=$("guideBar"); if(guideNode)guideNode.setAttribute("aria-live","polite");
     if(c.t==="learn" && run.stage.cards[run.idx+1]?.t==="learn"){
       const quick=el("button","btn ghost small","ישר לתרגול");
@@ -377,7 +377,7 @@
   /* shared answer flow */
   function wrongAnswer(btn, text) {
     btn.classList.add("wrong"); btn.disabled = true; restart(btn, "shake"); bad();
-    guide(text + " <b>נסו שוב.</b>", "oops");
+    guide(text + " <b>נסו שוב.</b>", "oops"); $("guideBar").scrollIntoView({block:"nearest"});
   }
   function solve(btn, yes, others, opts) {
     document.querySelector("#stage > .ghost")?.remove(); run.solved = true; opts = opts || {};
@@ -450,7 +450,7 @@
   function thoughtCard(c, label) {
     var box = el("div", "sit-card thought-card");
     if (c.tag) box.appendChild(el("span", "tag", c.tag));
-    box.appendChild(el("div", "th-head", '<span class="th-av">💭</span><b>מחשבה</b><small>עכשיו</small>'));
+
     if (label) box.appendChild(el("span", "from-chip from-" + label.k, label.icon + " " + label.he));
     box.appendChild(el("p", "sit thought", c.thought || c.src));
     return box;

@@ -336,17 +336,70 @@ body.teen #screen-intro:not([hidden]),body.teen #screen-play:not([hidden]){displ
 #screen-intro .intro-card{max-width:620px;margin:auto}
 @media(min-width:940px){body.teen #screen-play .play-top{margin-bottom:20px}}
 body.teen #stage .options{grid-auto-rows:1fr}body.teen #stage .opt:not(.right)::before{background:#e9e4ff;color:#202047}body.teen #stage .mind-tile:not(.right):not(.wrong){background:#302e60;color:white;transform:none}body.teen #stage .mind-tile:not(.right) small{color:#eeeaff}
-body.teen #stage :is(.thought-card .sit.thought,.learn-body .ex){
- display:block;position:relative;isolation:isolate;overflow:visible;overflow-wrap:anywhere;
- background:#fff;color:#191936;border:none;border-radius:38px;padding:16px 20px;
- font:800 clamp(19px,2vw,24px)/1.45 Rubik,sans-serif;box-shadow:0 4px 0 #aaa5ea;margin:24px auto 28px;
- animation:cloud-in .34s ease-out both!important
-}
-body.teen #stage :is(.thought-card .sit.thought,.learn-body .ex)::before{
- content:"";position:absolute;inset:-13px 6% -8px;z-index:-1;pointer-events:none;
- background:radial-gradient(ellipse 17% 23% at 22% 23%,white 97%,transparent 100%),radial-gradient(ellipse 21% 30% at 50% 30%,white 97%,transparent 100%),radial-gradient(ellipse 16% 23% at 78% 23%,white 97%,transparent 100%),radial-gradient(ellipse 18% 19% at 60% 81%,white 97%,transparent 100%)
-}
-body.teen #stage :is(.thought-card .sit.thought,.learn-body .ex)::after{content:"";position:absolute;bottom:-14px;right:20%;width:11px;height:11px;background:white;border-radius:50%;box-shadow:10px 9px 0 -2px white}
-@keyframes cloud-in{from{transform:scale(.94)}70%{transform:scale(1.015)}to{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){body.teen #stage :is(.thought-card .sit.thought,.learn-body .ex){animation:none!important}}
 @media(prefers-reduced-motion:reduce){body.teen .chat-demo .msg,body.teen .chat-demo .sys,body.teen .voices .voice{opacity:1;animation:none!important}}
+body.teen #stage:has(.sit-card) .guide-bar:not(.revealed){display:none}
+body.teen #stage .thought-card .sit.thought{background:none;border:0;box-shadow:none;padding:0;color:#fff;margin:0;font-weight:700;text-align:center}
+body.teen #stage .sit-card{padding:20px 22px 24px;text-align:center;background:linear-gradient(120deg,#282748,#202141);border:1px solid #595482;box-shadow:0 5px 0 #10102b}
+body.teen #stage .tag{margin:0 auto 14px;transform:none;border:none;box-shadow:none;color:#fee69c;background:transparent;font-size:18px;padding:0}
+body.teen #stage .tag:after{display:none}
+body.teen #stage[data-task=missing] .sit-card{border:2px dashed #8d89ca;background:#211f43}
+body.teen #stage[data-task=choice] .sit-card{text-align:start;border-inline-start:5px solid #72ddcf}
+body.teen #stage[data-task=choice] .tag{color:#8ae9db}
+body.teen #stage .ask{text-align:center;text-wrap:balance}
+body.teen #stage>.ghost{margin:18px auto;display:block;min-height:46px}
+body.teen #stage .opt{text-align:start;font-family:Rubik,sans-serif;font-weight:600}
+body.teen #stage:focus{outline:none}
+@media(min-width:700px){
+body.teen main:has(#screen-play:not([hidden])){max-width:920px;padding-inline:48px}
+body.teen #screen-play .play-top{margin:12px 0 24px}
+body.teen #stage .sit-card{padding:26px 32px}
+body.teen #stage .sit,body.teen #stage .sit.thought{font-size:clamp(23px,3vw,28px);line-height:1.48}
+body.teen #stage .ask{font-size:24px;margin:26px auto 20px}
+body.teen #stage .options,body.teen #stage .mind-grid{gap:16px}
+body.teen #stage .opt{font-size:21px;line-height:1.4;padding:16px;min-height:80px}
+body.teen #stage .mind-tile{min-height:170px}
+body.teen #stage .mind-tile b{font-size:24px}
+body.teen #stage .mind-tile small{font-size:17px}
+body.teen #stage .guide-bar p{font-size:20px}
+body.teen #stage .why-big{font-size:20px}
+body.teen main:has(#screen-map:not([hidden])){padding-inline:48px}
+}
+@media(min-width:700px) and (orientation:portrait){
+body.teen #screen-play .play-top{margin-bottom:5vh}
+body.teen #stage .sit-card{padding:4vh 28px}
+body.teen #stage .ask{margin:4vh auto 3vh;font-size:26px}
+body.teen #stage .opt{font-size:23px;min-height:9vh}
+body.teen #stage .mind-tile{min-height:19vh}
+body.teen .intro-card{margin:6vh auto 0}
+body.teen .stage-path{gap:3vh}
+body.teen .stage-node{min-height:119px}
+}
+@media(min-width:940px) and (orientation:landscape){
+body.teen main:has(#screen-play:not([hidden]) #stage[data-task=choice]){max-width:1180px}
+body.teen #stage[data-task=choice]:has(.options){display:grid;grid-template-columns:1fr 1.12fr;gap:12px 32px;align-items:center;margin-top:5vh}
+body.teen #stage[data-task=choice] .sit-card{grid-area:1/1/3/2;align-self:stretch;display:flex;flex-direction:column;justify-content:center;margin:0;padding:24px}
+body.teen #stage[data-task=choice] .tag{margin-inline:0}
+body.teen #stage[data-task=choice] .ask{grid-area:1/2;margin:0 auto 6px;font-size:22px}
+body.teen #stage[data-task=choice] .options{grid-area:2/2}
+body.teen #stage[data-task=choice] :is(.why-big,.guide-bar,.ghost){grid-column:1/-1}
+body.teen #stage[data-task=choice] .opt{font-size:20px;padding:12px}
+}
+@media(min-width:700px) and (max-height:800px){
+body.teen #stage .sit-card{padding:16px 24px}
+body.teen #stage .ask{margin:18px auto 14px}
+body.teen #stage .learn-card{padding-block:14px}
+body.teen #stage .learn-head{margin:0 auto}
+body.teen #stage .learn-title{font-size:27px;margin:6px auto}
+body.teen #stage .learn-body{font-size:20px}
+body.teen #stage .pause-card .learn-head{display:none}
+body.teen #stage .wise-q{margin:8px auto;padding:10px}
+}
+body.teen #stage .learn-body .ex{display:block;background:none;box-shadow:none;color:#ffe68b;border:none;border-radius:0;padding:4px}
+@media(min-width:700px) and (orientation:landscape){
+body.teen #stage .pause-card{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;align-items:center}
+body.teen #stage .pause-card :is(.learn-body,.learn-title,.learn-head){grid-column:1/-1}
+body.teen #stage .pause-card .breath{margin:0}
+body.teen #stage .pause-card .wise-q{margin:0;width:100%}
+body.teen #stage .pause-card .wq{font-size:20px}
+body.teen #stage .pause-card textarea{max-width:100%;box-sizing:border-box}
+}
