@@ -8,7 +8,7 @@
   function src(kind, pose) {
     var p = kind === "dragon" ? "dr_" : "el_";
     var map = { calm: "calm", angry: "angry", big: kind === "dragon" ? "fire" : "stomp", sad: "sad", think: "think", breath: "breath", happy: "happy", wise: "wise" };
-    return "art/" + p + map[pose] + ".webp";
+    return "art/" + p + map[pose] + ".webp" + (pose === "think" ? "?v=pose2" : "");
   }
   // טעינה מוקדמת של כל התנוחות, כדי שההחלפה תהיה חלקה
   ["dragon", "elephant"].forEach(function (k) { POSES.forEach(function (p) { var i = new Image(); i.src = src(k, p); }); });

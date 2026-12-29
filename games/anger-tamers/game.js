@@ -30,8 +30,8 @@
   function vOn() { if (!window.VOX) return; VOX.dragon=LV==="old"; VOX.on = !!LV; VOX.hush(); var b = $("#sayBtn"); if (b) b.hidden = !VOX.on; }
 
   /* ---------- מסך פתיחה: בחירת רמה ---------- */
-function idea(message,actor=false){
-  const icon=actor?'<span id="hR"></span>':'<img src="art/'+(LV==="old"?"dr":"el")+'_happy.webp" alt="">'
+function idea(message,actor=false,pose="happy"){
+  const icon=actor?'<span id="hR"></span>':'<img src="art/'+(LV==="old"?"dr":"el")+'_'+pose+'.webp" alt="">'
   return '<div class="idea"><div class="idea-friend">'+icon+'</div><div class="idea-note"><small>✦ כדאי לזכור</small><strong>'+esc(message)+'</strong></div></div>'
 }
 function coach(){
@@ -407,6 +407,14 @@ function st4(){
  S.heat=3
  const box=frame("",'<div class="story-txt">'+esc(it.sit)+'</div><details id="why"><summary>למה '+fuel+' או מים?</summary><p id="fuelText">'+reason+'</p><p id="waterText">'+water+'</p></details><div id="thought" class="q"></div>'+hearth(oil,fuel)+'<div id="prompt" aria-live="polite"></div><div id="out" role="status"></div><button class="btn ghost" id="more" hidden>למחשבה הבאה ←</button>')
  const camp=$("#camp"),burn=fireplace(camp),buttons=$$("#actions button")
+ let pose="think"
+ function react(hot){
+   pose=hot?(oil?"fire":"stomp"):"calm"
+   for(const img of $$("#thought .thinker, #out .idea-friend img")){
+     img.src="art/"+(oil?"dr_":"el_")+pose+".webp"
+     img.alt=D.hero+(hot?" כועס יותר":" נרגע")
+   }
+ }
  const why=$("#why"),prompt=$("#prompt"),thought=$("#thought"),out=$("#out"),more=$("#more")
  function part(text,...clips){return {text,clips}}
  function show(){
@@ -420,7 +428,7 @@ function st4(){
     why.open=FUN.isMuted()||text==="why"||text==="fuel"||text==="water"
     $("#fuelText").hidden=text==="why"||text==="water";$("#waterText").hidden=text==="why"||text==="fuel"
     if(text==="thought"){
-      thought.innerHTML='<img class="thinker" alt="'+esc(D.hero)+' חושב" src="art/'+(oil?'dr':'el')+'_think.webp"><span class="think-cloud">'+esc(thoughts[i][0])+'</span>'
+      thought.innerHTML='<img class="thinker" alt="'+esc(D.hero)+' חושב" src="art/'+(oil?'dr':'el')+'_think.webp?v=pose2"><span class="think-cloud">'+esc(thoughts[i][0])+'</span>'
       thought.scrollIntoView({block:"nearest",behavior:"smooth"})
     }
     if(text==="question")prompt.textContent="מה יקרה לאש אם "+D.hero+" יחשוב ככה? בחרו "+fuel+" או מים."
@@ -441,7 +449,7 @@ function st4(){
  if(!camp.isConnected||turn!==i){camp.busy=false;return}
  setTimeout(()=>camp.busy=false,590)
  const h=hot?5:1
- burn(h);setHeat(h)
+ burn(h);setHeat(h);react(hot)
  const effect=hot?(oil?"השמן הגדיל את האש.":"הענף הגדיל את האש."):"המים הקטינו את האש."
  camp.setAttribute("aria-label",effect)
  if(solved){prompt.textContent=effect;return}
@@ -453,7 +461,7 @@ function st4(){
  prompt.textContent=""
  const feedback=[part(msg,hot?"@rec_6_3":"@rec_6_4")]
  if(i+1===thoughts.length)feedback.push(part("אותו דבר קרה, אבל המחשבה השתנתה. ראיתם מה קרה לאש?","@rec_6_6"))
- VOX.scene(feedback,p=>{out.innerHTML=idea(p.text);out.scrollIntoView({block:"nearest"})},()=>{
+ VOX.scene(feedback,p=>{out.innerHTML=idea(p.text,false,pose);out.scrollIntoView({block:"nearest"})},()=>{
    prompt.textContent="אפשר לנסות גם "+(hot?"מים":fuel)+" ולראות מה קורה לאש.";if(i+1<thoughts.length)more.hidden=false;else {reflection(box,it);nextBtn(box)}
  })
  }
