@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
+    <loc>https://hagitcbt.co.il/watch/v-XcKlJ-Fifkw/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/XcKlJ-Fifkw/mqdefault.jpg</video:thumbnail_loc>
+      <video:title>שיר ליום עייף | שיר לילדים על ימים פחות שמחים</video:title>
+      <video:description>יש ימים כאלה. היום קצת אפור לי, היום הכול לאט, כמו שבלול שנח לו על עלה אחד בצד. &quot;שיר ליום עייף&quot; הוא שיר לימים פחות שמחים, על נשימה עמוקה, על מנוחה קטנה, ועל זה…</video:description>
+      <video:player_loc>https://www.youtube-nocookie.com/embed/XcKlJ-Fifkw?rel=0</video:player_loc>
+      <video:publication_date>2026-12-29T17:00:24Z</video:publication_date>
+      <video:duration>45</video:duration>
+    </video:video>
+  </url>
+  <url>
     <loc>https://hagitcbt.co.il/watch/v-oP7XrMk7dzg/</loc>
     <video:video>
       <video:thumbnail_loc>https://i.ytimg.com/vi/oP7XrMk7dzg/mqdefault.jpg</video:thumbnail_loc>
