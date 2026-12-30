@@ -1,0 +1,98 @@
+<!doctype html><html lang=he dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>מניפת הפתרונות</title>
+<style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#225882,#0b203e 75%);min-height:100vh;color:white;font:21px/1.35 Arial;text-align:center}main{max-width:840px;margin:auto;padding:18px 18px 125px}nav,.row,button,.stage,.line{display:flex;align-items:center;justify-content:center;gap:14px}nav{justify-content:space-between;margin-bottom:20px}.row{flex-wrap:wrap}button,input{font:inherit;font-weight:bold;border:0;border-radius:21px;padding:12px 18px;color:#102947;background:#fff;cursor:pointer;box-shadow:0 5px #a1c7db}button:is(:hover,:focus-visible){outline:3px solid #ffd263;transform:translateY(-2px)}.small{font-size:17px;color:white;background:#153656;border:1px solid #7996af;box-shadow:none;padding:9px 14px}.go{background:#ffd466;box-shadow:0 5px #d5942e}.lit{box-shadow:0 5px #2accad,inset 0 0 0 3px #2accad}h1,h2,p{margin:14px auto}h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(25px,4vw,34px)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px auto}.grid button{text-align:right;justify-content:flex-start}.tag{color:#8ff2d7;font-weight:bold}i{display:inline-block;flex:none;width:78px;aspect-ratio:1;background:white url(rescue.png) no-repeat;background-size:500% 500%;border-radius:16px}.stage{margin:24px auto 30px;max-width:675px;background:white;color:#122f4e;border-radius:34px;padding:22px;box-shadow:0 8px #aacfe2;font-weight:bold;font-size:clamp(22px,3.3vw,29px)}.stage i{width:clamp(120px,20vw,190px)}.stage p+p{border-top:2px solid #daecf4;padding-top:12px}.hero{width:clamp(148px,26vw,218px);border:10px solid white;border-radius:30%;box-shadow:0 8px #78a6c5}.row i,nav i,.line i{width:48px;border:3px solid white;border-radius:12px}.line{margin:10px auto}.line i{width:60px}details{margin:20px auto;max-width:620px;font-size:18px}summary{cursor:pointer;padding:8px}article{background:#eaf8ff;color:#143352;border-radius:18px;padding:14px;margin:8px auto}input{width:90%;margin-bottom:25px}svg{width:220px;display:block;margin:auto}small{display:block;font-weight:normal;font-size:17px;margin-top:4px}.path{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:25px auto}.path button{flex-direction:column;width:172px;padding:14px 6px;font-size:19px}.path i{width:110px}.path button:nth-child(odd){rotate:2deg}.path button:nth-child(even){rotate:-2deg}
+@media(prefers-reduced-motion:no-preference){i{animation:pop .38s ease-out both}button:nth-child(2) i{animation-delay:.07s}button:nth-child(3) i{animation-delay:.14s}button:nth-child(4) i{animation-delay:.21s}button:hover i{translate:0 -4px} @keyframes pop{0%{transform:scale(.65)}65%{transform:scale(1.06) translateY(-5px)}100%{transform:none}}}
+@media(max-width:620px){main{padding:12px 12px 130px}body{font-size:18px}.stage{flex-direction:column;padding:12px;gap:4px}.stage p{margin:6px}.grid{gap:12px}.grid button{flex-direction:column;padding:10px 4px;text-align:center;gap:5px;font-size:18px;justify-content:center}.path button{width:44%}.path i{width:80px}nav{gap:4px;font-size:15px}.small{font-size:16px;padding:9px}.row{gap:12px}.row button{padding:9px;gap:7px}.row i{width:38px}nav i{display:none}}
+main{padding-right:40px}main svg{width:220px} @media(min-width:621px){.grid i{width:100px}.grid button{min-height:136px}}@media(max-width:620px){main{padding-right:36px}.grid button{font-size:17px}.path{gap:12px}}
+.spread{container-type:inline-size;margin:24px auto;direction:ltr}
+.wingbox{position:relative;height:53cqw;isolation:isolate}
+.wingbox:after{content:'';position:absolute;left:50%;bottom:0;translate:-50% 25%;width:7cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 37% 27%,#fff7b1,#ffbd24 48%,#c4740a 75%);border:5px solid #ffdf78;box-shadow:0 5px 0 #8c491c;pointer-events:none}
+.wingbox button{direction:rtl;position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;width:23%;height:26cqw;padding:5px;flex-direction:column;gap:6px;border:5px solid var(--tone);font-size:clamp(17px,2.65cqw,22px);line-height:1.14;box-shadow:0 5px 0 var(--tone);transform-origin:calc(50% + 50cqw - var(--cx)) calc(100% / 2 + 51cqw - var(--cy))}
+.wingbox button i{width:min(13cqw,104px);border-radius:6px}
+.wingbox button.lit:after{content:'✓';position:absolute;top:-8px;right:-6px;background:#123; color:white;border-radius:50%;width:26px;height:26px}
+.wingbox button:before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:14cqw;translate:-50%;height:var(--len);transform-origin:50% 0;transform:rotate(var(--rot));background:linear-gradient(90deg,#0002,transparent 42%,#fff4 50%,transparent 52%),var(--tone);clip-path:polygon(0 0,100% 0,64% 100%,36% 100%);pointer-events:none}
+.wingbox button{background:transparent;border:none;box-shadow:none}
+.wingbox button span{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;position:absolute;inset:0;background:white;border-radius:20px;border:5px solid var(--tone);padding:3px;box-shadow:0 4px 0 var(--tone)}
+.wingbox button:is(:hover,:focus-visible){transform:none;outline-offset:5px}
+.wingbox button:hover span{translate:0 -3px}
+@media(prefers-reduced-motion:no-preference){.wingbox button{animation:unfold .65s cubic-bezier(.17,.8,.29,1.12) both}.wingbox button i{animation-delay:.4s}@keyframes unfold{from{transform:rotate(var(--rot)) scale(.78);opacity:.25}to{transform:rotate(0);opacity:1}}}
+@media(max-width:645px){.wingbox{height:max(120cqw,410px)}.wingbox button{width:44%;height:43%;font-size:17px}.wingbox button i{width:min(23cqw,86px)}.wingbox button span{border-width:4px}.wingbox:after{width:11cqw}.wingbox button:before{width:17cqw}.spread{margin-bottom:36px}}
+i.lift{clip-path:inset(0 10%)}
+</style><link rel="stylesheet" href="audio.css"><main id="app"></main><script type=application/json id=data>[[["הרובוט המבולבל","הרובוט מנקה את החדר.|אוי! הוא זורק גם את הלגו לפח.",[["לשבור בפטיש","הלגו ניצל. עכשיו צריך לנקות גם את חלקי הרובוט!"],["לצעוק ״עצור!״","״בשמחה! אפסיק לדבר״, עונה הרובוט וממשיך לאסוף לגו."],["להחביא את הלגו","הלגו מוגן. עכשיו הרובוט רודף אחרי הנעליים."],["לשנות את התוכנה","התוכנה החדשה אוספת רק ניירות. הלגו נשאר בחדר."]]],["הכרית של החיות","לכלב ולחתול יש כרית אחת.|שניהם רוצים לישון עליה עכשיו.",[["לשיר שיר ערש","הכלב מצטרף לפזמון. החתול מתופף על התריסים."],["כרית רק לכלב","הכלב נרדם. החתול פותח במופע יללות."],["לחצות את הכרית","המילוי עף כמו שלג. הלכה הכרית!"],["להוסיף שמיכה ולעשות תורות","אחד על הכרית והשני על השמיכה. מחר מתחלפים."]]],["הכרטיס לגמר הכדורגל","שני אחים רוצים לראות את הגמר.|נשאר רק כרטיס אחד.",[["להטיל מטבע","אח אחד נוסע לגמר. השני נשאר בבית."],["להחביא את הכרטיס","אח אחד ביציע. השני עדיין מחפש את הכרטיס."],["לצפות יחד בבית","שניהם רואים יחד. השכנים שומעים כל גול!"],["מחצית לכל אחד","בכניסה מסבירים שאין כניסה חוזרת. רק אחד נכנס."]]],["המעלית בתחנת החלל","פיצה חמה מחכה לאסטרונאוט למעלה.|המעלית בחלל תקועה!",[["ללחוץ מאה פעמים","שיא חדש בלחיצות! המעלית עדיין תקועה."],["לרחף עם חבל בטיחות","האסטרונאוט מרחף עד הפיצה. היא עדיין חמה!"],["לאכול אורז","הבטן מלאה. הפיצה נשארה למעלה."],["לשלוח את הפיצה בריחוף","הפיצה הגיעה. הזיתים עדיין במסלול סביב התחנה."]]]],[["הדומינו שהתפרק","הגשר של נועם עומד באמצע השולחן.|נועם רוצה לשמור עליו שלם.|גלי רוצה להעביר שם מסלול דומינו.",[["לפרק את הגשר","המסלול עובר באמצע. הגשר של נועם נעלם.",1],["לעבור מתחת לגשר","הגשר נשאר שלם. גלי משחילה מתחתיו שורת דומינו בדיוק במרכז.",3],["לארוז את הדומינו","אין גשר ואין מסלול.",0],["לקצר ולהזיז קצת","נועם מסכים לקצר את הגשר. גלי מסכימה להזיז מעט את המסלול מהמרכז.",2]]],["הרחפן על הגג","הרחפן נתקע על הגג. ההסעה יוצאת עוד רגע!|אורי רוצה למצוא מי שיעזור לפני שנוסעים.|מאיה רוצה להספיק להסעה.",[["לנסוע בלי לדווח","מאיה עולה להסעה. אורי עדיין לא יודע מי יעזור.",1],["לחכות בלי עזרה","ההסעה יוצאת בלעדיהם. הם עדיין לא מצאו מי יעזור.",0],["להתקשר לאב הבית בדרך","אב הבית מבטיח לטפל ברחפן. מאיה ואורי עולים בזמן להסעה.",3]]],["המתנה הנעולה","המתנה נעולה. הדוד מקריא בטלפון את הקוד.|תמר רוצה לפתוח עכשיו, אבל בגלל המוזיקה היא לא שומעת את הקוד.|יובל רוצה להמשיך לרקוד בלי הפסקה.",[["לבקש קוד בהודעה","תמר קוראת את הקוד ופותחת את המתנה. יובל ממשיך לרקוד בלי הפסקה.",3],["לעצור את המוזיקה","תמר שומעת את הקוד ופותחת את המתנה. הריקודים של יובל נעצרים.",1],["לרקוד ולפתוח מחר","יובל ממשיך לרקוד. תמר נשארת עם מתנה נעולה.",1]]],["הקוסם והכובע","כולם מבקשים לעלות לבמה לקסם האחרון.|הקוסם רוצה להיות לבד על הבמה.|כל הצופים רוצים להשתתף בקסם.",[["נציג אחד על הבמה","הקוסם מסכים לחלוק את הבמה לרגע. הקהל מסכים שרק נציג אחד ישתתף.",2],["לבטל את הקסם","המסך נסגר. אין הופעה ואין השתתפות.",0],["מילת קסם מהמושבים","הקוסם לבד על הבמה. כל הקהל מפעיל את הכובע בקול אחד.",3],["קסם בלי שיתוף","הקוסם מציג לבד. הצופים נשארים בתפקיד הצופים.",1]]],["החדר התפוס","התופים והשחמט באותו חדר. לידו חדר מוזיקה אטום לרעש.|הלהקה רוצה להתחיל מיד.|השחקנים צריכים עוד עשר דקות שקט.",[["לתופף ליד השחמט","הלהקה מתחילה בזמן. שחקני השחמט מאבדים את הריכוז.",1],["לתופף בחדר המוזיקה","התופים מתחילים מיד בחדר האטום לרעש. בחדר הראשון נשמר השקט.",3],["להמתין חמש דקות","הלהקה מחכה קצת. השחקנים מקבלים חצי מהזמן שביקשו. שני הצדדים מסכימים.",2],["לארוז הכול","השחמט נקטע באמצע. גם התופים נשארים בארגז.",0]]]]]</script><script>const games=JSON.parse(data.textContent),names=['מוקד החירום • צוות 433','הפתרון המקצועי • סימולטור המהנדסים'],types=['אף צד לא קיבל מענה','רק צד אחד קיבל מענה','פשרה • שניהם ויתרו קצת','Win-Win • שני הרצונות התמלאו'],colors=['#ff886d','#ffce58','#66dfc4','#80b8ff','#c499ff']
+let m=0,i=0,k=-1,page='home',msg='',seen={},ideas={},order=[]
+const id=()=>m+'-'+i, current=()=>games[m][i],button=(label,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+label+'</button>',escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function fan(n,done){return '<svg viewBox="0 0 360 173" aria-hidden="true"><ellipse cx="180" cy="157" rx="118" ry="9" fill="#06172b" opacity=".2"/>'+Array.from({length:n},(_,j)=>'<g transform="rotate('+((j-(n-1)/2)*124/(n-1))+' 180 150)"><rect x="150" y="9" width="60" height="149" rx="20" fill="'+colors[j]+'" stroke="#153457" stroke-width="4"/><rect x="158" y="16" width="44" height="36" rx="13" fill="white" opacity=".65"/><text x="180" y="43" font-size="25" font-weight="bold" fill="#153457" text-anchor="middle">'+(done(j)?'✓':j+1)+'</text></g>').join('')+'<circle cx="180" cy="148" r="21" fill="#153457"/><circle cx="180" cy="148" r="11" fill="#ffdc79"/></svg>'}
+function show(p){page=p;msg='';render();scrollTo(0,0)}
+function start(x){m=x;i=0;show('map')}
+function enter(x){i=x;k=-1;seen[id()]??=[];show('story')}
+const prompts=[
+['איך הרובוט יבדיל בין דף שצריך לזרוק לציור שרוצים לשמור?','מה ישתנה אם החתול בכלל רוצה לישון ליד החלון?','מה יקרה אם לאחד חשוב להיות במגרש ולשני חשוב לראות את המשחק יחד?','מה ישתנה אם הזיתים יגיעו לפני הפיצה?'],
+['מה יקרה אם הגשר נמוך מדי לאבנים?','מה אפשר לעשות אם אב הבית לא עונה וההסעה כבר כאן?','מה ישתנה אם הדוד לא זמין בטלפון?','מה ישתנה אם הקהל רוצה דווקא לעלות לבמה?','מה אפשר לנסות אם חדר המוזיקה נעול?']]
+function choose(x){k=x;show('predict')}
+function reveal(){order=[0,1,2,3];for(let j=3;j;j--){let r=Math.floor(Math.random()*(j+1));[order[j],order[r]]=[order[r],order[j]]}if(!m)mark();show('result')}
+function mark(){if(!seen[id()].includes(k))seen[id()].push(k)}
+function guess(x){if(x===current()[2][k][2]){mark();show('solved')}else{msg='נבדוק כל צד בנפרד. מה הוא קיבל?';document.getElementById('hint').textContent=msg;window.fanHint?.()}}
+function save(){let t=document.querySelector('input').value.trim();if(t){ideas[id()]=t;show('idea')}}
+function icon(n,cls=''){
+if(n===45)return '<i aria-hidden="true" class="'+cls+'" style="background-image:url(rook.png);background-size:contain"></i>'
+if(n===15||n===19)return '<i aria-hidden="true" class="'+cls+'" style="background-image:url(cheese.png);background-size:200% 100%;background-position:'+(n===15?0:100)+'% 0"></i>'
+if(n===16)cls+=' lift';let x=n%5,y=Math.floor(n%25/5)
+return '<i aria-hidden="true" class="'+cls+'" style="'+(n>=25?'background-image:url(engineering.png);':'')+'background-position:'+x*25+'% '+y*25+'%"></i>'}
+const bowls=[34,39,48,49], labels=['שניהם הפסידו','רק צד אחד הרוויח','פשרה','שניהם הרוויחו • Win-Win']
+const actionsFull=[
+['גלי מפרקת את הגשר כדי לפנות מקום במרכז.','גלי מסדרת אבנים במרכז, מתחת לגשר של נועם.','מחזירים את הגשר ואת המסלול לקופסה.','מסכימים לקצר את הגשר ולהזיז מעט את המסלול.'],
+['עולים להסעה בלי לומר לאיש שהרחפן תקוע.','נשארים בחצר בלי לקרוא לעזרה.','מתקשרים לאב הבית בדרך להסעה ומבקשים שידאג לרחפן.'],
+['מבקשים מהדוד לכתוב את הקוד בהודעה בזמן שהמוזיקה ממשיכה.','עוצרים את המוזיקה כדי שתמר תשמע את הקוד.','ממשיכים לרקוד ומוותרים על פתיחת המתנה היום.'],
+['מזמינים רק נציג אחד לבמה בסוף המופע.','סוגרים את המסך ומבטלים את הקסם.','הקוסם נשאר לבד על הבמה וכולם אומרים מילת קסם מהמושבים.','הקוסם עושה את הקסם בלי לשתף את הקהל.'],
+['מתחילים לתופף ליד שחקני השחמט.','עוברים לתופף בחדר המוזיקה האטום לרעש.','מסכימים על חמש דקות שקט ואז מתחילים לתופף.','אורזים גם את התופים וגם את השחמט.']]
+function render(){
+let list=games[m],[title,story,opts]=current(),s=seen[id()]||[],base=m*25+i*5, act=j=>m&&i===2&&j===1?6:m&&i===4&&j>=2?[37,27][j-2]:base+j+1
+let go=(t,p,n,cls='go')=>button((n!=null?icon(n):'')+t,"show('"+p+"')",cls),box=(n,t)=>'<div class=stage>'+icon(n)+'<div>'+t+'</div></div>',grid=t=>'<div class=grid>'+t.join('')+'</div>',row=(...t)=>'<div class=row>'+t.join('')+'</div>',details=(t,c)=>'<details><summary>'+t+'</summary><article>'+c+'</article></details>',lead=t=>'<h2>'+t+'</h2>',parts=story.split('|'),recap=details('מה קרה בהתחלה?',parts.join('<br>')),done=j=>seen[m+'-'+j]?.length>0
+let h='<nav>'+go('בית','home',20,'small')+'<b>מניפת הפתרונות</b>'+(page==='home'?'':go('התיקים','map',24,'small'))+'</nav>'
+let next=i+1<list.length?button(icon(m*25+(i+1)*5)+'לתיק הבא ←','enter('+(i+1)+')','go'):go('לסיכום','end',20)
+if(page==='home')h='<p class=tag>מניפת הפתרונות</p>'+icon(20,'hero')+'<h1>מה יקרה אם…?</h1>'+grid([button(icon(0)+'<span>מוקד 433<small>מנסים ומגלים</small></span>','start(0)'),button(icon(25)+'<span>סימולטור המהנדסים<small>מי הרוויח?</small></span>','start(1)')])
+else if(page==='map'||page==='end'){
+h+=lead(page==='end'?'המניפה שלנו':names[m])+fan(list.length,done)+'<div class=tag>'+list.filter((_,j)=>done(j)).length+' מתוך '+list.length+' תיקים נחקרו</div><div class=path>'+list.map(([t],j)=>button(icon(m*25+j*5)+t,'enter('+j+')',done(j)?'lit':'')).join('')+'</div>'+row(button(icon(m?0:25)+(m?'למוקד 433':'לסימולטור'),'start('+(1-m)+')','go'))
+}else{
+h+='<div class=tag>'+title+' • '+(i+1)+' מתוך '+list.length+'</div>'
+if(page==='story')h+=box(base,parts.map(t=>'<p>'+t+'</p>').join(''))+row(go('פותחים את המניפה','case',20),button('דילוג ←',i+1<list.length?'enter('+(i+1)+')':"show('end')",'small'))
+let goal=['גשר שלם ומסלול במרכז','עזרה לרחפן והגעה להסעה','מתנה פתוחה וריקודים בלי הפסקה','קוסם לבד על הבמה וקהל שמשתתף','תיפוף עכשיו ועשר דקות שקט'][i]
+const clues=['איך אפשר לשמור גם על הגשר וגם על המקום של המסלול?','מה צריך להספיק לפני שההסעה יוצאת?','מה תמר צריכה לדעת גם כשהמוזיקה ממשיכה?','האם להשתתף בקסם מחייב לעלות לבמה?','מה צריך להשתנות כדי שהתופים לא יפריעו לשחמט?']
+if(page==='case')h+=lead(m?'איזה פתרון יעזור לשני הצדדים?':'מה ננסה?')+(m?'<div class=tag>'+goal+'</div>':'')+spread(opts,act,s)+row(go('רעיון משלי','idea',21,'small'),go('חזרה לסיפור','story',base,'small'))
+if(page==='idea')h+=box(21,'מה עוד אפשר לנסות?')+'<input aria-label="רעיון" placeholder="אפשר לספר בקול" maxlength=150>'+(ideas[id()]?'<article>'+escapeText(ideas[id()])+'<br>מה יכול לקרות?</article>':'')+row(button('שמירה בסבב הזה','save()','go'),go('חזרה','case',23,'small'))
+if(k>=0){
+let [t,out,type]=opts[k]
+if(page==='predict')h+=box(act(k),t)+lead(m?'מה יקבל כל צד?':'מה לדעתכם יקרה?')+row(button(icon(22)+'מגלים סוף אפשרי','reveal()','go'),go('רעיון אחר','case',23,'small'))+recap
+if(page==='result'||page==='solved'){
+if(page==='solved'){
+h+='<div class=line>'+icon(bowls[type])+types[type]+'</div>'
+if(type===3)h+=lead('מצאתם פתרון שעוזר לשני הצדדים!')+box(act(k),t+'<br><small>'+out+'</small>')
+else h+=lead(type===2?'מצאתם פשרה. ננסה גם דרך בלי ויתור?':'ננסה רעיון נוסף?')+'<article>'+clues[i]+'</article>'+row(go('חזרה למניפה','case',23),button('דילוג ←',i+1<list.length?'enter('+(i+1)+')':"show('end')",'small'))
+}
+else h+=box(act(k),out)+(m?'<div class=tag>המטרה שלנו • '+goal+'</div>':'')
+if(m&&page==='result')h+=lead('מה קרה לשני הצדדים?')+'<div id=hint role=status></div>'+grid(order.map(j=>button(icon(bowls[j])+labels[j],'guess('+j+')')))+details('מה מסמלות הקערות?',types.map((v,j)=>'<div class=line>'+icon(bowls[j])+v+'</div>').join(''))+recap+row(go('רעיון אחר','case',23,'small'))
+else if(!m||type===3)h+=row(go('עוד רעיון','case',23,'small'),next)+details('ואם נשנה משהו?',prompts[m][i])
+}}
+if(m&&page==='case')h+=details('מה בדיוק עושים בכל אפשרות?',opts.map((o,j)=>'<div class=line>'+icon(act(j))+actionsFull[i][j]+'</div>').join(''))
+if(s.length&&(!m||(page==='solved'&&opts[k][2]===3))&&['case','solved','result'].includes(page))h+=details('הסופים שגילינו ('+s.length+')',s.map(j=>'<div class=line>'+icon(act(j))+opts[j][1]+'</div>').join(''))
+}
+h+=details('למנחה',page==='home'?'בחרו תיק אחד. הדגימו ניחוש בקול, ואז הזמינו את הילדים להציע סוף אחר.':page==='end'?'איזה רעיון מהתיקים אפשר לנסות במצב חדש?':m?'כל משתתף מדבר בשם צד אחד. מה רציתי ומה קיבלתי? במשחק פשרה היא ויתור הדדי, ו־Win-Win הוא מענה מלא לשני הרצונות. גם פשרה יכולה להיות טובה לשניהם.':'בקשו סוף מצחיק וסוף סביר. מה הפתיע אתכם? נסו עוד פתרון והשוו.')
+app.innerHTML=h;arrange();window.fanRead?.()}
+render()
+
+
+function spread(opts,act,s){
+return '<div class="spread"><div class="wingbox">'+opts.map(([t],j)=>'<button class="'+(s.includes(j)?'lit':'')+'" style="--tone:'+colors[j]+'" onclick="choose('+j+')"><span>'+icon(act(j))+t+'</span></button>').join('')+'</div></div>'}
+function arrange(){
+let b=document.querySelector('.wingbox');if(!b)return
+let w=b.clientWidth,h=b.clientHeight,small=innerWidth<=645,four=b.children.length===4
+let xy=small?(four?[[78,68],[73,22],[27,22],[22,68]]:[[78,68],[50,22],[22,68]]):(four?[[88,59],[62.5,26],[37.5,26],[12,59]]:[[84,53],[50,26],[16,53]])
+Array.from(b.children).forEach((el,j)=>{let [x,y]=xy[j],dx=w*(x-50)/100,dy=h*(.97-y/100)
+let props={x:x+'%',y:y+'%',cx:w*x/100+'px',cy:h*y/100+'px',rot:Math.atan2(dx,dy)+'rad',len:Math.hypot(dx,dy)+'px',origin:(el.offsetWidth/2-dx)+'px '+(el.offsetHeight/2+dy)+'px'}
+for(let p in props)el.style.setProperty('--'+p,props[p])
+el.style.transformOrigin=props.origin})
+}
+window.addEventListener('resize',arrange)
+
+
+
+</script><script src="../../a11y.js"></script><script src="../brand.js"></script><script src="audio.js"></script></html>
