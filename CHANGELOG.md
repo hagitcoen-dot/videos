@@ -4,6 +4,7 @@
 
 | תאריך | כלי | משחק או משימה | מצב | קבצים ששונו | בדיקות | מה נותר לעשות |
 |---|---|---|---|---|---|---|
+| 2026-12-30 | Claude Code | תמונת כיסוי: עוצרים את הסערה | פורסמה (בקשת חגית) | games/stop-tipp-v4.jpg, data/games.json, games/stop-tipp/index.html, CHANGELOG.md | בסיס f8c728d. תמונה 900×900 מהקובץ ששלחה. הקודמת נשמרה | אימות באתר |
 | 2026-12-30 | Claude Code | תמונות כיסוי: מניפת הפתרונות, הקדרה שלי, מאלפי הכעס | פורסמה ואומתה | games/solution-fan-v2.jpg, games/self-worth-v4.jpg, games/anger-tamers-v3.jpg, data/games.json, games/*/index.html (ld+json), CHANGELOG.md | בסיס 71385c0. תמונות 900×900 מהקבצים ששלחה. הקבצים הקודמים נשמרו | — |
 | 2026-12-30 | Codex | מניפת הפתרונות | אושרה לפרסום | games/solution-fan/, games/solution-fan-v1.jpg, data/games.json, CHANGELOG.md | בסיס ff08837. נבדקו 181 קטעי שמע, 34 אפשרויות, חזרה ומגע בשלושה רוחבי מסך | אימות באתר |
 | 2026-12-30 | Codex | מניפת הפתרונות | עדכון ניסיון | games/solutions-preview-73bd8a/, CHANGELOG.md | בסיס 8557d33. 181 קטעים, אפקטים, מגע, עצירה וחזרה בשלושה גדלים | אימות באתר |
