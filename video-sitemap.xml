@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
+    <loc>https://hagitcbt.co.il/watch/v-V6OtSyyaFow/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/V6OtSyyaFow/mqdefault.jpg</video:thumbnail_loc>
+      <video:title>כביש הרמזורים | משחק לילדי גן לעצירה כשהרגש מציף</video:title>
+      <video:description>מה עושים כשהרגש מציף? עוצרים. במשחק &quot;כביש הרמזורים&quot; לילדי גן לומדים לעצור באדום, לבחור את הרגש, למצוא מחשבה ירוקה שעוזרת, ולבחור צעד קטן. חבר לא שיתף? ציור לא…</video:description>
+      <video:player_loc>https://www.youtube-nocookie.com/embed/V6OtSyyaFow?rel=0</video:player_loc>
+      <video:publication_date>2026-12-30T17:00:21Z</video:publication_date>
+      <video:duration>32</video:duration>
+    </video:video>
+  </url>
+  <url>
     <loc>https://hagitcbt.co.il/watch/v-XcKlJ-Fifkw/</loc>
     <video:video>
       <video:thumbnail_loc>https://i.ytimg.com/vi/XcKlJ-Fifkw/mqdefault.jpg</video:thumbnail_loc>
