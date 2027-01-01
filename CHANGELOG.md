@@ -4,6 +4,7 @@
 
 | תאריך | כלי | משחק או משימה | מצב | קבצים ששונו | בדיקות | מה נותר לעשות |
 |---|---|---|---|---|---|---|
+| 2027-01-01 | Claude Code | תצוגת קישור (og:image) ל־11 משחקים שחסרה להם | פורסמה (אישור חגית) | games/{anger-tamers,attention-flashlight,attention-flashlight-camp,attention-flashlight-kids,character-strengths,in-their-shoes,peer-pressure,solution-fan,thought-cinema,traffic-light-road,var-room}/{index.html,og.jpg}, CHANGELOG.md | בסיס d45d26f. תמונות 1200×630 מתמונות הכיסוי, נבדקו בגיליון תצוגה | אימות באתר |
 | 2027-01-01 | Claude Code | תצוגת קישור (og:image): לא תמיד! המסע של אקו | פורסמה (אישור חגית) | games/echo-kingdom/index.html, games/echo-kingdom/og.jpg, CHANGELOG.md | בסיס 0137521. תמונה 1200×630 מתמונת הכיסוי. התמונה הקיימת לא שונתה | פרסום ואימות |
 | 2027-01-01 | Claude Code | תמונת כיסוי: מבצע אזעקת שווא · מסע לתוך המוח | פורסמה (בקשת חגית) | games/anxiety-quest-v4.jpg, data/games.json, games/anxiety-quest/index.html, CHANGELOG.md | בסיס 586ce05. תמונה 900×506 מהקובץ ששלחה. הקודמת נשמרה | אימות באתר |
 | 2026-12-30 | Claude Code | תמונת כיסוי: STRETCH מותחים את המוח | פורסמה (בקשת חגית) | games/flexible-thinking-v3.jpg, data/games.json, games/flexible-thinking/index.html, CHANGELOG.md | בסיס ffd2830. תמונה 900×900 מהקובץ ששלחה. הקודמת נשמרה | אימות באתר |
