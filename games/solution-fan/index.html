@@ -90,7 +90,7 @@ if(m&&page==='case')h+=details('מה בדיוק עושים בכל אפשרות?'
 if(s.length&&(!m||(page==='solved'&&opts[k][2]===3))&&['case','solved','result'].includes(page))h+=details('הסופים שגילינו ('+s.length+')',s.map(j=>'<div class=line>'+icon(act(j))+opts[j][1]+'</div>').join(''))
 }
 h+=details('למנחה',page==='home'?'בחרו תיק אחד. הדגימו ניחוש בקול, ואז הזמינו את הילדים להציע סוף אחר.':page==='end'?'איזה רעיון מהתיקים אפשר לנסות במצב חדש?':m?'כל משתתף מדבר בשם צד אחד. מה רציתי ומה קיבלתי? במשחק פשרה היא ויתור הדדי, ו־Win-Win הוא מענה מלא לשני הרצונות. גם פשרה יכולה להיות טובה לשניהם.':'בקשו סוף מצחיק וסוף סביר. מה הפתיע אתכם? נסו עוד פתרון והשוו.')
-app.innerHTML=h;arrange();window.fanRead?.()}
+app.dataset.page=page;app.innerHTML=h;arrange();window.fanRead?.()}
 render()
 
 
@@ -109,4 +109,4 @@ window.addEventListener('resize',arrange)
 
 
 
-</script><script src="../../a11y.js"></script><script src="../brand.js"></script><script src="audio.js"></script></html>
+</script><script src="../../a11y.js"></script><script src="../brand.js"></script><script src="audio.js"></script><script src="../more-videos.js?v=1" data-game="solution-fan" data-in="#app[data-page=end]" defer></script></html>
