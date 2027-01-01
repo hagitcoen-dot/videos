@@ -4,6 +4,7 @@
 
 | תאריך | כלי | משחק או משימה | מצב | קבצים ששונו | בדיקות | מה נותר לעשות |
 |---|---|---|---|---|---|---|
+| 2027-01-01 | Claude Code | תמונת כיסוי: מבצע אזעקת שווא · מסע לתוך המוח | פורסמה (בקשת חגית) | games/anxiety-quest-v4.jpg, data/games.json, games/anxiety-quest/index.html, CHANGELOG.md | בסיס 586ce05. תמונה 900×506 מהקובץ ששלחה. הקודמת נשמרה | אימות באתר |
 | 2026-12-30 | Claude Code | תמונת כיסוי: STRETCH מותחים את המוח | פורסמה (בקשת חגית) | games/flexible-thinking-v3.jpg, data/games.json, games/flexible-thinking/index.html, CHANGELOG.md | בסיס ffd2830. תמונה 900×900 מהקובץ ששלחה. הקודמת נשמרה | אימות באתר |
 | 2026-12-30 | Claude Code | תמונות כיסוי: מחשבה או עובדה?, ים הרגשות | פורסמה (בקשת חגית) | games/cbt-1-v3.jpg, games/sea-of-emotions-v2.jpg, data/games.json, games/cbt/g1/index.html, games/sea-of-emotions/index.html, CHANGELOG.md | בסיס 8aa62dc. תמונות 900×900 מהקבצים ששלחה. הקודמות נשמרו | אימות באתר |
 | 2026-12-30 | Claude Code | תמונת כיסוי: עוצרים את הסערה | פורסמה (בקשת חגית) | games/stop-tipp-v4.jpg, data/games.json, games/stop-tipp/index.html, CHANGELOG.md | בסיס f8c728d. תמונה 900×900 מהקובץ ששלחה. הקודמת נשמרה | אימות באתר |
