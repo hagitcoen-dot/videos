@@ -338,6 +338,8 @@ else (async function () {
     const head = document.createElement("div"); head.className = "shead";
     const h = document.createElement("h2"); h.textContent = it.title || ""; head.append(h);
     if (it.text) { const p = document.createElement("p"); p.textContent = it.text; head.append(p); }
+    // banner: תמונת כותרת (הטקסט שבתמונה נשאר בקוד לקוראי מסך, מוסתר מהעין)
+    if (it.banner) { box.classList.add("has-banner"); const im = document.createElement("img"); im.src = it.banner; im.alt = ""; im.className = "sbanner"; im.width = 1600; im.height = 533; head.prepend(im); }
     box.append(head);
     const short = (t) => t.split("|")[0].split("#")[0].split("·")[0].replace(/\(.*?\)/g, "").trim();
     const row = (label, list, make) => {

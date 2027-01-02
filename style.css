@@ -280,3 +280,7 @@ body.view-games .gkind:not([hidden]){display:flex}
   .feat.special{border-color:#6FA3D6;background:linear-gradient(180deg,#1A2A3C 0,var(--surface) 140px)}
   .feat.special h2{color:#A9CBEF}
 }
+.feat.special.has-banner{padding-top:0;overflow:hidden}
+.feat.special .sbanner{display:block;width:calc(100% + 36px);max-width:none;height:auto;margin:0 -18px 4px}
+.feat.special.has-banner .shead h2,.feat.special.has-banner .shead p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){.feat.special .sbanner{width:calc(100% + 36px)}}
