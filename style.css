@@ -256,3 +256,27 @@ body.view-games .gkind:not([hidden]){display:flex}
 .reel-pause{position:absolute;z-index:2;bottom:8px;left:8px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(24,48,46,.25);background:rgba(255,255,255,.75);color:#18302E;font-size:.95rem;line-height:1;cursor:pointer;padding:0}
 .reel-pause:hover{background:#fff}
 @media (max-width:640px){.reel-track{gap:6px;padding-block:8px}.reel-track img{border-radius:8px}.reel::after{background:radial-gradient(ellipse 42% 70% at 50% 50%,#F4F5F5 0 45%,rgba(244,245,245,0) 100%)}}
+/* אזור מיוחד (featured kind "special"), למשל בזמן מלחמה */
+.feat.special{display:block;flex-basis:100%;min-width:0;max-width:100%;border-color:#2F5D8A;background:linear-gradient(180deg,#EAF2FB 0,var(--surface) 140px);padding:18px 18px 10px}
+.feat.special .shead{text-align:center;margin-bottom:6px}
+.feat.special h2{margin:0;font-size:clamp(1.6rem,4.5vw,2.3rem);color:#1F4A73;line-height:1.2}
+.feat.special h2::before{content:"💙 "}
+.feat.special .shead p{margin:6px 0 0;font-size:clamp(1.1rem,2.6vw,1.3rem);color:var(--ink)}
+.feat.special .srow{margin-top:12px}
+.feat.special h3{margin:0 0 8px;font-size:clamp(1.2rem,3vw,1.45rem)}
+.stiles{list-style:none;margin:0;padding:0 0 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.stile{display:flex;flex-direction:column;width:100%;height:100%;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);color:inherit;font:inherit;text-align:start;text-decoration:none;cursor:pointer;transition:transform .15s}
+.stile:hover{transform:translateY(-2px)}
+.stile:focus-visible{outline:3px solid #2F5D8A;outline-offset:2px}
+.stile img{width:100%;display:block;background:var(--chip)}
+.stile.game img{aspect-ratio:1/1;object-fit:contain;background:var(--surface)}
+.stile.video img{aspect-ratio:16/9;object-fit:cover}
+.stile span{padding:8px 10px 10px;font-weight:700;font-size:1.05rem;line-height:1.3}
+@media (max-width:640px){
+  .stiles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px}
+  .stiles li{flex:0 0 46%;scroll-snap-align:start}
+}
+@media (prefers-color-scheme:dark){
+  .feat.special{border-color:#6FA3D6;background:linear-gradient(180deg,#1A2A3C 0,var(--surface) 140px)}
+  .feat.special h2{color:#A9CBEF}
+}

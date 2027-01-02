@@ -290,12 +290,14 @@ else (async function () {
   }
   // המלצת השבוע (data/featured.json): כרטיס בראש הדף לפי טווח תאריכים
   function renderFeatured() {
-    const box = $("feat"); box.textContent = ""; box.hidden = true; box.classList.remove("memorial"); box.setAttribute("aria-label", "המלצת השבוע");
+    const box = $("feat"); box.textContent = ""; box.hidden = true; box.classList.remove("memorial", "special"); box.setAttribute("aria-label", "המלצת השבוע");
     const now = new Date(), today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
     // המלצות של מועד מיוחד (occasion: חג, יום או שבוע מיוחד) קודמות להמלצות הרגילות
     const items = (fd.items || []).filter((it) => it.occasion).concat((fd.items || []).filter((it) => !it.occasion));
     for (const it of items) {
       if (!(it.from <= today && today <= it.to)) continue;
+      // אזור מיוחד (למשל בזמן מלחמה): כותרת, משחקים מומלצים וסרטונים מומלצים, בשתי הלשוניות
+      if (it.kind === "special") { renderSpecial(box, it); return; }
       // יום זיכרון: כרטיס שקט עם נר, בלי סרטון ובלי משחק, בשתי הלשוניות
       if (it.kind === "memorial") {
         box.classList.add("memorial");
@@ -329,6 +331,39 @@ else (async function () {
       body.append(go);
       box.append(btn, body); box.hidden = false; return;
     }
+  }
+  // it: {title, text, games:[id], videos:[id], names:{id: שם קצר לכרטיס}}. בלשונית המשחקים המשחקים ראשונים, ובלשונית הסרטונים הסרטונים ראשונים
+  function renderSpecial(box, it) {
+    box.classList.add("special"); box.setAttribute("aria-label", it.title || "אזור מיוחד");
+    const head = document.createElement("div"); head.className = "shead";
+    const h = document.createElement("h2"); h.textContent = it.title || ""; head.append(h);
+    if (it.text) { const p = document.createElement("p"); p.textContent = it.text; head.append(p); }
+    box.append(head);
+    const short = (t) => t.split("|")[0].split("#")[0].split("·")[0].replace(/\(.*?\)/g, "").trim();
+    const row = (label, list, make) => {
+      if (!list.length) return null;
+      const sec = document.createElement("section"); sec.className = "srow";
+      const h3 = document.createElement("h3"); h3.textContent = label; sec.append(h3);
+      const ul = document.createElement("ul"); ul.className = "stiles"; ul.setAttribute("role", "list");
+      list.forEach((x) => { const li = document.createElement("li"); li.append(make(x)); ul.append(li); });
+      sec.append(ul); return sec;
+    };
+    const gList = (it.games || []).map((id) => games.find((g) => g.id === id)).filter((g) => g && audOk(g.aud));
+    const vList = (it.videos || []).map((id) => state.videos.find((v) => v.id === id)).filter((v) => v && audOk(v.aud || []));
+    const gRow = row(it.games_label || "🎮 משחקים מומלצים", gList, (g) => {
+      const a = document.createElement("a"); a.className = "stile game"; a.href = g.url; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-describedby", "newTab");
+      const img = document.createElement("img"); img.src = g.image || ""; img.alt = ""; img.loading = "lazy";
+      const t = document.createElement("span"); t.textContent = (it.names || {})[g.id] || short(g.title);
+      a.append(img, t); return a;
+    });
+    const vRow = row(it.videos_label || "🎬 סרטונים מומלצים", vList, (v) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "stile video"; b.onclick = () => openVideo(v.id);
+      const img = document.createElement("img"); img.src = v.thumbnail || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy";
+      const t = document.createElement("span"); t.textContent = (it.names || {})[v.id] || short(v.title);
+      b.append(img, t); return b;
+    });
+    (state.view === "games" ? [gRow, vRow] : [vRow, gRow]).forEach((r) => r && box.append(r));
+    box.hidden = false;
   }
   function renderGames(words) {
     const box = $("games"); box.textContent = "";
