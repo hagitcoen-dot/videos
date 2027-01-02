@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
+    <loc>https://hagitcbt.co.il/watch/v-I7YHY5rCJ3A/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/I7YHY5rCJ3A/mqdefault.jpg</video:thumbnail_loc>
+      <video:title>מבצע קטנצ'יק 🌱 | לעזור בלי להשתלט -סיפור לט&quot;ו בשבט</video:title>
+      <video:description>אורי אוהב לעזור. הוא תמיד הראשון שמושיט יד, מתקן, מסדר ומוצא פתרונות. אבל האם העזרה שלו היא תמיד העזרה שהחבר באמת צריך? כשאורי מקבל שתיל קטן לקראת ט&quot;ו בשבט,…</video:description>
+      <video:player_loc>https://www.youtube-nocookie.com/embed/I7YHY5rCJ3A?rel=0</video:player_loc>
+      <video:publication_date>2027-01-02T17:00:17Z</video:publication_date>
+      <video:duration>482</video:duration>
+    </video:video>
+  </url>
+  <url>
     <loc>https://hagitcbt.co.il/watch/v-V6OtSyyaFow/</loc>
     <video:video>
       <video:thumbnail_loc>https://i.ytimg.com/vi/V6OtSyyaFow/mqdefault.jpg</video:thumbnail_loc>
